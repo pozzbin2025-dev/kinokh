@@ -152,6 +152,8 @@ const I18N = {
     communityDesc: 'ចុច Subscribe YouTube & Follow Facebook Page ផ្លូវការរបស់ KinoKH ដើម្បីទទួលដំណឹងពេលចេញភាគថ្មីភ្លាមៗ។',
     ctaSubscribeYt: 'Subscribe YouTube',
     ctaFollowFb: 'Follow Facebook Page',
+    fieldVideoUrlMulti: 'តំណវីដេអូ MP4 / YouTube / Google Drive (១ បន្ទាត់ = ១ ភាគ!)',
+    phVideoUrlMulti: 'បិទភ្ជាប់ ១ Link សម្រាប់ភាពយន្ត ឬ ច្រើនបន្ទាត់សម្រាប់រឿងភាគ៖\nhttps://youtu.be/ep1\nhttps://youtu.be/ep2\nhttps://drive.google.com/file/d/.../view',
   },
   en: {
     navHome: 'Home',
@@ -302,6 +304,8 @@ const I18N = {
     communityDesc: 'Subscribe to our official YouTube Channel and follow the KinoKH Facebook Page for daily drama & movie updates.',
     ctaSubscribeYt: 'Subscribe on YouTube',
     ctaFollowFb: 'Follow Facebook Page',
+    fieldVideoUrlMulti: 'MP4 / YouTube / Google Drive URLs (1 line = 1 episode!)',
+    phVideoUrlMulti: 'Paste 1 link for a movie, or multiple lines for a full series:\nhttps://youtu.be/ep1\nhttps://youtu.be/ep2\nhttps://drive.google.com/file/d/.../view',
   },
 };
 
@@ -324,6 +328,12 @@ const state = {
   lang: localStorage.getItem('kinokh_lang') || 'km',
   subSize: localStorage.getItem('kinokh_sub_size') || 'md',
   isAdmin: false,
+  runtime: {
+    isCloudEphemeral: false,
+    githubSyncEnabled: false,
+    lastSyncAt: null,
+    lastSyncError: null,
+  },
   movies: [],
   localVideos: [],
   localFolders: [],
@@ -536,6 +546,11 @@ const els = {
   closeUploadModal: $('closeUploadModal'),
   cancelUploadBtn: $('cancelUploadBtn'),
   uploadForm: $('uploadForm'),
+  cloudSyncNotice: $('cloudSyncNotice'),
+  epCloudNotice: $('epCloudNotice'),
+  urlBatchSummary: $('urlBatchSummary'),
+  urlBatchCount: $('urlBatchCount'),
+  urlMarkFinale: $('urlMarkFinale'),
   tabPanelFolder: $('tabPanelFolder'),
   tabPanelFile: $('tabPanelFile'),
   tabPanelUrl: $('tabPanelUrl'),
@@ -780,17 +795,27 @@ async function loadData() {
     const moviesData = await moviesRes.json();
     state.movies = moviesData.movies || [];
     state.isAdmin = Boolean(moviesData.isAdmin);
+    state.runtime = moviesData.runtime || state.runtime;
     document.body.classList.toggle('is-admin', state.isAdmin);
     state.localVideos = moviesData.localVideos || [];
     state.localFolders = moviesData.localFolders || [];
 
     const serverState = await stateRes.json();
     const localStored = JSON.parse(localStorage.getItem('kinokh_state') || 'null');
-    state.userState = {
-      watchlist: serverState.watchlist?.length ? serverState.watchlist : (localStored?.watchlist || []),
-      likes: serverState.likes?.length ? serverState.likes : (localStored?.likes || []),
-      history: Object.keys(serverState.history || {}).length ? serverState.history : (localStored?.history || {}),
-    };
+    if (state.runtime.isCloudEphemeral) {
+      // Keep each online visitor's Watchlist & Continue Watching isolated per browser
+      state.userState = {
+        watchlist: localStored?.watchlist || [],
+        likes: localStored?.likes || [],
+        history: localStored?.history || {},
+      };
+    } else {
+      state.userState = {
+        watchlist: serverState.watchlist?.length ? serverState.watchlist : (localStored?.watchlist || []),
+        likes: serverState.likes?.length ? serverState.likes : (localStored?.likes || []),
+        history: Object.keys(serverState.history || {}).length ? serverState.history : (localStored?.history || {}),
+      };
+    }
   } catch (err) {
     console.error('Failed to load API data:', err);
   }
@@ -799,6 +824,7 @@ async function loadData() {
 let syncTimer = null;
 function persistUserState() {
   localStorage.setItem('kinokh_state', JSON.stringify(state.userState));
+  if (state.runtime.isCloudEphemeral) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
     fetch('/api/state', {
@@ -2363,6 +2389,38 @@ async function collectFilesFromDrop(dataTransfer) {
   return { files: Array.from(dataTransfer?.files || []), folderName: '' };
 }
 
+function renderCloudSyncNotice(targetEl, currentTab) {
+  if (!targetEl) return;
+  const { isCloudEphemeral, githubSyncEnabled } = state.runtime || {};
+  if (!isCloudEphemeral && !githubSyncEnabled) {
+    targetEl.hidden = true;
+    return;
+  }
+
+  const isLocalUploadTab = currentTab === 'folder' || currentTab === 'file';
+  targetEl.hidden = false;
+
+  if (githubSyncEnabled && !isLocalUploadTab) {
+    targetEl.className = 'cloud-sync-notice is-synced';
+    targetEl.innerHTML =
+      state.lang === 'en'
+        ? '<strong>☁️ GitHub Auto-Save Active:</strong> Movies, posters &amp; URLs added here are permanently saved to GitHub and will never vanish on Render restarts!'
+        : '<strong>☁️ ប្រព័ន្ធ Auto-Save ចូល GitHub កំពុងដំណើរការ!</strong> រាល់រឿង, រូប Poster និងតំណ YouTube/Google Drive ដែលអ្នកបន្ថែមទីនេះ នឹងរក្សាទុកអចិន្ត្រៃយ៍មិនបាត់ឡើយ!';
+  } else if (isCloudEphemeral && isLocalUploadTab) {
+    targetEl.className = 'cloud-sync-notice';
+    targetEl.innerHTML =
+      state.lang === 'en'
+        ? '<strong>⚠️ Render Free Plan Warning:</strong> Direct <code>.mp4</code> uploads here will be erased when Render restarts/sleeps (512MB RAM limit). Use the <strong>🔗 URL / YouTube / Google Drive</strong> tab (paste 1 link per line for all episodes!), or upload local folders on <code>localhost:3000</code>.'
+        : '<strong>⚠️ ប្រយ័ត្នលើ Render Free៖</strong> ការផ្ទុកឯកសារ <code>.mp4</code> ផ្ទាល់នៅទីនេះនឹងបាត់ពេល Render Restart (RAM 512MB)។ សូមប្រើ Tab <strong>🔗 URL / YouTube / Google Drive</strong> វិញ (បិទភ្ជាប់ ១ បន្ទាត់ = ១ ភាគបានទាំងអស់!) ឬផ្ទុក Folder <code>.mp4</code> លើ <code>localhost:3000</code>។';
+  } else {
+    targetEl.className = 'cloud-sync-notice';
+    targetEl.innerHTML =
+      state.lang === 'en'
+        ? '<strong>⚠️ Cloud Auto-Save Not Configured:</strong> Add <code>GITHUB_TOKEN</code> in Render Environment so added movies save permanently to GitHub!'
+        : '<strong>⚠️ មិនទាន់ភ្ជាប់ GitHub Auto-Save៖</strong> សូមបន្ថែម <code>GITHUB_TOKEN</code> ក្នុង Render Environment ដើម្បីឲ្យរឿងដែល Add ថ្មីរក្សាទុកអចិន្ត្រៃយ៍លើ GitHub (មិនបាត់ពេល Server Restart)!';
+  }
+}
+
 function setUploadTab(tabName) {
   state.uploadTab = tabName;
   document.querySelectorAll('.upload-tab').forEach((b) => {
@@ -2371,6 +2429,7 @@ function setUploadTab(tabName) {
   els.tabPanelFolder.hidden = tabName !== 'folder';
   els.tabPanelFile.hidden = tabName !== 'file';
   els.tabPanelUrl.hidden = tabName !== 'url';
+  renderCloudSyncNotice(els.cloudSyncNotice, tabName);
   syncSeriesEp1Panel();
 }
 
@@ -2457,11 +2516,12 @@ function applyPickedFolderFiles(rawFiles, detectedFolderName = '') {
   renderFolderPreview();
 }
 
-function openUploadModal(defaultTab = 'folder') {
+function openUploadModal(defaultTab) {
   if (!state.isAdmin) {
     openAdminLoginModal();
     return;
   }
+  const chosenTab = defaultTab || (state.runtime?.isCloudEphemeral ? 'url' : 'folder');
   els.uploadForm.reset();
   state.selectedVideoFile = null;
   state.selectedFolderName = '';
@@ -2470,12 +2530,13 @@ function openUploadModal(defaultTab = 'folder') {
   els.videoDropText.textContent = t('dropVideoText');
   els.folderDropText.textContent = t('dropFolderText');
   els.folderPreviewWrap.hidden = true;
+  if (els.urlBatchSummary) els.urlBatchSummary.hidden = true;
   els.posterDropText.textContent = t('choosePosterBtn');
   els.posterPreviewImg.hidden = true;
   els.posterPreviewImg.removeAttribute('src');
   els.uploadProgressWrap.hidden = true;
   els.uploadProgressFill.style.width = '0%';
-  setUploadTab(defaultTab);
+  setUploadTab(chosenTab);
   els.uploadModal.hidden = false;
   document.body.style.overflow = 'hidden';
 }
@@ -2518,11 +2579,11 @@ function uploadBinaryWithProgress(endpoint, file, onProgress) {
 }
 
 function setupUploadModal() {
-  els.openUploadBtn.addEventListener('click', () => openUploadModal('folder'));
+  els.openUploadBtn.addEventListener('click', () => openUploadModal());
   els.welcomeFolderBtn?.addEventListener('click', () => openUploadModal('folder'));
-  els.welcomeAddBtn?.addEventListener('click', () => openUploadModal('file'));
+  els.welcomeAddBtn?.addEventListener('click', () => openUploadModal());
   els.welcomeLocalBtn?.addEventListener('click', () => setActiveView('local'));
-  $('footerUploadBtn')?.addEventListener('click', () => openUploadModal('folder'));
+  $('footerUploadBtn')?.addEventListener('click', () => openUploadModal());
   els.closeUploadModal.addEventListener('click', closeUploadModal);
   els.cancelUploadBtn.addEventListener('click', closeUploadModal);
   els.uploadModal.addEventListener('click', (e) => {
@@ -2620,6 +2681,22 @@ function setupUploadModal() {
     }
   });
 
+  // Multi-line URL counter (1 line = 1 episode!)
+  $('upVideoUrl')?.addEventListener('input', () => {
+    const lines = $('upVideoUrl')
+      .value.split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (els.urlBatchSummary) {
+      els.urlBatchSummary.hidden = lines.length <= 1;
+      if (lines.length > 1) {
+        els.urlBatchCount.textContent = `${lines.length} ${t('episodesWord')}`;
+        $('upType').value = 'series';
+        syncSeriesEp1Panel();
+      }
+    }
+  });
+
   // Form submit
   els.uploadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -2678,15 +2755,40 @@ function setupUploadModal() {
         });
         finalVideoUrl = uploaded.url;
       } else {
-        const rawUrl = $('upVideoUrl').value.trim();
-        if (!rawUrl) {
-          showToast(state.lang === 'en' ? 'Please paste a video URL!' : 'សូមបញ្ចូលតំណវីដេអូជាមុនសិន!');
+        const rawLines = $('upVideoUrl')
+          .value.split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (!rawLines.length) {
+          showToast(state.lang === 'en' ? 'Please paste at least one video URL!' : 'សូមបញ្ចូលតំណវីដេអូយ៉ាងតិច ១ ជាមុនសិន!');
           els.submitUploadBtn.disabled = false;
           return;
         }
-        const parsed = convertToEmbedIfNeeded(rawUrl);
-        if (parsed.isEmbed) finalEmbedUrl = parsed.url;
-        else finalVideoUrl = parsed.url;
+        if (rawLines.length === 1) {
+          const parsed = convertToEmbedIfNeeded(rawLines[0]);
+          if (parsed.isEmbed) finalEmbedUrl = parsed.url;
+          else finalVideoUrl = parsed.url;
+        } else {
+          const markLastFinale = Boolean(els.urlMarkFinale?.checked);
+          rawLines.forEach((line, idx) => {
+            const parsed = convertToEmbedIfNeeded(line);
+            const epNum = idx + 1;
+            const isFinale = markLastFinale && idx === rawLines.length - 1;
+            uploadedEpisodes.push({
+              number: epNum,
+              titleKh: isFinale ? `ភាគទី ${epNum} (ភាគបញ្ចប់)` : `ភាគទី ${epNum}`,
+              title: isFinale ? `Episode ${epNum} (Finale)` : `Episode ${epNum}`,
+              duration: $('upDuration').value.trim() || '45m',
+              videoUrl: parsed.isEmbed ? '' : parsed.url,
+              backupUrl: '',
+              embedUrl: parsed.isEmbed ? parsed.url : '',
+              isFinale,
+              createdAt: new Date().toISOString(),
+            });
+          });
+          finalVideoUrl = uploadedEpisodes[0]?.videoUrl || '';
+          finalEmbedUrl = uploadedEpisodes[0]?.embedUrl || '';
+        }
       }
 
       let posterUrl = $('upPosterUrl').value.trim();
@@ -2708,7 +2810,7 @@ function setupUploadModal() {
       const payload = {
         titleKh: $('upTitleKh').value.trim(),
         title: $('upTitleEn').value.trim() || $('upTitleKh').value.trim(),
-        type: state.uploadTab === 'folder' ? 'series' : $('upType').value,
+        type: state.uploadTab === 'folder' || uploadedEpisodes.length > 1 ? 'series' : $('upType').value,
         year: Number($('upYear').value) || new Date().getFullYear(),
         quality: $('upQuality').value,
         genres: $('upGenres').value.trim() || 'សកម្មភាព, ផ្សងព្រេង',
@@ -2769,6 +2871,13 @@ function openEpisodeModal(movie) {
   els.epNumberInput.value = String(nextEpNum);
   els.epTitleKhInput.placeholder = state.lang === 'en' ? `e.g. Episode ${nextEpNum}` : `ឧ. ភាគទី ${nextEpNum}`;
   els.epTitleEnInput.placeholder = `e.g. Episode ${nextEpNum}`;
+
+  const defaultEpTab = state.runtime?.isCloudEphemeral ? 'url' : 'file';
+  state.epUploadTab = defaultEpTab;
+  document.querySelectorAll('.ep-upload-tab').forEach((b) => b.classList.toggle('active', b.dataset.epTab === defaultEpTab));
+  els.epTabPanelFile.hidden = defaultEpTab !== 'file';
+  els.epTabPanelUrl.hidden = defaultEpTab !== 'url';
+  renderCloudSyncNotice(els.epCloudNotice, defaultEpTab);
 
   renderEpisodeManagerList();
   els.episodeModal.hidden = false;
@@ -2863,6 +2972,7 @@ function setupEpisodeModal() {
       tab.classList.add('active');
       els.epTabPanelFile.hidden = state.epUploadTab !== 'file';
       els.epTabPanelUrl.hidden = state.epUploadTab !== 'url';
+      renderCloudSyncNotice(els.epCloudNotice, state.epUploadTab);
     });
   });
 
