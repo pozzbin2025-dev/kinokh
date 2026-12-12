@@ -407,6 +407,10 @@ function buildSeoHtml(req, pathname) {
         url: `${origin}/`,
         description: pageDesc,
         inLanguage: ['km', 'en'],
+        sameAs: [
+          'https://www.facebook.com/profile.php?id=61597156335354',
+          'https://www.youtube.com/channel/UCTpgSJMKSiabwsJbV8T1PWA',
+        ],
         potentialAction: {
           '@type': 'SearchAction',
           target: `${origin}/?q={search_term_string}`,
