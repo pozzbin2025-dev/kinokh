@@ -958,21 +958,30 @@ function getFeaturedMovies() {
   return featured.length ? featured.slice(0, 6) : state.movies.slice(0, 5);
 }
 
-function renderHero(animate = false) {
+function setHeroBackdropSmooth(url) {
+  if (!url || els.heroBackdrop.dataset.currentSrc === url) return;
+  els.heroBackdrop.dataset.currentSrc = url;
+  const loader = new Image();
+  loader.onload = () => {
+    if (els.heroBackdrop.dataset.currentSrc === url) {
+      els.heroBackdrop.src = url;
+    }
+  };
+  loader.onerror = () => {
+    if (els.heroBackdrop.dataset.currentSrc === url) {
+      els.heroBackdrop.src = url;
+    }
+  };
+  loader.src = url;
+}
+
+function renderHero() {
   const list = getFeaturedMovies();
   if (!list.length) return;
   if (state.heroIndex >= list.length) state.heroIndex = 0;
   const movie = list[state.heroIndex];
 
-  if (animate) {
-    els.heroBackdrop.classList.add('fade-out');
-    setTimeout(() => {
-      els.heroBackdrop.src = movie.backdrop || movie.poster;
-      els.heroBackdrop.classList.remove('fade-out');
-    }, 200);
-  } else {
-    els.heroBackdrop.src = movie.backdrop || movie.poster;
-  }
+  setHeroBackdropSmooth(movie.backdrop || movie.poster);
 
   const isSaved = state.userState.watchlist.includes(movie.id);
   const hist = state.userState.history?.[movie.id];
@@ -1010,54 +1019,61 @@ function renderHero(animate = false) {
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>';
   els.heroWatchlistBtn.onclick = () => toggleWatchlist(movie.id);
 
-  // Thumbnail Rail
+  // Thumbnail Rail (reuse existing DOM nodes so thumbnails never blink on slide change)
+  const listKey = list.map((item) => `${item.id}:${item.poster}`).join('|');
   if (els.heroThumbs) {
-    els.heroThumbs.innerHTML = list
+    if (els.heroThumbs.dataset.listKey !== listKey) {
+      els.heroThumbs.dataset.listKey = listKey;
+      els.heroThumbs.innerHTML = list
+        .map(
+          (item, i) => `
+          <button class="hero-thumb-card ${i === state.heroIndex ? 'active' : ''}" data-hero-idx="${i}" title="${escapeHtml(getMovieTitle(item))}" aria-label="${escapeHtml(getMovieTitle(item))}">
+            <img src="${escapeHtml(item.poster)}" alt="" />
+          </button>
+        `
+        )
+        .join('');
+
+      els.heroThumbs.querySelectorAll('.hero-thumb-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.heroIndex = Number(btn.dataset.heroIdx);
+          renderHero();
+        });
+      });
+    } else {
+      els.heroThumbs.querySelectorAll('.hero-thumb-card').forEach((btn, i) => {
+        btn.classList.toggle('active', i === state.heroIndex);
+      });
+    }
+  }
+
+  // Dots (reuse existing DOM nodes)
+  if (els.heroDots.dataset.listKey !== listKey) {
+    els.heroDots.dataset.listKey = listKey;
+    els.heroDots.innerHTML = list
       .map(
-        (item, i) => `
-        <button class="hero-thumb-card ${i === state.heroIndex ? 'active' : ''}" data-hero-idx="${i}" title="${escapeHtml(getMovieTitle(item))}" aria-label="${escapeHtml(getMovieTitle(item))}">
-          <img src="${escapeHtml(item.poster)}" alt="" loading="lazy" />
-          <span class="hero-thumb-progress"></span>
-        </button>
-      `
+        (_, i) =>
+          `<button class="hero-dot ${i === state.heroIndex ? 'active' : ''}" data-hero-idx="${i}" aria-label="Slide ${i + 1}"></button>`
       )
       .join('');
 
-    els.heroThumbs.querySelectorAll('.hero-thumb-card').forEach((btn) => {
+    els.heroDots.querySelectorAll('.hero-dot').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.heroIndex = Number(btn.dataset.heroIdx);
-        renderHero(true);
-        resetHeroAutoplay();
+        renderHero();
       });
     });
-  }
-
-  // Dots
-  els.heroDots.innerHTML = list
-    .map(
-      (_, i) =>
-        `<button class="hero-dot ${i === state.heroIndex ? 'active' : ''}" data-hero-idx="${i}" aria-label="Slide ${i + 1}"></button>`
-    )
-    .join('');
-
-  els.heroDots.querySelectorAll('.hero-dot').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.heroIndex = Number(btn.dataset.heroIdx);
-      renderHero(true);
-      resetHeroAutoplay();
+  } else {
+    els.heroDots.querySelectorAll('.hero-dot').forEach((btn, i) => {
+      btn.classList.toggle('active', i === state.heroIndex);
     });
-  });
+  }
 }
 
 function resetHeroAutoplay() {
+  // Keep Hero banner calm & steady (no automatic flashing/jumping); users switch slides manually via arrows/thumbs
   clearInterval(state.heroTimer);
-  state.heroTimer = setInterval(() => {
-    if (!els.watchView.hidden || !els.detailModal.hidden || !els.uploadModal.hidden) return;
-    const list = getFeaturedMovies();
-    if (list.length <= 1) return;
-    state.heroIndex = (state.heroIndex + 1) % list.length;
-    renderHero(true);
-  }, 7500);
+  state.heroTimer = null;
 }
 
 function isMovieCompleted(movie) {
