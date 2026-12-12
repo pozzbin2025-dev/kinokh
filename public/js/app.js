@@ -1802,6 +1802,14 @@ function applySubtitleSize(size) {
   });
 }
 
+function getActiveSubtitles() {
+  const movie = state.currentMovie;
+  if (!movie) return [];
+  const ep = movie.episodes?.[state.currentEpisodeIndex];
+  if (ep?.subtitles && ep.subtitles.length > 0) return ep.subtitles;
+  return movie.subtitles || [];
+}
+
 async function loadSubtitleTrack(lang) {
   state.activeSubtitleLang = lang;
   state.parsedCues = [];
@@ -1815,7 +1823,7 @@ async function loadSubtitleTrack(lang) {
     return;
   }
 
-  const sub = (movie.subtitles || []).find((s) => s.lang === lang);
+  const sub = getActiveSubtitles().find((s) => s.lang === lang);
   if (!sub || !sub.src) {
     els.subtitleBtn.classList.remove('active');
     renderSubtitleOptions();
@@ -1838,7 +1846,7 @@ async function loadSubtitleTrack(lang) {
 }
 
 function renderSubtitleOptions() {
-  const subs = state.currentMovie?.subtitles || [];
+  const subs = getActiveSubtitles();
   const items = [
     { lang: 'off', label: t('subOff') },
     ...subs.map((s) => ({ lang: s.lang, label: s.label })),
@@ -2049,6 +2057,18 @@ function loadCurrentSource(resumeFromHistory = false) {
     els.videoPlayer.play().catch(() => {
       els.playerContainer.classList.remove('is-playing');
     });
+
+    const activeSubs = getActiveSubtitles();
+    if (state.activeSubtitleLang !== 'off' && activeSubs.length > 0) {
+      const pick = activeSubs.some((s) => s.lang === state.activeSubtitleLang)
+        ? state.activeSubtitleLang
+        : activeSubs[0].lang;
+      loadSubtitleTrack(pick);
+    } else if (activeSubs.length === 0) {
+      state.parsedCues = [];
+      els.customSubtitleBox.hidden = true;
+      renderSubtitleOptions();
+    }
   }
 }
 
