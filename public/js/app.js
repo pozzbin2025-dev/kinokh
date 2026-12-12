@@ -171,6 +171,9 @@ const I18N = {
     nextPage: 'បន្ទាប់ ›',
     completedShort: 'ចប់',
     ongoingShort: 'កំពុងចាក់',
+    editVideoLinks: '✏️ ប្តូរតំណវីដេអូ',
+    edEpisodeUrlsLabel: '🔗 តំណវីដេអូ / ភាគទាំងអស់ (១ បន្ទាត់ = ១ ភាគ — YouTube, Google Drive, R2 MP4)',
+    edEpisodeUrlsHint: '💡 ទុកនៅដដែលបើមិនចង់ប្តូរតំណវីដេអូ ឬលុបតំណ /videos/... ចាស់ចោលហើយបិទភ្ជាប់តំណ YouTube / Google Drive / R2 ថ្មីចូល!',
   },
   en: {
     navHome: 'Home',
@@ -340,6 +343,9 @@ const I18N = {
     nextPage: 'Next ›',
     completedShort: 'END',
     ongoingShort: 'ONGOING',
+    editVideoLinks: '✏️ Edit Video Links',
+    edEpisodeUrlsLabel: '🔗 Video / Episode URLs (1 line = 1 episode — YouTube, Google Drive, R2 MP4)',
+    edEpisodeUrlsHint: '💡 Leave unchanged to keep existing streams, or replace /videos/... lines with YouTube, Google Drive, or Cloudflare R2 links!',
   },
 };
 
@@ -365,6 +371,7 @@ const state = {
   runtime: {
     isCloudEphemeral: false,
     githubSyncEnabled: false,
+    r2StorageEnabled: false,
     lastSyncAt: null,
     lastSyncError: null,
   },
@@ -502,6 +509,7 @@ const els = {
   playerFallbackBanner: $('playerFallbackBanner'),
   playerFallbackMsg: $('playerFallbackMsg'),
   switchServerBtn: $('switchServerBtn'),
+  fallbackEditMovieBtn: $('fallbackEditMovieBtn'),
   centerPlayBtn: $('centerPlayBtn'),
   nextEpOverlay: $('nextEpOverlay'),
   nextEpTitle: $('nextEpTitle'),
@@ -672,6 +680,8 @@ const els = {
   edPosterUrl: $('edPosterUrl'),
   edPosterPreviewImg: $('edPosterPreviewImg'),
   edPosterDropText: $('edPosterDropText'),
+  edEpisodeUrls: $('edEpisodeUrls'),
+  edUrlCountPill: $('edUrlCountPill'),
   submitEditBtn: $('submitEditBtn'),
 
   backToTopBtn: $('backToTopBtn'),
@@ -821,19 +831,35 @@ function convertToEmbedIfNeeded(url) {
     if (u.hostname.includes('youtube.com')) {
       const v = u.searchParams.get('v');
       if (v) return { isEmbed: true, url: `https://www.youtube.com/embed/${v}?autoplay=1&rel=0` };
+      const shortMatch = /^\/(?:shorts|live)\/([^/?#]+)/.exec(u.pathname);
+      if (shortMatch) return { isEmbed: true, url: `https://www.youtube.com/embed/${shortMatch[1]}?autoplay=1&rel=0` };
       if (u.pathname.startsWith('/embed/')) return { isEmbed: true, url: `${u.href}${u.search ? '&' : '?'}autoplay=1` };
     }
     if (u.hostname === 'youtu.be') {
-      const v = u.pathname.replace('/', '');
+      const v = u.pathname.replace(/^\/+/, '').split('/')[0];
       if (v) return { isEmbed: true, url: `https://www.youtube.com/embed/${v}?autoplay=1&rel=0` };
     }
     if (u.hostname.includes('vimeo.com') && !u.pathname.includes('/video/')) {
-      const id = u.pathname.replace('/', '');
+      const id = u.pathname.replace(/^\/+/, '').split('/')[0];
       if (/^\d+$/.test(id)) return { isEmbed: true, url: `https://player.vimeo.com/video/${id}?autoplay=1` };
     }
-    if (u.hostname.includes('drive.google.com') && u.pathname.includes('/file/d/')) {
-      const m = /\/file\/d\/([^/]+)/.exec(u.pathname);
-      if (m) return { isEmbed: true, url: `https://drive.google.com/file/d/${m[1]}/preview` };
+    if (u.hostname.includes('drive.google.com')) {
+      const fileMatch = /\/file\/d\/([^/]+)/.exec(u.pathname);
+      const idParam = u.searchParams.get('id');
+      const driveId = fileMatch?.[1] || idParam;
+      if (driveId) return { isEmbed: true, url: `https://drive.google.com/file/d/${driveId}/preview` };
+    }
+    if (u.hostname.includes('dailymotion.com') && u.pathname.includes('/video/')) {
+      const dmId = /\/video\/([^_/?#]+)/.exec(u.pathname)?.[1];
+      if (dmId) return { isEmbed: true, url: `https://www.dailymotion.com/embed/video/${dmId}?autoplay=1` };
+    }
+    if (u.hostname === 'dai.ly') {
+      const dmId = u.pathname.replace(/^\/+/, '').split('/')[0];
+      if (dmId) return { isEmbed: true, url: `https://www.dailymotion.com/embed/video/${dmId}?autoplay=1` };
+    }
+    if (u.hostname.includes('ok.ru') && u.pathname.includes('/video/')) {
+      const okId = /\/video\/(\d+)/.exec(u.pathname)?.[1];
+      if (okId) return { isEmbed: true, url: `https://ok.ru/videoembed/${okId}?autoplay=1` };
     }
   } catch {
     // relative path or plain string
@@ -2232,11 +2258,26 @@ function setupPlayerControls() {
   v.addEventListener('error', () => {
     els.playerSpinner.hidden = true;
     if (!els.watchView.hidden && !v.hidden) {
-      els.playerFallbackMsg.textContent =
-        state.lang === 'en'
-          ? 'Could not load this stream (offline or blocked). Try switching servers or playing a local video.'
-          : 'មិនអាចផ្ទុកវីដេអូពី Server នេះបានទេ (អាចគ្មានអ៊ីនធឺណិត)។ សាកល្បងប្ដូរ Server ឬមើលវីដេអូក្នុងបណ្ណាល័យ។';
+      const isMissingLocalOnCloud =
+        state.runtime?.isCloudEphemeral && String(v.getAttribute('src') || '').startsWith('/videos/');
+      if (isMissingLocalOnCloud) {
+        els.playerFallbackMsg.textContent =
+          state.lang === 'en'
+            ? 'This video points to a local PC file (/videos/) that is not hosted on Render. Click "Edit Video Links" to paste YouTube / Google Drive / Cloudflare R2 URLs!'
+            : 'វីដេអូនេះប្រើឯកសារ /videos/ ក្នុងកុំព្យូទ័រ (មិនមានលើ Server អនឡាញទេ)។ សូមចុច «✏️ ប្តូរតំណវីដេអូ» ដើម្បីបិទភ្ជាប់តំណ YouTube / Google Drive ឬ Cloudflare R2!';
+      } else {
+        els.playerFallbackMsg.textContent =
+          state.lang === 'en'
+            ? 'Could not load this stream (offline or blocked). Try switching servers or playing a local video.'
+            : 'មិនអាចផ្ទុកវីដេអូពី Server នេះបានទេ (អាចគ្មានអ៊ីនធឺណិត)។ សាកល្បងប្ដូរ Server ឬមើលវីដេអូក្នុងបណ្ណាល័យ។';
+      }
       els.playerFallbackBanner.hidden = false;
+    }
+  });
+
+  els.fallbackEditMovieBtn?.addEventListener('click', () => {
+    if (state.currentMovie && !state.currentMovie.id.startsWith('local-')) {
+      openEditMovieModal(state.currentMovie);
     }
   });
 
@@ -2621,8 +2662,8 @@ async function collectFilesFromDrop(dataTransfer) {
 
 function renderCloudSyncNotice(targetEl, currentTab) {
   if (!targetEl) return;
-  const { isCloudEphemeral, githubSyncEnabled } = state.runtime || {};
-  if (!isCloudEphemeral && !githubSyncEnabled) {
+  const { isCloudEphemeral, githubSyncEnabled, r2StorageEnabled } = state.runtime || {};
+  if (!isCloudEphemeral && !githubSyncEnabled && !r2StorageEnabled) {
     targetEl.hidden = true;
     return;
   }
@@ -2630,7 +2671,13 @@ function renderCloudSyncNotice(targetEl, currentTab) {
   const isLocalUploadTab = currentTab === 'folder' || currentTab === 'file';
   targetEl.hidden = false;
 
-  if (githubSyncEnabled && !isLocalUploadTab) {
+  if (r2StorageEnabled && isLocalUploadTab) {
+    targetEl.className = 'cloud-sync-notice is-synced';
+    targetEl.innerHTML =
+      state.lang === 'en'
+        ? '<strong>☁️ Cloudflare R2 Storage Active!</strong> Direct <code>.mp4</code> folders &amp; videos uploaded here stream permanently from Cloudflare R2 global CDN!'
+        : '<strong>☁️ ប្រព័ន្ធផ្ទុកវីដេអូ Cloudflare R2 កំពុងដំណើរការ!</strong> រាល់ថត <code>.mp4</code> និងវីដេអូដែលអ្នកផ្ទុកទីនេះ នឹងរក្សាទុកអចិន្ត្រៃយ៍ និងលេងលឿនគ្រប់ពេលលើអនឡាញ!';
+  } else if (githubSyncEnabled && !isLocalUploadTab) {
     targetEl.className = 'cloud-sync-notice is-synced';
     targetEl.innerHTML =
       state.lang === 'en'
@@ -2640,14 +2687,14 @@ function renderCloudSyncNotice(targetEl, currentTab) {
     targetEl.className = 'cloud-sync-notice';
     targetEl.innerHTML =
       state.lang === 'en'
-        ? '<strong>⚠️ Render Free Plan Warning:</strong> Direct <code>.mp4</code> uploads here will be erased when Render restarts/sleeps (512MB RAM limit). Use the <strong>🔗 URL / YouTube / Google Drive</strong> tab (paste 1 link per line for all episodes!), or upload local folders on <code>localhost:3000</code>.'
-        : '<strong>⚠️ ប្រយ័ត្នលើ Render Free៖</strong> ការផ្ទុកឯកសារ <code>.mp4</code> ផ្ទាល់នៅទីនេះនឹងបាត់ពេល Render Restart (RAM 512MB)។ សូមប្រើ Tab <strong>🔗 URL / YouTube / Google Drive</strong> វិញ (បិទភ្ជាប់ ១ បន្ទាត់ = ១ ភាគបានទាំងអស់!) ឬផ្ទុក Folder <code>.mp4</code> លើ <code>localhost:3000</code>។';
+        ? '<strong>⚠️ Render Free Plan Warning:</strong> Direct <code>.mp4</code> uploads here will be erased when Render restarts unless <strong>Cloudflare R2</strong> is configured. Use the <strong>🔗 URL / YouTube / Google Drive</strong> tab (paste 1 link per line for all episodes!), or connect Cloudflare R2.'
+        : '<strong>⚠️ ប្រយ័ត្នលើ Render Free៖</strong> ការផ្ទុក <code>.mp4</code> ផ្ទាល់នៅទីនេះនឹងបាត់ពេល Render Restart (លុះត្រាតែភ្ជាប់ <strong>Cloudflare R2</strong>)។ សូមប្រើ Tab <strong>🔗 URL / YouTube / Google Drive</strong> វិញ (១ បន្ទាត់ = ១ ភាគ!) ឬភ្ជាប់ Cloudflare R2។';
   } else {
     targetEl.className = 'cloud-sync-notice';
     targetEl.innerHTML =
       state.lang === 'en'
         ? '<strong>⚠️ Cloud Auto-Save Not Configured:</strong> Add <code>GITHUB_TOKEN</code> in Render Environment so added movies save permanently to GitHub!'
-        : '<strong>⚠️ មិនទាន់ភ្ជាប់ GitHub Auto-Save៖</strong> សូមបន្ថែម <code>GITHUB_TOKEN</code> ក្នុង Render Environment ដើម្បីឲ្យរឿងដែល Add ថ្មីរក្សាទុកអចិន្ត្រៃយ៍លើ GitHub (មិនបាត់ពេល Server Restart)!';
+        : '<strong>⚠️ មិនទាន់ភ្ជាប់ GitHub Auto-Save៖</strong> សូមបន្ថែម <code>GITHUB_TOKEN</code> ក្នុង Render Environment ដើម្បីឲ្យរឿងដែល Add ថ្មីរក្សាទុកអចិន្ត្រៃយ៍លើ GitHub!';
   }
 }
 
@@ -2751,7 +2798,8 @@ function openUploadModal(defaultTab) {
     openAdminLoginModal();
     return;
   }
-  const chosenTab = defaultTab || (state.runtime?.isCloudEphemeral ? 'url' : 'folder');
+  const chosenTab =
+    defaultTab || (state.runtime?.isCloudEphemeral && !state.runtime?.r2StorageEnabled ? 'url' : 'folder');
   els.uploadForm.reset();
   state.selectedVideoFile = null;
   state.selectedFolderName = '';
@@ -3102,7 +3150,7 @@ function openEpisodeModal(movie) {
   els.epTitleKhInput.placeholder = state.lang === 'en' ? `e.g. Episode ${nextEpNum}` : `ឧ. ភាគទី ${nextEpNum}`;
   els.epTitleEnInput.placeholder = `e.g. Episode ${nextEpNum}`;
 
-  const defaultEpTab = state.runtime?.isCloudEphemeral ? 'url' : 'file';
+  const defaultEpTab = state.runtime?.isCloudEphemeral && !state.runtime?.r2StorageEnabled ? 'url' : 'file';
   state.epUploadTab = defaultEpTab;
   document.querySelectorAll('.ep-upload-tab').forEach((b) => b.classList.toggle('active', b.dataset.epTab === defaultEpTab));
   els.epTabPanelFile.hidden = defaultEpTab !== 'file';
@@ -3376,6 +3424,15 @@ function setupAdminAuth() {
 }
 
 // ==================== EDIT MOVIE MODAL (OWNER ONLY) ====================
+function syncEditUrlCount() {
+  if (!els.edEpisodeUrls || !els.edUrlCountPill) return;
+  const lines = els.edEpisodeUrls.value
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  els.edUrlCountPill.textContent = `${lines.length} ${t('episodesWord')}`;
+}
+
 function openEditMovieModal(movie) {
   if (!state.isAdmin) {
     openAdminLoginModal();
@@ -3397,6 +3454,17 @@ function openEditMovieModal(movie) {
   $('edFeatured').checked = Boolean(latest.featured);
   $('edCompleted').checked = isMovieCompleted(latest);
   $('edSynopsis').value = latest.synopsisKh || latest.synopsisEn || '';
+
+  // Populate Bulk Episode URLs textarea (1 line = 1 episode)
+  if (els.edEpisodeUrls) {
+    const existingUrls =
+      latest.episodes && latest.episodes.length > 0
+        ? latest.episodes.map((ep) => ep.embedUrl || ep.videoUrl || '').filter(Boolean)
+        : [latest.embedUrl || latest.videoUrl || ''].filter(Boolean);
+    els.edEpisodeUrls.value = existingUrls.join('\n');
+    els.edEpisodeUrls.dataset.initialValue = els.edEpisodeUrls.value;
+    syncEditUrlCount();
+  }
 
   els.edPosterDropText.textContent = t('choosePosterBtn');
   if (latest.poster) {
@@ -3424,6 +3492,7 @@ function setupEditMovieModal() {
   els.editMovieModal.addEventListener('click', (e) => {
     if (e.target === els.editMovieModal) closeEditMovieModal();
   });
+  els.edEpisodeUrls?.addEventListener('input', syncEditUrlCount);
 
   els.edPosterFile?.addEventListener('change', () => {
     const file = els.edPosterFile.files[0];
@@ -3457,6 +3526,7 @@ function setupEditMovieModal() {
       }
 
       const synopsis = $('edSynopsis').value.trim();
+      const isCompleted = Boolean($('edCompleted').checked);
       const payload = {
         titleKh: $('edTitleKh').value.trim(),
         titleEn: $('edTitleEn').value.trim() || $('edTitleKh').value.trim(),
@@ -3469,10 +3539,50 @@ function setupEditMovieModal() {
         poster: posterUrl,
         backdrop: posterUrl,
         featured: Boolean($('edFeatured').checked),
-        completed: Boolean($('edCompleted').checked),
+        completed: isCompleted,
         synopsisKh: synopsis,
         synopsisEn: synopsis,
       };
+
+      // Bulk Episode URLs update if modified
+      let urlsUpdated = false;
+      if (els.edEpisodeUrls && els.edEpisodeUrls.value !== els.edEpisodeUrls.dataset.initialValue) {
+        const rawLines = els.edEpisodeUrls.value
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (rawLines.length === 1 && payload.type !== 'series' && payload.type !== 'anime') {
+          const parsed = convertToEmbedIfNeeded(rawLines[0]);
+          payload.videoUrl = parsed.isEmbed ? '' : parsed.url;
+          payload.embedUrl = parsed.isEmbed ? parsed.url : '';
+          payload.episodes = [];
+          urlsUpdated = true;
+        } else if (rawLines.length > 0) {
+          const prevEps = target.episodes || [];
+          const rebuilt = rawLines.map((line, idx) => {
+            const parsed = convertToEmbedIfNeeded(line);
+            const prev = prevEps[idx];
+            const epNum = idx + 1;
+            const isFinale = isCompleted && idx === rawLines.length - 1;
+            return {
+              number: epNum,
+              titleKh: prev?.titleKh || (isFinale ? `ភាគទី ${epNum} (ភាគបញ្ចប់)` : `ភាគទី ${epNum}`),
+              title: prev?.title || (isFinale ? `Episode ${epNum} (Finale)` : `Episode ${epNum}`),
+              duration: prev?.duration || '45m',
+              videoUrl: parsed.isEmbed ? '' : parsed.url,
+              backupUrl: prev?.backupUrl || '',
+              embedUrl: parsed.isEmbed ? parsed.url : '',
+              isFinale,
+              createdAt: prev?.createdAt || new Date().toISOString(),
+            };
+          });
+          payload.episodes = rebuilt;
+          payload.videoUrl = rebuilt[0]?.videoUrl || '';
+          payload.embedUrl = rebuilt[0]?.embedUrl || '';
+          if (rawLines.length > 1 && payload.type === 'movie') payload.type = 'series';
+          urlsUpdated = true;
+        }
+      }
 
       const res = await fetch(`/api/movies/${encodeURIComponent(target.id)}`, {
         method: 'PUT',
@@ -3486,7 +3596,12 @@ function setupEditMovieModal() {
       const updated = state.movies.find((m) => m.id === target.id) || data.movie;
       if (state.currentMovie?.id === updated.id) {
         state.currentMovie = updated;
-        if (!els.watchView.hidden) renderWatchDetails();
+        state.currentEpisodeIndex = Math.min(state.currentEpisodeIndex, Math.max(0, (updated.episodes?.length || 1) - 1));
+        state.episodeRangePage = Math.floor(state.currentEpisodeIndex / 20);
+        if (!els.watchView.hidden) {
+          renderWatchDetails();
+          if (urlsUpdated) loadCurrentSource(false);
+        }
       }
       closeEditMovieModal();
       renderAll();
