@@ -174,6 +174,18 @@ const I18N = {
     editVideoLinks: '✏️ ប្តូរតំណវីដេអូ',
     edEpisodeUrlsLabel: '🔗 តំណវីដេអូ / ភាគទាំងអស់ (១ បន្ទាត់ = ១ ភាគ — YouTube, Google Drive, R2 MP4)',
     edEpisodeUrlsHint: '💡 ទុកនៅដដែលបើមិនចង់ប្តូរតំណវីដេអូ ឬលុបតំណ /videos/... ចាស់ចោលហើយបិទភ្ជាប់តំណ YouTube / Google Drive / R2 ថ្មីចូល!',
+    navRequest: 'ស្នើសុំរឿង',
+    requestMovieCta: '🎬 ស្នើសុំរឿង',
+    requestModalTitle: '🎬 ស្នើសុំភាពយន្ត ឬរឿងភាគថ្មី',
+    requestModalDesc: 'ចង់មើលរឿងណាដែលមិនទាន់មានលើ KinoKH? សរសេរឈ្មោះរឿងខាងក្រោម ម្ចាស់វេបសាយនឹងដាក់ជូនឆាប់ៗ!',
+    reqTitleLabel: 'ឈ្មោះភាពយន្ត ឬរឿងភាគ *',
+    reqTitlePh: 'ឧ. រឿងភាគចិន... ឬឈ្មោះជាភាសាអង់គ្លេស',
+    reqAuthorLabel: 'ឈ្មោះរបស់អ្នក',
+    reqNoteLabel: 'កំណត់សម្គាល់បន្ថែម',
+    reqNotePh: 'ឧ. និយាយខ្មែរ / Sub ខ្មែរ / ឆ្នាំផលិត...',
+    reqSubmitBtn: 'ផ្ញើសំណើរឿង',
+    recentRequestsTitle: 'បញ្ជីរឿងដែលអ្នកទស្សនាស្នើសុំថ្មីៗ',
+    toastRequestSent: 'អរគុណ! បានផ្ញើសំណើរឿងទៅម្ចាស់វេបសាយរួចរាល់!',
   },
   en: {
     navHome: 'Home',
@@ -346,6 +358,18 @@ const I18N = {
     editVideoLinks: '✏️ Edit Video Links',
     edEpisodeUrlsLabel: '🔗 Video / Episode URLs (1 line = 1 episode — YouTube, Google Drive, R2 MP4)',
     edEpisodeUrlsHint: '💡 Leave unchanged to keep existing streams, or replace /videos/... lines with YouTube, Google Drive, or Cloudflare R2 links!',
+    navRequest: 'Request Movie',
+    requestMovieCta: '🎬 Request Movie',
+    requestModalTitle: '🎬 Request a Movie or Series',
+    requestModalDesc: 'Looking for a title not on KinoKH yet? Submit it below and we will add it soon!',
+    reqTitleLabel: 'Movie / Series Title *',
+    reqTitlePh: 'e.g. Title in Khmer or English',
+    reqAuthorLabel: 'Your Name',
+    reqNoteLabel: 'Notes (optional)',
+    reqNotePh: 'e.g. Khmer dub / Khmer sub / release year...',
+    reqSubmitBtn: 'Send Request',
+    recentRequestsTitle: 'Recent Viewer Requests',
+    toastRequestSent: 'Thank you! Your movie request has been submitted.',
   },
 };
 
@@ -555,6 +579,8 @@ const els = {
   watchSaveBtn: $('watchSaveBtn'),
   watchSaveText: $('watchSaveText'),
   watchShareBtn: $('watchShareBtn'),
+  watchShareFbBtn: $('watchShareFbBtn'),
+  watchShareTgBtn: $('watchShareTgBtn'),
   watchAddEpisodeBtn: $('watchAddEpisodeBtn'),
   watchEditBtn: $('watchEditBtn'),
   panelAddEpisodeBtn: $('panelAddEpisodeBtn'),
@@ -683,6 +709,21 @@ const els = {
   edEpisodeUrls: $('edEpisodeUrls'),
   edUrlCountPill: $('edUrlCountPill'),
   submitEditBtn: $('submitEditBtn'),
+
+  // Request Movie Modal
+  openRequestNavBtn: $('openRequestNavBtn'),
+  footerRequestBtn: $('footerRequestBtn'),
+  emptyRequestBtn: $('emptyRequestBtn'),
+  requestModal: $('requestModal'),
+  closeRequestModal: $('closeRequestModal'),
+  cancelRequestBtn: $('cancelRequestBtn'),
+  requestForm: $('requestForm'),
+  reqTitleInput: $('reqTitleInput'),
+  reqAuthorInput: $('reqAuthorInput'),
+  reqNoteInput: $('reqNoteInput'),
+  submitRequestBtn: $('submitRequestBtn'),
+  requestsCountPill: $('requestsCountPill'),
+  requestsList: $('requestsList'),
 
   backToTopBtn: $('backToTopBtn'),
   toast: $('toast'),
@@ -2562,6 +2603,7 @@ function setupPlayerControls() {
 
     if (e.key === 'Escape') {
       if (!els.adminLoginModal.hidden) closeAdminLoginModal();
+      else if (els.requestModal && !els.requestModal.hidden) closeRequestModal();
       else if (els.editMovieModal && !els.editMovieModal.hidden) closeEditMovieModal();
       else if (!els.episodeModal.hidden) closeEpisodeModal();
       else if (!els.detailModal.hidden) closeDetailModal();
@@ -3660,6 +3702,109 @@ function setupEditMovieModal() {
   });
 }
 
+// ==================== REQUEST A MOVIE MODAL ====================
+async function loadAndRenderRequests() {
+  if (!els.requestsList) return;
+  try {
+    const res = await fetch('/api/requests');
+    const data = await res.json();
+    const list = data.requests || [];
+    if (els.requestsCountPill) els.requestsCountPill.textContent = String(list.length);
+    if (!list.length) {
+      els.requestsList.innerHTML = `<p style="color:var(--text-muted);font-size:0.84rem;padding:6px 2px;">${
+        state.lang === 'en' ? 'No movie requests yet. Be the first!' : 'មិនទាន់មានសំណើរឿងនៅឡើយទេ — សូមសរសេរឈ្មោះរឿងខាងលើ!'
+      }</p>`;
+      return;
+    }
+    els.requestsList.innerHTML = list
+      .map(
+        (r) => `
+        <div class="request-item">
+          <div class="request-item-main">
+            <div class="request-item-title">${escapeHtml(r.title)}</div>
+            <div class="request-item-meta">${escapeHtml(r.author || 'អ្នកទស្សនា')} • ${escapeHtml(formatDate(r.createdAt))}${r.note ? ` • ${escapeHtml(r.note)}` : ''}</div>
+          </div>
+          ${
+            state.isAdmin
+              ? `<button type="button" class="ep-icon-btn danger" data-del-req="${escapeHtml(r.id)}" title="Mark done / Delete">✕</button>`
+              : ''
+          }
+        </div>
+      `
+      )
+      .join('');
+
+    els.requestsList.querySelectorAll('[data-del-req]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.delReq;
+        await fetch(`/api/requests/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+        loadAndRenderRequests();
+      });
+    });
+  } catch {
+    // ignore fetch error
+  }
+}
+
+function openRequestModal(prefillTitle = '') {
+  if (!els.requestModal) return;
+  els.requestForm.reset();
+  if (prefillTitle) els.reqTitleInput.value = prefillTitle;
+  els.requestModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  loadAndRenderRequests();
+  setTimeout(() => els.reqTitleInput?.focus(), 60);
+}
+
+function closeRequestModal() {
+  if (!els.requestModal) return;
+  els.requestModal.hidden = true;
+  document.body.style.overflow = '';
+}
+
+function setupRequestModal() {
+  if (!els.requestModal) return;
+  els.openRequestNavBtn?.addEventListener('click', () => {
+    els.navLinks.classList.remove('open');
+    els.mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    openRequestModal();
+  });
+  els.footerRequestBtn?.addEventListener('click', () => openRequestModal());
+  els.emptyRequestBtn?.addEventListener('click', () => openRequestModal(state.searchQuery.trim()));
+  els.closeRequestModal?.addEventListener('click', closeRequestModal);
+  els.cancelRequestBtn?.addEventListener('click', closeRequestModal);
+  els.requestModal.addEventListener('click', (e) => {
+    if (e.target === els.requestModal) closeRequestModal();
+  });
+
+  els.requestForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = els.reqTitleInput.value.trim();
+    if (!title) return;
+    els.submitRequestBtn.disabled = true;
+    try {
+      const res = await fetch('/api/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title,
+          author: els.reqAuthorInput.value.trim(),
+          note: els.reqNoteInput.value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to submit request');
+      els.requestForm.reset();
+      showToast(t('toastRequestSent'));
+      loadAndRenderRequests();
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    } finally {
+      els.submitRequestBtn.disabled = false;
+    }
+  });
+}
+
 // ==================== GLOBAL EVENTS & INIT ====================
 function setupNavigationAndEvents() {
   window.addEventListener('scroll', () => {
@@ -3689,7 +3834,7 @@ function setupNavigationAndEvents() {
   $('brandHome').addEventListener('click', goHome);
   $('footerBrandHome')?.addEventListener('click', goHome);
 
-  els.navLinks.querySelectorAll('.nav-link').forEach((btn) => {
+  els.navLinks.querySelectorAll('.nav-link[data-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!els.watchView.hidden) exitWatchView();
       setActiveView(btn.dataset.view);
@@ -3889,6 +4034,17 @@ function setupNavigationAndEvents() {
     }
   });
 
+  els.watchShareFbBtn?.addEventListener('click', () => {
+    const shareUrl = encodeURIComponent(window.location.href);
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`, '_blank', 'noopener,noreferrer,width=640,height=520');
+  });
+
+  els.watchShareTgBtn?.addEventListener('click', () => {
+    const shareUrl = encodeURIComponent(window.location.href);
+    const title = encodeURIComponent(state.currentMovie ? `🎬 ${getMovieTitle(state.currentMovie)} — KinoKH` : 'KinoKH');
+    window.open(`https://t.me/share/url?url=${shareUrl}&text=${title}`, '_blank', 'noopener,noreferrer,width=640,height=520');
+  });
+
   const openCurrentMovieEpisodeModal = () => {
     if (state.currentMovie && !state.currentMovie.id.startsWith('local-')) {
       openEpisodeModal(state.currentMovie);
@@ -3960,6 +4116,7 @@ async function init() {
   setupUploadModal();
   setupEpisodeModal();
   setupEditMovieModal();
+  setupRequestModal();
   setupAdminAuth();
 
   await loadData();
