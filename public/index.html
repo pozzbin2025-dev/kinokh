@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=6" />
+  <link rel="stylesheet" href="/css/styles.css?v=7" />
 </head>
 <body>
   <!-- Lights-out ambient overlay -->
@@ -49,7 +49,7 @@
           <span data-i18n="navWatchlist">បញ្ជីខ្ញុំ</span>
           <span class="badge-count" id="watchlistBadge">0</span>
         </button>
-        <button class="nav-link" data-view="local" data-i18n="navLocal">បណ្ណាល័យក្នុងម៉ាស៊ីន</button>
+        <button class="nav-link admin-only" data-view="local" data-i18n="navLocal">បណ្ណាល័យក្នុងម៉ាស៊ីន</button>
       </nav>
     </div>
 
@@ -73,11 +73,15 @@
 
       <button class="btn-lang" id="langToggle" title="Switch Language / ប្ដូរភាសា">EN</button>
 
-      <button class="btn-add-movie" id="openUploadBtn">
+      <button class="btn-add-movie admin-only" id="openUploadBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
           <path d="M12 5v14M5 12h14"/>
         </svg>
         <span data-i18n="addMovie">បន្ថែមរឿង</span>
+      </button>
+
+      <button class="btn-owner-badge admin-only" id="adminLogoutBtn" title="Log out Owner Mode">
+        <span data-i18n="ownerLogout">👑 ចាកចេញ</span>
       </button>
 
       <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
@@ -108,7 +112,7 @@
         <span class="pill pill-gold" data-i18n="welcomeBadge">រោងកុនផ្ទាល់ខ្លួន • Ready for Your Movies</span>
         <h1 class="welcome-empty-title" data-i18n="welcomeTitle">បញ្ជីភាពយន្តទទេរស្អាត និងរួចរាល់ហើយ!</h1>
         <p class="welcome-empty-desc" data-i18n="welcomeDesc">អ្នកអាចចុច «+ បន្ថែមរឿងថ្មី» ដើម្បីផ្ទុកភាពយន្ត ឬរឿងភាគ (ភាគទី ១ ដល់ភាគបញ្ចប់) ដែលអ្នកកំពុង Download ចូលមកក្នុងវេបសាយរបស់អ្នកឥឡូវនេះ។</p>
-        <div class="welcome-empty-actions">
+        <div class="welcome-empty-actions admin-only">
           <button class="btn btn-primary btn-lg" id="welcomeFolderBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
             <span data-i18n="welcomeFolderCta">ផ្ទុករឿងទាំងថត (Folder មានច្រើនភាគ)</span>
@@ -343,8 +347,9 @@
           <h4 class="footer-heading" data-i18n="footerLibrary">បណ្ណាល័យរបស់អ្នក</h4>
           <ul class="footer-links">
             <li><button class="footer-link-btn" data-footer-view="watchlist" data-i18n="navWatchlist">បញ្ជីខ្ញុំ</button></li>
-            <li><button class="footer-link-btn" data-footer-view="local" data-i18n="navLocal">បណ្ណាល័យក្នុងម៉ាស៊ីន</button></li>
-            <li><button class="footer-link-btn" id="footerUploadBtn" data-i18n="addMovie">បន្ថែមរឿង</button></li>
+            <li class="admin-only"><button class="footer-link-btn" data-footer-view="local" data-i18n="navLocal">បណ្ណាល័យក្នុងម៉ាស៊ីន</button></li>
+            <li class="admin-only"><button class="footer-link-btn" id="footerUploadBtn" data-i18n="addMovie">បន្ថែមរឿង</button></li>
+            <li class="owner-login-trigger"><button class="footer-link-btn" id="openAdminLoginBtn" data-i18n="ownerLoginLink">🔒 ចូលជាម្ចាស់វេបសាយ</button></li>
           </ul>
         </div>
 
@@ -585,7 +590,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
               <span data-i18n="share">ចែករំលែក</span>
             </button>
-            <button class="btn btn-gold-ghost btn-sm" id="watchAddEpisodeBtn">
+            <button class="btn btn-gold-ghost btn-sm admin-only" id="watchAddEpisodeBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
               <span data-i18n="addEpisode">បន្ថែមភាគ</span>
             </button>
@@ -599,7 +604,7 @@
               <h3 data-i18n="episodesTitle">ជ្រើសរើសភាគ (Episodes)</h3>
               <span class="ep-count" id="episodesCount"></span>
             </div>
-            <button class="btn btn-gold-ghost btn-sm" id="panelAddEpisodeBtn">
+            <button class="btn btn-gold-ghost btn-sm admin-only" id="panelAddEpisodeBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
               <span data-i18n="addEpisode">បន្ថែមភាគ</span>
             </button>
@@ -684,11 +689,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
               <span data-i18n="share">ចែករំលែក</span>
             </button>
-            <button class="btn btn-gold-ghost" id="detailAddEpisodeBtn">
+            <button class="btn btn-gold-ghost admin-only" id="detailAddEpisodeBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               <span data-i18n="addEpisode">បន្ថែមភាគ</span>
             </button>
-            <button class="btn btn-danger-ghost" id="detailDeleteBtn" hidden data-i18n="deleteMovie">លុបរឿងនេះ</button>
+            <button class="btn btn-danger-ghost admin-only" id="detailDeleteBtn" hidden data-i18n="deleteMovie">លុបរឿងនេះ</button>
           </div>
         </div>
       </div>
@@ -975,9 +980,33 @@
     </div>
   </div>
 
+  <!-- OWNER ADMIN LOGIN MODAL -->
+  <div id="adminLoginModal" class="modal-backdrop" hidden>
+    <div class="modal-card admin-login-card" role="dialog" aria-modal="true" aria-labelledby="adminLoginHeading">
+      <div class="modal-header">
+        <div>
+          <h2 id="adminLoginHeading" data-i18n="ownerLoginTitle">🔒 ចូលជាម្ចាស់វេបសាយ (Owner)</h2>
+          <p class="modal-subtitle" data-i18n="ownerLoginDesc">សម្រាប់តែម្ចាស់វេបសាយប៉ុណ្ណោះ ដើម្បីបន្ថែម ឬគ្រប់គ្រងភាពយន្ត និងភាគថ្មីៗ។</p>
+        </div>
+        <button class="modal-close-inline" id="closeAdminLoginModal" aria-label="Close">✕</button>
+      </div>
+      <form id="adminLoginForm" class="upload-form">
+        <label class="form-field">
+          <span data-i18n="ownerPasswordLabel">លេខសម្ងាត់ម្ចាស់វេបសាយ *</span>
+          <input type="password" id="adminPasswordInput" class="input-field" required autocomplete="current-password" placeholder="បញ្ចូលលេខសម្ងាត់..." />
+        </label>
+        <p id="adminLoginError" class="admin-login-error" hidden></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-glass" id="cancelAdminLoginBtn" data-i18n="cancel">បោះបង់</button>
+          <button type="submit" class="btn btn-primary" id="submitAdminLoginBtn" data-i18n="ownerLoginSubmit">ចូលគ្រប់គ្រង</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/js/app.js?v=7" defer></script>
+  <script src="/js/app.js?v=8" defer></script>
 </body>
 </html>
