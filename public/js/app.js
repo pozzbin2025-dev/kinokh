@@ -637,7 +637,10 @@ function getMovieTitle(movie) {
 }
 
 function getMovieSubtitle(movie) {
-  return state.lang === 'en' ? (movie.titleKh || '') : (movie.titleEn || '');
+  const main = String(getMovieTitle(movie) || '').trim();
+  const sub = String(state.lang === 'en' ? (movie.titleKh || '') : (movie.titleEn || '')).trim();
+  if (!sub || sub.toLowerCase() === main.toLowerCase()) return '';
+  return sub;
 }
 
 function getMovieSynopsis(movie) {
@@ -857,8 +860,12 @@ function renderHero(animate = false) {
     <span class="pill pill-glass">${movie.year}</span>
     <span class="pill pill-glass">${escapeHtml(localizeLanguage(movie.language))}</span>
   `;
-  els.heroTitle.textContent = getMovieTitle(movie);
-  els.heroSubtitleEn.textContent = getMovieSubtitle(movie);
+  const heroTitleText = getMovieTitle(movie);
+  const heroSubText = getMovieSubtitle(movie);
+  els.heroTitle.textContent = heroTitleText;
+  els.heroTitle.classList.toggle('is-long', heroTitleText.length > 28);
+  els.heroSubtitleEn.textContent = heroSubText;
+  els.heroSubtitleEn.hidden = !heroSubText;
   els.heroMeta.innerHTML = `
     <span class="rating-star">★ ${Number(movie.rating).toFixed(1)}</span>
     <span class="meta-dot"></span>
@@ -1347,8 +1354,10 @@ function openDetailModal(movie) {
     <span class="pill pill-glass">★ ${Number(movie.rating).toFixed(1)}</span>
     <span class="pill pill-glass">${movie.year}</span>
   `;
+  const detailSubText = getMovieSubtitle(movie);
   els.detailTitle.textContent = getMovieTitle(movie);
-  els.detailEnTitle.textContent = getMovieSubtitle(movie);
+  els.detailEnTitle.textContent = detailSubText;
+  els.detailEnTitle.hidden = !detailSubText;
   els.detailSynopsis.textContent = getMovieSynopsis(movie);
 
   const hist = state.userState.history?.[movie.id];
@@ -1755,9 +1764,11 @@ function renderWatchDetails() {
     els.watchHeaderEp.hidden = true;
   }
 
+  const watchSubText = getMovieSubtitle(movie);
   els.watchPosterThumb.src = movie.poster;
   els.watchMovieTitle.textContent = getMovieTitle(movie);
-  els.watchMovieEnTitle.textContent = getMovieSubtitle(movie);
+  els.watchMovieEnTitle.textContent = watchSubText;
+  els.watchMovieEnTitle.hidden = !watchSubText;
   els.watchMovieRating.textContent = `★ ${Number(movie.rating || 8.5).toFixed(1)}`;
   els.watchMovieSynopsis.textContent = getMovieSynopsis(movie);
 
