@@ -29,6 +29,7 @@ const R2_PUBLIC_URL = String(process.env.R2_PUBLIC_URL || '')
   .trim()
   .replace(/\/+$/, '');
 const R2_ENABLED = Boolean(R2_ENDPOINT && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY && R2_BUCKET && R2_PUBLIC_URL);
+const REMOTE_SYNC_URL = String(process.env.KINOKH_REMOTE_URL || 'https://kinokh-cinema.onrender.com').trim().replace(/\/+$/, '');
 let runtimeVideoOrigin = String(process.env.VIDEO_ORIGIN || '').trim().replace(/\/+$/, '');
 
 const githubSyncState = {
@@ -713,6 +714,50 @@ function scheduleGithubMoviesSync(commitMessage = 'Auto-save movies catalog from
   }, 1200);
 }
 
+let remoteSyncTimer = null;
+function scheduleRemoteCatalogSync() {
+  if (IS_CLOUD_EPHEMERAL || !REMOTE_SYNC_URL) return;
+  clearTimeout(remoteSyncTimer);
+  remoteSyncTimer = setTimeout(async () => {
+    try {
+      const movies = getMovies();
+      const res = await fetch(`${REMOTE_SYNC_URL}/api/admin/sync-catalog`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_PASSWORD, movies }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (res.ok) {
+        console.log(`☁️  Synced ${movies.length} movies from Local PC -> ${REMOTE_SYNC_URL}`);
+      }
+    } catch (err) {
+      console.error('[Remote Catalog Sync Warning]', err.message);
+    }
+  }, 1500);
+}
+
+function pushRemotePosterSync(safeName, targetPath) {
+  if (IS_CLOUD_EPHEMERAL || !REMOTE_SYNC_URL) return;
+  setImmediate(async () => {
+    try {
+      const buf = fs.readFileSync(targetPath);
+      await fetch(`${REMOTE_SYNC_URL}/api/admin/sync-poster`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: ADMIN_PASSWORD,
+          filename: safeName,
+          dataBase64: buf.toString('base64'),
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      console.log(`🖼️  Synced poster ${safeName} -> ${REMOTE_SYNC_URL}`);
+    } catch (err) {
+      console.error('[Remote Poster Sync Warning]', err.message);
+    }
+  });
+}
+
 function getMovies() {
   return readJsonSafe(MOVIES_FILE, []);
 }
@@ -720,6 +765,7 @@ function getMovies() {
 function saveMovies(movies, commitMessage) {
   writeJsonSafe(MOVIES_FILE, movies);
   scheduleGithubMoviesSync(commitMessage);
+  scheduleRemoteCatalogSync();
 }
 
 function getUserState() {
@@ -831,6 +877,59 @@ const server = http.createServer(async (req, res) => {
         });
       }
       sendJson(res, 200, { ok: true, videoOrigin: runtimeVideoOrigin });
+      return;
+    }
+
+    if (pathname === '/api/admin/sync-catalog' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const authed = isAdminRequest(req) || (body.password && safeComparePassword(body.password, ADMIN_PASSWORD));
+      if (!authed) {
+        sendJson(res, 401, { error: 'Owner authentication required' });
+        return;
+      }
+      if (!Array.isArray(body.movies)) {
+        sendJson(res, 400, { error: 'movies array is required' });
+        return;
+      }
+      writeJsonSafe(MOVIES_FILE, body.movies);
+      scheduleGithubMoviesSync(`Auto-sync ${body.movies.length} movies from Local PC`);
+      sendJson(res, 200, { ok: true, count: body.movies.length });
+      return;
+    }
+
+    if (pathname === '/api/admin/sync-poster' && req.method === 'POST') {
+      const raw = await readRequestBody(req, 12 * 1024 * 1024);
+      let body = {};
+      try {
+        body = JSON.parse(raw || '{}');
+      } catch {
+        sendJson(res, 400, { error: 'Invalid JSON' });
+        return;
+      }
+      const authed = isAdminRequest(req) || (body.password && safeComparePassword(body.password, ADMIN_PASSWORD));
+      if (!authed) {
+        sendJson(res, 401, { error: 'Owner authentication required' });
+        return;
+      }
+      const filename = path.basename(String(body.filename || ''));
+      const ext = path.extname(filename).toLowerCase();
+      if (!filename || !IMAGE_EXTS.has(ext) || !body.dataBase64) {
+        sendJson(res, 400, { error: 'Valid poster filename and dataBase64 are required' });
+        return;
+      }
+      const buf = Buffer.from(String(body.dataBase64), 'base64');
+      const targetPath = path.join(POSTERS_DIR, filename);
+      fs.writeFileSync(targetPath, buf);
+      if (githubSyncState.enabled) {
+        githubSyncState.queue = githubSyncState.queue.then(async () => {
+          try {
+            await githubUpsertFile(`public/assets/posters/${filename}`, buf, `Sync poster ${filename} from Local PC`);
+          } catch (err) {
+            console.error('[GitHub Poster Sync Error]', err.message);
+          }
+        });
+      }
+      sendJson(res, 200, { ok: true, url: `/assets/posters/${encodeURIComponent(filename)}` });
       return;
     }
 
@@ -1359,6 +1458,7 @@ const server = http.createServer(async (req, res) => {
 
       req.pipe(ws);
       ws.on('finish', () => {
+        pushRemotePosterSync(safeName, targetPath);
         if (githubSyncState.enabled) {
           githubSyncState.queue = githubSyncState.queue.then(async () => {
             try {
