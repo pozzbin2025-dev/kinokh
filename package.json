@@ -1,0 +1,13 @@
+{
+  "name": "kinokh-movie-streaming",
+  "version": "1.0.0",
+  "description": "KinoKH — Full-Screen Khmer & International Movie Streaming Web App",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

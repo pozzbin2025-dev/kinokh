@@ -1,0 +1,947 @@
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
+const SITE_URL = String(process.env.SITE_URL || '').replace(/\/+$/, '');
+const GOOGLE_SITE_VERIFICATION = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+
+const ROOT_DIR = __dirname;
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+const DATA_DIR = path.join(ROOT_DIR, 'data');
+const VIDEOS_DIR = path.join(ROOT_DIR, 'videos');
+const POSTERS_DIR = path.join(PUBLIC_DIR, 'assets', 'posters');
+
+const MOVIES_FILE = path.join(DATA_DIR, 'movies.json');
+const STATE_FILE = path.join(DATA_DIR, 'user-state.json');
+
+// Ensure directories exist
+for (const dir of [PUBLIC_DIR, DATA_DIR, VIDEOS_DIR, POSTERS_DIR]) {
+  fs.mkdirSync(dir, { recursive: true });
+}
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.vtt': 'text/vtt; charset=utf-8',
+  '.srt': 'text/plain; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.ogg': 'video/ogg',
+  '.mkv': 'video/x-matroska',
+  '.m4v': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.ttf': 'font/ttf',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+};
+
+const VIDEO_EXTS = new Set(['.mp4', '.webm', '.mkv', '.m4v', '.mov', '.ogg']);
+const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
+
+function readJsonSafe(filePath, fallback) {
+  try {
+    if (!fs.existsSync(filePath)) return fallback;
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonSafe(filePath, data) {
+  const tmpPath = `${filePath}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmpPath, filePath);
+}
+
+function sendJson(res, status, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    'Cache-Control': 'no-cache',
+  });
+  res.end(body);
+}
+
+function readRequestBody(req, maxBytes = 2 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        const err = new Error('Payload too large');
+        err.statusCode = 413;
+        reject(err);
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+async function readJsonBody(req) {
+  const raw = await readRequestBody(req);
+  if (!raw.trim()) return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    const err = new Error('Invalid JSON payload');
+    err.statusCode = 400;
+    throw err;
+  }
+}
+
+function isWithinDir(targetPath, baseDir) {
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(targetPath);
+  return resolvedTarget === resolvedBase || resolvedTarget.startsWith(resolvedBase + path.sep);
+}
+
+function sanitizeFilename(name, fallbackExt = '') {
+  const base = path.basename(String(name || 'file'));
+  const ext = path.extname(base).toLowerCase() || fallbackExt;
+  const stem = path.basename(base, path.extname(base))
+    .replace(/[^a-zA-Z0-9\u1780-\u17FF_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'media';
+  return `${stem}-${Date.now().toString(36)}${ext}`;
+}
+
+function streamFileWithRange(req, res, filePath) {
+  fs.stat(filePath, (err, stat) => {
+    if (err || !stat.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('File not found');
+      return;
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const fileSize = stat.size;
+    const range = req.headers.range;
+
+    if (range) {
+      const match = /bytes=(\d*)-(\d*)/.exec(range);
+      if (!match) {
+        res.writeHead(416, { 'Content-Range': `bytes */${fileSize}` });
+        res.end();
+        return;
+      }
+      const start = match[1] ? parseInt(match[1], 10) : 0;
+      const end = match[2] ? Math.min(parseInt(match[2], 10), fileSize - 1) : Math.min(start + 4 * 1024 * 1024 - 1, fileSize - 1);
+
+      if (start >= fileSize || start > end || Number.isNaN(start) || Number.isNaN(end)) {
+        res.writeHead(416, { 'Content-Range': `bytes */${fileSize}` });
+        res.end();
+        return;
+      }
+
+      const chunkSize = end - start + 1;
+      res.writeHead(206, {
+        'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': chunkSize,
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=3600',
+      });
+      const stream = fs.createReadStream(filePath, { start, end });
+      stream.on('error', () => res.destroy());
+      stream.pipe(res);
+    } else {
+      const isMutableAsset = ext === '.html' || ext === '.css' || ext === '.js';
+      res.writeHead(200, {
+        'Content-Length': fileSize,
+        'Content-Type': contentType,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': VIDEO_EXTS.has(ext)
+          ? 'public, max-age=3600'
+          : isMutableAsset
+            ? 'no-cache'
+            : 'public, max-age=600',
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      const stream = fs.createReadStream(filePath);
+      stream.on('error', () => res.destroy());
+      stream.pipe(res);
+    }
+  });
+}
+
+function normalizeKhmerDigits(str) {
+  return String(str || '').replace(/[\u17E0-\u17E9]/g, (ch) => String(ch.charCodeAt(0) - 0x17e0));
+}
+
+function extractEpisodeNumber(filename, fallbackIdx = 0) {
+  const stem = normalizeKhmerDigits(path.basename(String(filename || ''), path.extname(String(filename || ''))));
+  const explicit = /(?:ep|episode|ភាគ|part|e|p)\s*[-_.:#]?\s*(\d{1,4})/i.exec(stem);
+  if (explicit) return parseInt(explicit[1], 10);
+  const leading = /^\s*(\d{1,4})(?:\D|$)/.exec(stem);
+  if (leading) return parseInt(leading[1], 10);
+  const anyNum = /(\d{1,4})/.exec(stem);
+  if (anyNum) return parseInt(anyNum[1], 10);
+  return fallbackIdx + 1;
+}
+
+function compareEpisodeFiles(nameA, nameB) {
+  const numA = extractEpisodeNumber(nameA, 99999);
+  const numB = extractEpisodeNumber(nameB, 99999);
+  if (numA !== numB) return numA - numB;
+  return normalizeKhmerDigits(nameA).localeCompare(normalizeKhmerDigits(nameB), undefined, { numeric: true, sensitivity: 'base' });
+}
+
+function getLocalVideos() {
+  try {
+    return fs.readdirSync(VIDEOS_DIR, { withFileTypes: true })
+      .filter((d) => d.isFile() && VIDEO_EXTS.has(path.extname(d.name).toLowerCase()))
+      .map((d) => {
+        const filename = d.name;
+        const fullPath = path.join(VIDEOS_DIR, filename);
+        const stat = fs.statSync(fullPath);
+        return {
+          filename,
+          url: `/videos/${encodeURIComponent(filename)}`,
+          size: stat.size,
+          modifiedAt: stat.mtime.toISOString(),
+        };
+      });
+  } catch {
+    return [];
+  }
+}
+
+function getLocalFolders() {
+  try {
+    return fs.readdirSync(VIDEOS_DIR, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => {
+        const folderName = d.name;
+        const folderPath = path.join(VIDEOS_DIR, folderName);
+        const entries = fs.readdirSync(folderPath, { withFileTypes: true }).filter((f) => f.isFile());
+        const videoNames = entries
+          .filter((f) => VIDEO_EXTS.has(path.extname(f.name).toLowerCase()))
+          .map((f) => f.name)
+          .sort(compareEpisodeFiles);
+        if (!videoNames.length) return null;
+
+        const posterEntry = entries.find((f) => IMAGE_EXTS.has(path.extname(f.name).toLowerCase()));
+        let totalSize = 0;
+        const episodes = videoNames.map((file, idx) => {
+          const stat = fs.statSync(path.join(folderPath, file));
+          totalSize += stat.size;
+          const num = extractEpisodeNumber(file, idx);
+          return {
+            filename: file,
+            number: num,
+            url: `/videos/${encodeURIComponent(folderName)}/${encodeURIComponent(file)}`,
+            size: stat.size,
+          };
+        });
+
+        return {
+          folderName,
+          episodeCount: episodes.length,
+          totalSize,
+          posterUrl: posterEntry
+            ? `/videos/${encodeURIComponent(folderName)}/${encodeURIComponent(posterEntry.name)}`
+            : '',
+          episodes,
+        };
+      })
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function getOrigin(req) {
+  if (SITE_URL) return SITE_URL;
+  const proto = (req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+  const host = req.headers['x-forwarded-host'] || req.headers.host || `localhost:${PORT}`;
+  return `${proto}://${host}`;
+}
+
+function escapeXml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function escapeAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function buildSeoHtml(req, pathname) {
+  const indexPath = path.join(PUBLIC_DIR, 'index.html');
+  if (!fs.existsSync(indexPath)) return null;
+  let html = fs.readFileSync(indexPath, 'utf8');
+
+  const origin = getOrigin(req);
+  const watchMatch = /^\/watch\/([^/]+)$/.exec(pathname);
+  const movies = getMovies();
+  const movie = watchMatch ? movies.find((m) => m.id === watchMatch[1]) : null;
+
+  const pageTitle = movie
+    ? `${movie.titleKh}${movie.titleEn && movie.titleEn !== movie.titleKh ? ` (${movie.titleEn})` : ''} — KinoKH`
+    : 'KinoKH — រោងកុនអនឡាញពេញអេក្រង់ | Watch Movies & Series HD & 4K';
+  const pageDesc = movie
+    ? String(movie.synopsisKh || movie.synopsisEn || 'ទស្សនាភាពយន្ត និងរឿងភាគកម្រិតច្បាស់ 4K UHD លើ KinoKH។').slice(0, 165)
+    : 'KinoKH — វេបសាយទស្សនាភាពយន្ត រឿងបុរាណខ្មែរ រឿងភាគ និងគំនូរជីវចលពេញអេក្រង់ កម្រិតច្បាស់ 4K UHD ជាមួយអក្សររត់ខ្មែរ និងអង់គ្លេស។';
+  const canonicalUrl = movie ? `${origin}/watch/${encodeURIComponent(movie.id)}` : `${origin}/`;
+  const rawPoster = movie?.backdrop || movie?.poster || '/assets/posters/angkor-shadow.jpg';
+  const ogImage = /^https?:\/\//i.test(rawPoster) ? rawPoster : `${origin}${rawPoster.startsWith('/') ? '' : '/'}${rawPoster}`;
+
+  const schemaObj = movie
+    ? {
+        '@context': 'https://schema.org',
+        '@type': movie.episodes?.length || movie.type === 'series' || movie.type === 'anime' ? 'TVSeries' : 'Movie',
+        name: movie.titleKh || movie.titleEn,
+        alternateName: movie.titleEn || undefined,
+        description: pageDesc,
+        image: ogImage,
+        url: canonicalUrl,
+        datePublished: movie.year ? `${movie.year}-01-01` : undefined,
+        genre: movie.genres || undefined,
+        numberOfEpisodes: movie.episodes?.length || undefined,
+        aggregateRating: movie.rating
+          ? {
+              '@type': 'AggregateRating',
+              ratingValue: Number(movie.rating).toFixed(1),
+              bestRating: '10',
+              ratingCount: Math.max(10, Number(movie.likes) || 10),
+            }
+          : undefined,
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'KinoKH',
+        alternateName: 'KinoKH Cinema',
+        url: `${origin}/`,
+        description: pageDesc,
+        inLanguage: ['km', 'en'],
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${origin}/?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      };
+
+  const verificationTag = GOOGLE_SITE_VERIFICATION
+    ? `  <meta name="google-site-verification" content="${escapeAttr(GOOGLE_SITE_VERIFICATION)}" />\n`
+    : '';
+
+  const dynamicSeoBlock = [
+    `  <title>${escapeXml(pageTitle)}</title>`,
+    `  <meta name="description" content="${escapeAttr(pageDesc)}" />`,
+    `  <link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
+    `  <meta property="og:type" content="${movie ? 'video.movie' : 'website'}" />`,
+    `  <meta property="og:site_name" content="KinoKH" />`,
+    `  <meta property="og:title" content="${escapeAttr(pageTitle)}" />`,
+    `  <meta property="og:description" content="${escapeAttr(pageDesc)}" />`,
+    `  <meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
+    `  <meta property="og:image" content="${escapeAttr(ogImage)}" />`,
+    `  <meta name="twitter:card" content="summary_large_image" />`,
+    `  <meta name="twitter:title" content="${escapeAttr(pageTitle)}" />`,
+    `  <meta name="twitter:description" content="${escapeAttr(pageDesc)}" />`,
+    `  <meta name="twitter:image" content="${escapeAttr(ogImage)}" />`,
+    verificationTag.trimEnd(),
+    `  <script type="application/ld+json">${JSON.stringify(schemaObj).replace(/</g, '\\u003c')}</script>`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  html = html.replace(/<!-- SEO_DYNAMIC_START -->[\s\S]*?<!-- SEO_DYNAMIC_END -->/, dynamicSeoBlock);
+  return html;
+}
+
+function getMovies() {
+  return readJsonSafe(MOVIES_FILE, []);
+}
+
+function saveMovies(movies) {
+  writeJsonSafe(MOVIES_FILE, movies);
+}
+
+function getUserState() {
+  return readJsonSafe(STATE_FILE, { watchlist: [], likes: [], history: {} });
+}
+
+function saveUserState(state) {
+  writeJsonSafe(STATE_FILE, state);
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const pathname = decodeURIComponent(parsedUrl.pathname);
+
+    // Security & CORS headers
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-File-Name');
+
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    // --- API ROUTES ---
+    if (pathname === '/api/health' && req.method === 'GET') {
+      sendJson(res, 200, { ok: true, time: new Date().toISOString() });
+      return;
+    }
+
+    if (pathname === '/api/local-videos' && req.method === 'GET') {
+      sendJson(res, 200, { videos: getLocalVideos(), folders: getLocalFolders() });
+      return;
+    }
+
+    if (pathname === '/api/movies' && req.method === 'GET') {
+      const movies = getMovies();
+      sendJson(res, 200, { movies, localVideos: getLocalVideos(), localFolders: getLocalFolders() });
+      return;
+    }
+
+    // Instant import of a whole series folder sitting inside e:\server\videos\<folderName>
+    if (pathname === '/api/import-folder' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const folderName = String(body.folderName || '').trim();
+      if (!folderName) {
+        sendJson(res, 400, { error: 'folderName is required' });
+        return;
+      }
+      const folders = getLocalFolders();
+      const target = folders.find((f) => f.folderName === folderName);
+      if (!target) {
+        sendJson(res, 404, { error: 'Folder with videos not found in videos directory' });
+        return;
+      }
+
+      const markFinale = body.markFinale !== false;
+      const episodes = target.episodes.map((ep, idx) => {
+        const isLast = idx === target.episodes.length - 1;
+        const epNum = idx + 1;
+        const epFinale = markFinale && isLast;
+        return {
+          number: epNum,
+          titleKh: epFinale ? `ភាគទី ${epNum} (ភាគបញ្ចប់)` : `ភាគទី ${epNum}`,
+          title: epFinale ? `Episode ${epNum} (Finale)` : `Episode ${epNum}`,
+          duration: '45m',
+          videoUrl: ep.url,
+          backupUrl: '',
+          embedUrl: '',
+          isFinale: epFinale,
+          createdAt: new Date().toISOString(),
+        };
+      });
+
+      const movies = getMovies();
+      const id = `custom-${crypto.randomBytes(4).toString('hex')}`;
+      const cleanTitle = String(body.titleKh || folderName.replace(/[-_]+/g, ' ')).trim();
+      const poster = String(body.poster || target.posterUrl || '/assets/posters/angkor-shadow.jpg').trim();
+      const completed = episodes.some((e) => e.isFinale);
+
+      const newMovie = {
+        id,
+        titleKh: cleanTitle,
+        titleEn: String(body.titleEn || cleanTitle).trim(),
+        type: 'series',
+        year: Number(body.year) || new Date().getFullYear(),
+        rating: 9.0,
+        duration: `${episodes.length} ភាគ${completed ? ' (ចប់)' : ''}`,
+        quality: String(body.quality || 'FHD 1080p').trim(),
+        language: 'និយាយខ្មែរ / Sub ខ្មែរ',
+        genres: ['រឿងភាគ', 'មនោសញ្ចេតនា'],
+        director: 'KinoKH Library',
+        cast: [],
+        synopsisKh: `រឿងភាគពេញសាច់រឿងមាន ${episodes.length} ភាគ (នាំចូលពីថត ${folderName})។`,
+        synopsisEn: `Complete ${episodes.length}-episode series imported from folder "${folderName}".`,
+        poster,
+        backdrop: poster,
+        videoUrl: episodes[0]?.videoUrl || '',
+        embedUrl: '',
+        backupUrl: '',
+        subtitles: [],
+        episodes,
+        completed,
+        featured: true,
+        trendingRank: null,
+        views: 1,
+        likes: 1,
+        custom: true,
+        createdAt: new Date().toISOString(),
+        comments: [],
+      };
+
+      movies.unshift(newMovie);
+      saveMovies(movies);
+      sendJson(res, 201, { movie: newMovie });
+      return;
+    }
+
+    if (pathname === '/api/movies' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      if (!body.title && !body.titleKh) {
+        sendJson(res, 400, { error: 'Movie title is required' });
+        return;
+      }
+
+      const movies = getMovies();
+      const id = body.id || `custom-${crypto.randomBytes(4).toString('hex')}`;
+      const genres = Array.isArray(body.genres)
+        ? body.genres
+        : String(body.genres || 'សកម្មភាព')
+            .split(',')
+            .map((g) => g.trim())
+            .filter(Boolean);
+
+      const type = ['series', 'anime', 'khmer-classic'].includes(body.type) ? body.type : 'movie';
+      const videoUrl = String(body.videoUrl || '').trim();
+      const embedUrl = String(body.embedUrl || '').trim();
+      const backupUrl = String(body.backupUrl || '').trim();
+      const isMultiEpisode = type === 'series' || type === 'anime' || Boolean(body.isSeries || body.firstEpisodeTitle);
+      const isFinale = Boolean(body.isFinale);
+
+      let episodes = Array.isArray(body.episodes) ? body.episodes : [];
+      if (isMultiEpisode && episodes.length === 0 && (videoUrl || embedUrl)) {
+        const ep1TitleKh = String(body.firstEpisodeTitle || '').trim() || (isFinale ? 'ភាគទី ១ (ចប់)' : 'ភាគទី ១');
+        const ep1TitleEn = String(body.firstEpisodeTitleEn || '').trim() || (isFinale ? 'Episode 1 (Finale)' : 'Episode 1');
+        episodes = [
+          {
+            number: 1,
+            titleKh: ep1TitleKh,
+            title: ep1TitleEn,
+            duration: String(body.duration || '45m').trim(),
+            videoUrl,
+            backupUrl,
+            embedUrl,
+            isFinale,
+            createdAt: new Date().toISOString(),
+          },
+        ];
+      }
+
+      const computedDuration = episodes.length
+        ? `${episodes.length} ភាគ${episodes.some((e) => e.isFinale) ? ' (ចប់)' : ''}`
+        : String(body.duration || '1h 55m').trim();
+
+      const primaryVideoUrl = videoUrl || episodes[0]?.videoUrl || '';
+      const primaryEmbedUrl = embedUrl || episodes[0]?.embedUrl || '';
+
+      const newMovie = {
+        id,
+        titleKh: String(body.titleKh || body.title).trim(),
+        titleEn: String(body.title || body.titleKh).trim(),
+        type,
+        year: Number(body.year) || new Date().getFullYear(),
+        rating: Number(body.rating) || 8.5,
+        duration: computedDuration,
+        quality: String(body.quality || 'FHD 1080p').trim(),
+        language: String(body.language || 'និយាយខ្មែរ / Sub ខ្មែរ').trim(),
+        genres: genres.length ? genres : ['សកម្មភាព'],
+        director: String(body.director || 'KinoKH Studio').trim(),
+        cast: Array.isArray(body.cast)
+          ? body.cast
+          : String(body.cast || 'តារាសម្ដែងល្បីៗ')
+              .split(',')
+              .map((c) => c.trim())
+              .filter(Boolean),
+        synopsisKh: String(body.synopsisKh || 'ភាពយន្តដ៏ជក់ចិត្ត និងគុណភាពច្បាស់កម្រិតខ្ពស់សម្រាប់ទស្សនាពេញអេក្រង់។').trim(),
+        synopsisEn: String(body.synopsisEn || body.synopsisKh || 'A captivating cinema experience in high definition.').trim(),
+        poster: String(body.poster || '/assets/posters/angkor-shadow.jpg').trim(),
+        backdrop: String(body.backdrop || body.poster || '/assets/posters/angkor-shadow.jpg').trim(),
+        videoUrl: primaryVideoUrl,
+        embedUrl: primaryEmbedUrl,
+        backupUrl,
+        subtitles: Array.isArray(body.subtitles) ? body.subtitles : [],
+        episodes,
+        completed: episodes.some((e) => e.isFinale),
+        featured: body.featured !== undefined ? Boolean(body.featured) : true,
+        trendingRank: null,
+        views: 1,
+        likes: 1,
+        custom: true,
+        createdAt: new Date().toISOString(),
+        comments: [],
+      };
+
+      movies.unshift(newMovie);
+      saveMovies(movies);
+      sendJson(res, 201, { movie: newMovie });
+      return;
+    }
+
+    // Episode routes: POST /api/movies/:id/episodes | DELETE /api/movies/:id/episodes/:epIndex
+    const episodeMatch = /^\/api\/movies\/([^/]+)\/episodes(?:\/(\d+))?$/.exec(pathname);
+    if (episodeMatch) {
+      const movieId = episodeMatch[1];
+      const epIndexStr = episodeMatch[2];
+      const movies = getMovies();
+      const idx = movies.findIndex((m) => m.id === movieId);
+
+      if (idx === -1) {
+        sendJson(res, 404, { error: 'Movie not found' });
+        return;
+      }
+
+      const movie = movies[idx];
+      if (!Array.isArray(movie.episodes)) movie.episodes = [];
+
+      if (req.method === 'POST' && epIndexStr === undefined) {
+        const body = await readJsonBody(req);
+        const videoUrl = String(body.videoUrl || '').trim();
+        const embedUrl = String(body.embedUrl || '').trim();
+        const backupUrl = String(body.backupUrl || '').trim();
+
+        if (!videoUrl && !embedUrl) {
+          sendJson(res, 400, { error: 'Episode video file or URL is required' });
+          return;
+        }
+
+        // Preserve existing single-video movie as Episode 1 before appending Episode 2+
+        if (movie.episodes.length === 0 && (movie.videoUrl || movie.embedUrl)) {
+          movie.episodes.push({
+            number: 1,
+            titleKh: 'ភាគទី ១',
+            title: 'Episode 1',
+            duration: movie.duration || '45m',
+            videoUrl: movie.videoUrl || '',
+            backupUrl: movie.backupUrl || '',
+            embedUrl: movie.embedUrl || '',
+            isFinale: false,
+          });
+        }
+
+        const nextNum = Number(body.number) || movie.episodes.length + 1;
+        const isFinale = Boolean(body.isFinale);
+        const defaultKh = isFinale ? `ភាគទី ${nextNum} (ភាគបញ្ចប់)` : `ភាគទី ${nextNum}`;
+        const defaultEn = isFinale ? `Ep ${nextNum}: Finale` : `Episode ${nextNum}`;
+
+        const newEp = {
+          number: nextNum,
+          titleKh: String(body.titleKh || '').trim() || defaultKh,
+          title: String(body.title || '').trim() || defaultEn,
+          duration: String(body.duration || '45m').trim(),
+          videoUrl,
+          backupUrl,
+          embedUrl,
+          isFinale,
+          createdAt: new Date().toISOString(),
+        };
+
+        movie.episodes.push(newEp);
+        movie.episodes.sort((a, b) => (a.number || 0) - (b.number || 0));
+
+        // Ensure primary videoUrl is populated if movie started empty
+        if (!movie.videoUrl && !movie.embedUrl) {
+          movie.videoUrl = videoUrl;
+          movie.embedUrl = embedUrl;
+        }
+        if (movie.type === 'movie') {
+          movie.type = 'series';
+        }
+        movie.completed = movie.episodes.some((e) => e.isFinale);
+        movie.duration = `${movie.episodes.length} ភាគ${movie.completed ? ' (ចប់)' : ''}`;
+
+        movies[idx] = movie;
+        saveMovies(movies);
+        sendJson(res, 201, { movie, episode: newEp });
+        return;
+      }
+
+      if (req.method === 'DELETE' && epIndexStr !== undefined) {
+        const epIdx = Number(epIndexStr);
+        if (Number.isNaN(epIdx) || epIdx < 0 || epIdx >= movie.episodes.length) {
+          sendJson(res, 404, { error: 'Episode not found' });
+          return;
+        }
+        movie.episodes.splice(epIdx, 1);
+        movie.completed = movie.episodes.some((e) => e.isFinale);
+        if (movie.episodes.length > 0) {
+          movie.duration = `${movie.episodes.length} ភាគ${movie.completed ? ' (ចប់)' : ''}`;
+        }
+        movies[idx] = movie;
+        saveMovies(movies);
+        sendJson(res, 200, { movie });
+        return;
+      }
+    }
+
+    // Single movie routes: /api/movies/:id(/action)
+    const movieMatch = /^\/api\/movies\/([^/]+)(?:\/(like|view|comments))?$/.exec(pathname);
+    if (movieMatch) {
+      const movieId = movieMatch[1];
+      const action = movieMatch[2];
+      const movies = getMovies();
+      const idx = movies.findIndex((m) => m.id === movieId);
+
+      if (idx === -1) {
+        sendJson(res, 404, { error: 'Movie not found' });
+        return;
+      }
+
+      if (!action && req.method === 'GET') {
+        sendJson(res, 200, { movie: movies[idx] });
+        return;
+      }
+
+      if (!action && req.method === 'PUT') {
+        const body = await readJsonBody(req);
+        const existing = movies[idx];
+        const updated = {
+          ...existing,
+          titleKh: body.titleKh !== undefined ? String(body.titleKh).trim() : existing.titleKh,
+          titleEn: body.titleEn !== undefined ? String(body.titleEn).trim() : existing.titleEn,
+          synopsisKh: body.synopsisKh !== undefined ? String(body.synopsisKh).trim() : existing.synopsisKh,
+          synopsisEn: body.synopsisEn !== undefined ? String(body.synopsisEn).trim() : existing.synopsisEn,
+          quality: body.quality !== undefined ? String(body.quality).trim() : existing.quality,
+          year: body.year !== undefined ? Number(body.year) || existing.year : existing.year,
+        };
+        movies[idx] = updated;
+        saveMovies(movies);
+        sendJson(res, 200, { movie: updated });
+        return;
+      }
+
+      if (!action && req.method === 'DELETE') {
+        const [removed] = movies.splice(idx, 1);
+        saveMovies(movies);
+        sendJson(res, 200, { deleted: removed.id });
+        return;
+      }
+
+      if (action === 'view' && req.method === 'POST') {
+        movies[idx].views = (movies[idx].views || 0) + 1;
+        saveMovies(movies);
+        sendJson(res, 200, { views: movies[idx].views });
+        return;
+      }
+
+      if (action === 'like' && req.method === 'POST') {
+        const { liked } = await readJsonBody(req);
+        movies[idx].likes = Math.max(0, (movies[idx].likes || 0) + (liked ? 1 : -1));
+        saveMovies(movies);
+        sendJson(res, 200, { likes: movies[idx].likes });
+        return;
+      }
+
+      if (action === 'comments' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const text = String(body.text || '').trim();
+        if (!text) {
+          sendJson(res, 400, { error: 'Comment text is required' });
+          return;
+        }
+        const comment = {
+          id: `c-${Date.now().toString(36)}`,
+          author: String(body.author || 'អ្នកទស្សនា').trim().slice(0, 40),
+          rating: Math.min(5, Math.max(1, Number(body.rating) || 5)),
+          text: text.slice(0, 500),
+          createdAt: new Date().toISOString(),
+        };
+        if (!Array.isArray(movies[idx].comments)) movies[idx].comments = [];
+        movies[idx].comments.unshift(comment);
+        saveMovies(movies);
+        sendJson(res, 201, { comment, comments: movies[idx].comments });
+        return;
+      }
+    }
+
+    // User state (watchlist + watch history + likes)
+    if (pathname === '/api/state' && req.method === 'GET') {
+      sendJson(res, 200, getUserState());
+      return;
+    }
+
+    if (pathname === '/api/state' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const current = getUserState();
+      const updated = {
+        watchlist: Array.isArray(body.watchlist) ? body.watchlist : current.watchlist,
+        likes: Array.isArray(body.likes) ? body.likes : current.likes,
+        history: body.history && typeof body.history === 'object' ? body.history : current.history,
+      };
+      saveUserState(updated);
+      sendJson(res, 200, updated);
+      return;
+    }
+
+    // Raw binary video upload -> e:\server\videos\
+    if (pathname === '/api/upload/video' && req.method === 'POST') {
+      const rawName = decodeURIComponent(req.headers['x-file-name'] || 'movie.mp4');
+      const ext = path.extname(rawName).toLowerCase();
+      if (!VIDEO_EXTS.has(ext)) {
+        sendJson(res, 400, { error: 'Unsupported video format. Use MP4, WebM, MKV, MOV, or M4V.' });
+        return;
+      }
+      const safeName = sanitizeFilename(rawName, '.mp4');
+      const targetPath = path.join(VIDEOS_DIR, safeName);
+      const ws = fs.createWriteStream(targetPath);
+
+      req.pipe(ws);
+      ws.on('finish', () => {
+        sendJson(res, 201, {
+          filename: safeName,
+          url: `/videos/${encodeURIComponent(safeName)}`,
+        });
+      });
+      ws.on('error', (err) => {
+        sendJson(res, 500, { error: `Upload failed: ${err.message}` });
+      });
+      return;
+    }
+
+    // Raw binary poster upload -> e:\server\public\assets\posters\
+    if (pathname === '/api/upload/poster' && req.method === 'POST') {
+      const rawName = decodeURIComponent(req.headers['x-file-name'] || 'poster.png');
+      const ext = path.extname(rawName).toLowerCase();
+      if (!IMAGE_EXTS.has(ext)) {
+        sendJson(res, 400, { error: 'Unsupported image format. Use PNG, JPG, or WebP.' });
+        return;
+      }
+      const safeName = sanitizeFilename(rawName, '.png');
+      const targetPath = path.join(POSTERS_DIR, safeName);
+      const ws = fs.createWriteStream(targetPath);
+
+      req.pipe(ws);
+      ws.on('finish', () => {
+        sendJson(res, 201, {
+          filename: safeName,
+          url: `/assets/posters/${encodeURIComponent(safeName)}`,
+        });
+      });
+      ws.on('error', (err) => {
+        sendJson(res, 500, { error: `Upload failed: ${err.message}` });
+      });
+      return;
+    }
+
+    // --- SEO ROUTES: /robots.txt & /sitemap.xml ---
+    if (pathname === '/robots.txt' && (req.method === 'GET' || req.method === 'HEAD')) {
+      const origin = getOrigin(req);
+      const body = [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /api/',
+        '',
+        `Sitemap: ${origin}/sitemap.xml`,
+        '',
+      ].join('\n');
+      res.writeHead(200, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Content-Length': Buffer.byteLength(body),
+        'Cache-Control': 'public, max-age=3600',
+      });
+      res.end(req.method === 'HEAD' ? '' : body);
+      return;
+    }
+
+    if (pathname === '/sitemap.xml' && (req.method === 'GET' || req.method === 'HEAD')) {
+      const origin = getOrigin(req);
+      const movies = getMovies();
+      const today = new Date().toISOString().split('T')[0];
+      const urls = [
+        `  <url>\n    <loc>${escapeXml(`${origin}/`)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>`,
+        ...movies.map((m) => {
+          const lastmod = (m.createdAt || new Date().toISOString()).split('T')[0];
+          return `  <url>\n    <loc>${escapeXml(`${origin}/watch/${encodeURIComponent(m.id)}`)}</loc>\n    <lastmod>${escapeXml(lastmod)}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`;
+        }),
+      ];
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+      res.writeHead(200, {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Content-Length': Buffer.byteLength(xml),
+        'Cache-Control': 'no-cache',
+      });
+      res.end(req.method === 'HEAD' ? '' : xml);
+      return;
+    }
+
+    // --- LOCAL VIDEO STREAMING WITH HTTP RANGE ---
+    if (pathname.startsWith('/videos/')) {
+      const rel = pathname.slice('/videos/'.length);
+      const safePath = path.normalize(path.join(VIDEOS_DIR, rel));
+      if (!isWithinDir(safePath, VIDEOS_DIR)) {
+        res.writeHead(403);
+        res.end('Forbidden');
+        return;
+      }
+      streamFileWithRange(req, res, safePath);
+      return;
+    }
+
+    // --- STATIC PUBLIC FILES ---
+    if (pathname !== '/' && pathname !== '/index.html') {
+      let filePath = path.join(PUBLIC_DIR, pathname);
+      filePath = path.normalize(filePath);
+      if (!isWithinDir(filePath, PUBLIC_DIR)) {
+        res.writeHead(403);
+        res.end('Forbidden');
+        return;
+      }
+
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+        streamFileWithRange(req, res, filePath);
+        return;
+      }
+    }
+
+    // Dynamic SEO-enriched HTML for / and SPA routes (including /watch/:id)
+    const seoHtml = buildSeoHtml(req, pathname);
+    if (seoHtml !== null) {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': Buffer.byteLength(seoHtml),
+        'Cache-Control': 'no-cache',
+      });
+      res.end(req.method === 'HEAD' ? '' : seoHtml);
+      return;
+    }
+
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not found');
+  } catch (err) {
+    console.error('[Server Error]', err);
+    if (!res.headersSent) {
+      sendJson(res, err.statusCode || 500, { error: err.message || 'Internal Server Error' });
+    }
+  }
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`\n🎬 KinoKH Cinema Server is running!`);
+  console.log(`   ➜ Local:   http://localhost:${PORT}`);
+  console.log(`   ➜ Videos:  ${VIDEOS_DIR}\n`);
+});
