@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=10" />
+  <link rel="stylesheet" href="/css/styles.css?v=11" />
 </head>
 <body>
   <!-- Lights-out ambient overlay -->
@@ -774,6 +774,8 @@
         <button class="modal-close-inline" id="closeUploadModal" aria-label="Close">✕</button>
       </div>
 
+      <div id="cloudSyncNotice" class="cloud-sync-notice" hidden></div>
+
       <div class="upload-tabs upload-tabs-3">
         <button type="button" class="upload-tab active" data-tab="folder" data-i18n="tabFolderUpload">📁 ផ្ទុកទាំងថត (Folder)</button>
         <button type="button" class="upload-tab" data-tab="file" data-i18n="tabLocalUpload">🎞️ វីដេអូ ១ ឯកសារ</button>
@@ -893,12 +895,19 @@
           </label>
         </div>
 
-        <!-- Tab 2: URL / YouTube -->
+        <!-- Tab 2: URL / YouTube (Supports Single URL OR Multiple Lines = Multi-Episode!) -->
         <div id="tabPanelUrl" class="upload-source-panel" hidden>
           <label class="form-field">
-            <span data-i18n="fieldVideoUrl">តំណវីដេអូ MP4 ឬ តំណ YouTube / Embed</span>
-            <input type="text" id="upVideoUrl" class="input-field" placeholder="https://example.com/movie.mp4 ឬ https://youtu.be/..." />
+            <span data-i18n="fieldVideoUrlMulti">តំណវីដេអូ MP4 / YouTube / Google Drive (១ បន្ទាត់ = ១ ភាគ!)</span>
+            <textarea id="upVideoUrl" class="input-field" rows="4" placeholder="បិទភ្ជាប់ ១ Link សម្រាប់ភាពយន្ត ឬ ច្រើនបន្ទាត់សម្រាប់រឿងភាគ៖&#10;https://youtu.be/ep1&#10;https://youtu.be/ep2&#10;https://drive.google.com/file/d/.../view" data-i18n-placeholder="phVideoUrlMulti"></textarea>
           </label>
+          <div id="urlBatchSummary" class="url-batch-summary" hidden>
+            <span id="urlBatchCount" class="pill pill-gold"></span>
+            <label class="folder-finale-check" for="urlMarkFinale">
+              <input type="checkbox" id="urlMarkFinale" checked />
+              <span data-i18n="folderMarkLastFinale">ភាគចុងក្រោយជាភាគបញ្ចប់ (ចប់)</span>
+            </label>
+          </div>
         </div>
 
         <div class="form-grid-2 poster-picker-row">
@@ -952,6 +961,8 @@
         </div>
         <button class="modal-close-inline" id="closeEpisodeModal" aria-label="Close">✕</button>
       </div>
+
+      <div id="epCloudNotice" class="cloud-sync-notice" hidden></div>
 
       <div class="upload-tabs">
         <button type="button" class="ep-upload-tab active" data-ep-tab="file" data-i18n="tabLocalUpload">ផ្ទុកវីដេអូពីម៉ាស៊ីន (.mp4/.mkv)</button>
@@ -1058,6 +1069,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/js/app.js?v=10" defer></script>
+  <script src="/js/app.js?v=11" defer></script>
 </body>
 </html>
