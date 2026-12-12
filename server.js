@@ -1,4 +1,5 @@
 const http = require('node:http');
+const https = require('node:https');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -13,6 +14,21 @@ const GITHUB_TOKEN = String(process.env.GITHUB_TOKEN || '').trim();
 const GITHUB_REPO = String(process.env.GITHUB_REPO || 'pozzbin2025-dev/kinokh').trim();
 const GITHUB_BRANCH = String(process.env.GITHUB_BRANCH || 'main').trim();
 const IS_CLOUD_EPHEMERAL = Boolean(process.env.RENDER || process.env.FLY_APP_NAME || process.env.RAILWAY_ENVIRONMENT);
+
+// Optional Cloudflare R2 (S3-compatible) permanent cloud video & poster storage (0 dependencies!)
+const R2_ACCOUNT_ID = String(process.env.R2_ACCOUNT_ID || '').trim();
+const R2_ENDPOINT = String(
+  process.env.R2_ENDPOINT || (R2_ACCOUNT_ID ? `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com` : '')
+)
+  .trim()
+  .replace(/\/+$/, '');
+const R2_ACCESS_KEY_ID = String(process.env.R2_ACCESS_KEY_ID || '').trim();
+const R2_SECRET_ACCESS_KEY = String(process.env.R2_SECRET_ACCESS_KEY || '').trim();
+const R2_BUCKET = String(process.env.R2_BUCKET || '').trim();
+const R2_PUBLIC_URL = String(process.env.R2_PUBLIC_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+const R2_ENABLED = Boolean(R2_ENDPOINT && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY && R2_BUCKET && R2_PUBLIC_URL);
 
 const githubSyncState = {
   enabled: Boolean(GITHUB_TOKEN && GITHUB_REPO),
@@ -125,6 +141,103 @@ const MIME_TYPES = {
 
 const VIDEO_EXTS = new Set(['.mp4', '.webm', '.mkv', '.m4v', '.mov', '.ogg']);
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
+
+function r2EncodeRfc3986(str) {
+  return encodeURIComponent(str).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+}
+
+function r2Hmac(key, data) {
+  return crypto.createHmac('sha256', key).update(data, 'utf8').digest();
+}
+
+function streamUploadToR2(req, key, contentType) {
+  return new Promise((resolve, reject) => {
+    try {
+      const endpointUrl = new URL(R2_ENDPOINT);
+      const host = endpointUrl.host;
+      const now = new Date();
+      const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+      const dateStamp = amzDate.slice(0, 8);
+      const region = 'auto';
+      const service = 's3';
+      const encodedKey = key.split('/').map(r2EncodeRfc3986).join('/');
+      const canonicalUri = `/${r2EncodeRfc3986(R2_BUCKET)}/${encodedKey}`;
+
+      const canonicalHeaders =
+        `content-type:${contentType}\n` +
+        `host:${host}\n` +
+        `x-amz-content-sha256:UNSIGNED-PAYLOAD\n` +
+        `x-amz-date:${amzDate}\n`;
+      const signedHeaders = 'content-type;host;x-amz-content-sha256;x-amz-date';
+      const canonicalRequest = [
+        'PUT',
+        canonicalUri,
+        '',
+        canonicalHeaders,
+        signedHeaders,
+        'UNSIGNED-PAYLOAD',
+      ].join('\n');
+
+      const credentialScope = `${dateStamp}/${region}/${service}/aws4_request`;
+      const stringToSign = [
+        'AWS4-HMAC-SHA256',
+        amzDate,
+        credentialScope,
+        crypto.createHash('sha256').update(canonicalRequest, 'utf8').digest('hex'),
+      ].join('\n');
+
+      const kDate = r2Hmac(`AWS4${R2_SECRET_ACCESS_KEY}`, dateStamp);
+      const kRegion = r2Hmac(kDate, region);
+      const kService = r2Hmac(kRegion, service);
+      const kSigning = r2Hmac(kService, 'aws4_request');
+      const signature = crypto.createHmac('sha256', kSigning).update(stringToSign, 'utf8').digest('hex');
+      const authorization = `AWS4-HMAC-SHA256 Credential=${R2_ACCESS_KEY_ID}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
+
+      const headers = {
+        Host: host,
+        'Content-Type': contentType,
+        'x-amz-content-sha256': 'UNSIGNED-PAYLOAD',
+        'x-amz-date': amzDate,
+        Authorization: authorization,
+      };
+      if (req.headers['content-length']) {
+        headers['Content-Length'] = req.headers['content-length'];
+      }
+
+      const r2Req = https.request(
+        {
+          protocol: endpointUrl.protocol,
+          hostname: endpointUrl.hostname,
+          port: endpointUrl.port || 443,
+          method: 'PUT',
+          path: canonicalUri,
+          headers,
+        },
+        (r2Res) => {
+          const chunks = [];
+          r2Res.on('data', (c) => chunks.push(c));
+          r2Res.on('end', () => {
+            if (r2Res.statusCode >= 200 && r2Res.statusCode < 300) {
+              resolve({ url: `${R2_PUBLIC_URL}/${encodedKey}` });
+            } else {
+              const errBody = Buffer.concat(chunks).toString('utf8').slice(0, 300);
+              reject(new Error(`R2 upload failed (${r2Res.statusCode}): ${errBody}`));
+            }
+          });
+        }
+      );
+
+      r2Req.on('error', (err) => reject(new Error(`R2 network error: ${err.message}`)));
+      req.on('error', (err) => {
+        r2Req.destroy();
+        reject(err);
+      });
+      req.pipe(r2Req);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
 
 function readJsonSafe(filePath, fallback) {
   try {
@@ -688,6 +801,7 @@ const server = http.createServer(async (req, res) => {
         runtime: {
           isCloudEphemeral: IS_CLOUD_EPHEMERAL,
           githubSyncEnabled: githubSyncState.enabled,
+          r2StorageEnabled: R2_ENABLED,
           ...(admin
             ? {
                 lastSyncAt: githubSyncState.lastSyncAt,
@@ -1009,6 +1123,30 @@ const server = http.createServer(async (req, res) => {
                   .filter(Boolean)
             : existing.cast;
         const nextPoster = body.poster !== undefined && String(body.poster).trim() ? String(body.poster).trim() : existing.poster;
+        const nextEpisodes = Array.isArray(body.episodes) ? body.episodes : existing.episodes || [];
+        const nextVideoUrl =
+          body.videoUrl !== undefined
+            ? String(body.videoUrl).trim()
+            : Array.isArray(body.episodes) && body.episodes.length > 0
+              ? String(body.episodes[0]?.videoUrl || '').trim()
+              : existing.videoUrl;
+        const nextEmbedUrl =
+          body.embedUrl !== undefined
+            ? String(body.embedUrl).trim()
+            : Array.isArray(body.episodes) && body.episodes.length > 0
+              ? String(body.episodes[0]?.embedUrl || '').trim()
+              : existing.embedUrl;
+        const nextCompleted =
+          body.completed !== undefined
+            ? Boolean(body.completed)
+            : Array.isArray(body.episodes) && body.episodes.length > 0
+              ? body.episodes.some((e) => e.isFinale)
+              : existing.completed;
+        let nextDuration =
+          body.duration !== undefined && String(body.duration).trim() ? String(body.duration).trim() : existing.duration;
+        if (Array.isArray(body.episodes) && body.episodes.length > 0) {
+          nextDuration = `${body.episodes.length} ភាគ${nextCompleted ? ' (ចប់)' : ''}`;
+        }
         const updated = {
           ...existing,
           titleKh: body.titleKh !== undefined && String(body.titleKh).trim() ? String(body.titleKh).trim() : existing.titleKh,
@@ -1017,7 +1155,7 @@ const server = http.createServer(async (req, res) => {
           year: body.year !== undefined ? Number(body.year) || existing.year : existing.year,
           rating: body.rating !== undefined ? Math.min(10, Math.max(1, Number(body.rating) || existing.rating)) : existing.rating,
           quality: body.quality !== undefined && String(body.quality).trim() ? String(body.quality).trim() : existing.quality,
-          duration: body.duration !== undefined && String(body.duration).trim() ? String(body.duration).trim() : existing.duration,
+          duration: nextDuration,
           language: body.language !== undefined && String(body.language).trim() ? String(body.language).trim() : existing.language,
           director: body.director !== undefined ? String(body.director).trim() : existing.director,
           genres: parsedGenres.length ? parsedGenres : existing.genres,
@@ -1026,8 +1164,12 @@ const server = http.createServer(async (req, res) => {
           synopsisEn: body.synopsisEn !== undefined ? String(body.synopsisEn).trim() : existing.synopsisEn,
           poster: nextPoster,
           backdrop: body.backdrop !== undefined && String(body.backdrop).trim() ? String(body.backdrop).trim() : nextPoster,
+          videoUrl: nextVideoUrl,
+          embedUrl: nextEmbedUrl,
+          backupUrl: body.backupUrl !== undefined ? String(body.backupUrl).trim() : existing.backupUrl,
+          episodes: nextEpisodes,
           featured: body.featured !== undefined ? Boolean(body.featured) : existing.featured,
-          completed: body.completed !== undefined ? Boolean(body.completed) : existing.completed,
+          completed: nextCompleted,
         };
         movies[idx] = updated;
         saveMovies(movies, `Update movie ${updated.id}`);
@@ -1099,7 +1241,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Raw binary video upload -> e:\server\videos\
+    // Raw binary video upload -> Cloudflare R2 (if configured) OR e:\server\videos\
     if (pathname === '/api/upload/video' && req.method === 'POST') {
       if (!requireAdmin(req, res)) return;
       const rawName = decodeURIComponent(req.headers['x-file-name'] || 'movie.mp4');
@@ -1109,6 +1251,19 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const safeName = sanitizeFilename(rawName, '.mp4');
+
+      if (R2_ENABLED) {
+        try {
+          const contentType = MIME_TYPES[ext] || 'video/mp4';
+          const { url } = await streamUploadToR2(req, `videos/${safeName}`, contentType);
+          sendJson(res, 201, { filename: safeName, url, storage: 'r2' });
+        } catch (err) {
+          console.error('[R2 Video Upload Error]', err.message);
+          sendJson(res, 502, { error: err.message });
+        }
+        return;
+      }
+
       const targetPath = path.join(VIDEOS_DIR, safeName);
       const ws = fs.createWriteStream(targetPath);
 
@@ -1117,6 +1272,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 201, {
           filename: safeName,
           url: `/videos/${encodeURIComponent(safeName)}`,
+          storage: 'local',
         });
       });
       ws.on('error', (err) => {
@@ -1125,7 +1281,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Raw binary poster upload -> e:\server\public\assets\posters\
+    // Raw binary poster upload -> Cloudflare R2 (if configured) OR e:\server\public\assets\posters\ (+ GitHub sync)
     if (pathname === '/api/upload/poster' && req.method === 'POST') {
       if (!requireAdmin(req, res)) return;
       const rawName = decodeURIComponent(req.headers['x-file-name'] || 'poster.png');
@@ -1135,6 +1291,19 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const safeName = sanitizeFilename(rawName, '.png');
+
+      if (R2_ENABLED) {
+        try {
+          const contentType = MIME_TYPES[ext] || 'image/jpeg';
+          const { url } = await streamUploadToR2(req, `posters/${safeName}`, contentType);
+          sendJson(res, 201, { filename: safeName, url, storage: 'r2' });
+        } catch (err) {
+          console.error('[R2 Poster Upload Error]', err.message);
+          sendJson(res, 502, { error: err.message });
+        }
+        return;
+      }
+
       const targetPath = path.join(POSTERS_DIR, safeName);
       const ws = fs.createWriteStream(targetPath);
 
@@ -1153,6 +1322,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 201, {
           filename: safeName,
           url: `/assets/posters/${encodeURIComponent(safeName)}`,
+          storage: 'local',
         });
       });
       ws.on('error', (err) => {
@@ -1257,6 +1427,6 @@ server.listen(PORT, HOST, () => {
   console.log(`\n🎬 KinoKH Cinema Server is running!`);
   console.log(`   ➜ Local:   http://localhost:${PORT}`);
   console.log(`   ➜ Videos:  ${VIDEOS_DIR}`);
-  console.log(`   ➜ Cloud:   ${IS_CLOUD_EPHEMERAL ? 'Render/Cloud' : 'Local PC'} | GitHub Auto-Save: ${githubSyncState.enabled ? 'ON' : 'OFF'}\n`);
+  console.log(`   ➜ Cloud:   ${IS_CLOUD_EPHEMERAL ? 'Render/Cloud' : 'Local PC'} | GitHub Auto-Save: ${githubSyncState.enabled ? 'ON' : 'OFF'} | Cloudflare R2: ${R2_ENABLED ? 'ON' : 'OFF'}\n`);
   syncMoviesFromGithubOnStart();
 });
