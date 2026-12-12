@@ -7,6 +7,65 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const SITE_URL = String(process.env.SITE_URL || '').replace(/\/+$/, '');
 const GOOGLE_SITE_VERIFICATION = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD || 'kinokh2026');
+const ADMIN_COOKIE_NAME = 'kinokh_admin';
+const ADMIN_SECRET = crypto
+  .createHash('sha256')
+  .update(`kinokh-owner-session:${ADMIN_PASSWORD}`)
+  .digest('hex');
+
+const loginAttempts = new Map(); // ip -> { count, resetAt }
+
+function parseCookies(req) {
+  const header = String(req.headers.cookie || '');
+  const out = {};
+  header.split(';').forEach((part) => {
+    const idx = part.indexOf('=');
+    if (idx === -1) return;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = decodeURIComponent(v);
+  });
+  return out;
+}
+
+function createAdminToken() {
+  const exp = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
+  const payload = `owner.${exp}`;
+  const sig = crypto.createHmac('sha256', ADMIN_SECRET).update(payload).digest('hex');
+  return `${payload}.${sig}`;
+}
+
+function isAdminRequest(req) {
+  try {
+    const cookies = parseCookies(req);
+    const token = cookies[ADMIN_COOKIE_NAME];
+    if (!token) return false;
+    const parts = token.split('.');
+    if (parts.length !== 3 || parts[0] !== 'owner') return false;
+    const exp = Number(parts[1]);
+    if (!Number.isFinite(exp) || Date.now() > exp) return false;
+    const payload = `${parts[0]}.${parts[1]}`;
+    const expected = crypto.createHmac('sha256', ADMIN_SECRET).update(payload).digest('hex');
+    const a = Buffer.from(parts[2], 'utf8');
+    const b = Buffer.from(expected, 'utf8');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
+
+function requireAdmin(req, res) {
+  if (isAdminRequest(req)) return true;
+  sendJson(res, 401, { error: 'Owner login required (ទាល់តែម្ចាស់វេបសាយទើបអាចប្រើមុខងារនេះបាន)' });
+  return false;
+}
+
+function safeComparePassword(input, expected) {
+  const a = crypto.createHash('sha256').update(String(input || '')).digest();
+  const b = crypto.createHash('sha256').update(String(expected || '')).digest();
+  return crypto.timingSafeEqual(a, b);
+}
 
 const ROOT_DIR = __dirname;
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -417,6 +476,58 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // --- AUTH ROUTES (Owner Only) ---
+    if (pathname === '/api/auth/status' && req.method === 'GET') {
+      sendJson(res, 200, { isAdmin: isAdminRequest(req) });
+      return;
+    }
+
+    if (pathname === '/api/auth/login' && req.method === 'POST') {
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+      const now = Date.now();
+      const rec = loginAttempts.get(ip) || { count: 0, resetAt: now + 5 * 60 * 1000 };
+      if (now > rec.resetAt) {
+        rec.count = 0;
+        rec.resetAt = now + 5 * 60 * 1000;
+      }
+      if (rec.count >= 10) {
+        sendJson(res, 429, { error: 'Too many login attempts. Please wait 5 minutes.' });
+        return;
+      }
+
+      const body = await readJsonBody(req);
+      if (!safeComparePassword(body.password, ADMIN_PASSWORD)) {
+        rec.count += 1;
+        loginAttempts.set(ip, rec);
+        sendJson(res, 401, { error: 'លេខសម្ងាត់មិនត្រឹមត្រូវទេ (Invalid owner password)' });
+        return;
+      }
+
+      loginAttempts.delete(ip);
+      const token = createAdminToken();
+      const isHttps = String(req.headers['x-forwarded-proto'] || '').includes('https');
+      const cookieFlags = [
+        `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}`,
+        'Path=/',
+        'HttpOnly',
+        'SameSite=Lax',
+        'Max-Age=2592000',
+        isHttps ? 'Secure' : '',
+      ]
+        .filter(Boolean)
+        .join('; ');
+
+      res.setHeader('Set-Cookie', cookieFlags);
+      sendJson(res, 200, { ok: true, isAdmin: true });
+      return;
+    }
+
+    if (pathname === '/api/auth/logout' && req.method === 'POST') {
+      res.setHeader('Set-Cookie', `${ADMIN_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+      sendJson(res, 200, { ok: true, isAdmin: false });
+      return;
+    }
+
     // --- API ROUTES ---
     if (pathname === '/api/health' && req.method === 'GET') {
       sendJson(res, 200, { ok: true, time: new Date().toISOString() });
@@ -424,18 +535,26 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/local-videos' && req.method === 'GET') {
+      if (!requireAdmin(req, res)) return;
       sendJson(res, 200, { videos: getLocalVideos(), folders: getLocalFolders() });
       return;
     }
 
     if (pathname === '/api/movies' && req.method === 'GET') {
       const movies = getMovies();
-      sendJson(res, 200, { movies, localVideos: getLocalVideos(), localFolders: getLocalFolders() });
+      const admin = isAdminRequest(req);
+      sendJson(res, 200, {
+        movies,
+        isAdmin: admin,
+        localVideos: admin ? getLocalVideos() : [],
+        localFolders: admin ? getLocalFolders() : [],
+      });
       return;
     }
 
     // Instant import of a whole series folder sitting inside e:\server\videos\<folderName>
     if (pathname === '/api/import-folder' && req.method === 'POST') {
+      if (!requireAdmin(req, res)) return;
       const body = await readJsonBody(req);
       const folderName = String(body.folderName || '').trim();
       if (!folderName) {
@@ -512,6 +631,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/movies' && req.method === 'POST') {
+      if (!requireAdmin(req, res)) return;
       const body = await readJsonBody(req);
       if (!body.title && !body.titleKh) {
         sendJson(res, 400, { error: 'Movie title is required' });
@@ -620,6 +740,7 @@ const server = http.createServer(async (req, res) => {
       if (!Array.isArray(movie.episodes)) movie.episodes = [];
 
       if (req.method === 'POST' && epIndexStr === undefined) {
+        if (!requireAdmin(req, res)) return;
         const body = await readJsonBody(req);
         const videoUrl = String(body.videoUrl || '').trim();
         const embedUrl = String(body.embedUrl || '').trim();
@@ -682,6 +803,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (req.method === 'DELETE' && epIndexStr !== undefined) {
+        if (!requireAdmin(req, res)) return;
         const epIdx = Number(epIndexStr);
         if (Number.isNaN(epIdx) || epIdx < 0 || epIdx >= movie.episodes.length) {
           sendJson(res, 404, { error: 'Episode not found' });
@@ -718,6 +840,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (!action && req.method === 'PUT') {
+        if (!requireAdmin(req, res)) return;
         const body = await readJsonBody(req);
         const existing = movies[idx];
         const updated = {
@@ -736,6 +859,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (!action && req.method === 'DELETE') {
+        if (!requireAdmin(req, res)) return;
         const [removed] = movies.splice(idx, 1);
         saveMovies(movies);
         sendJson(res, 200, { deleted: removed.id });
@@ -800,6 +924,7 @@ const server = http.createServer(async (req, res) => {
 
     // Raw binary video upload -> e:\server\videos\
     if (pathname === '/api/upload/video' && req.method === 'POST') {
+      if (!requireAdmin(req, res)) return;
       const rawName = decodeURIComponent(req.headers['x-file-name'] || 'movie.mp4');
       const ext = path.extname(rawName).toLowerCase();
       if (!VIDEO_EXTS.has(ext)) {
@@ -825,6 +950,7 @@ const server = http.createServer(async (req, res) => {
 
     // Raw binary poster upload -> e:\server\public\assets\posters\
     if (pathname === '/api/upload/poster' && req.method === 'POST') {
+      if (!requireAdmin(req, res)) return;
       const rawName = decodeURIComponent(req.headers['x-file-name'] || 'poster.png');
       const ext = path.extname(rawName).toLowerCase();
       if (!IMAGE_EXTS.has(ext)) {
