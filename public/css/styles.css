@@ -3104,6 +3104,46 @@ select.select-input {
   gap: 7px;
 }
 
+.footer-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.06);
+  transition: transform 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.social-pill svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.social-pill:hover {
+  transform: translateY(-2px);
+}
+.social-facebook:hover {
+  background: rgba(24, 119, 242, 0.24);
+  border-color: rgba(24, 119, 242, 0.65);
+  box-shadow: 0 8px 22px rgba(24, 119, 242, 0.25);
+}
+.social-youtube:hover {
+  background: rgba(255, 0, 0, 0.24);
+  border-color: rgba(255, 0, 0, 0.65);
+  box-shadow: 0 8px 22px rgba(255, 0, 0, 0.25);
+}
+
 .footer-heading {
   font-size: 0.88rem;
   font-weight: 700;
