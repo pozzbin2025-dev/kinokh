@@ -135,6 +135,38 @@ body.is-admin .owner-login-trigger {
   border-radius: 10px;
 }
 
+/* Cloud Auto-Save & Render Free Ephemeral Warning Banner */
+.cloud-sync-notice {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  margin-bottom: 14px;
+  border: 1px solid rgba(244, 185, 66, 0.42);
+  background: rgba(244, 185, 66, 0.09);
+  color: #fde68a;
+}
+.cloud-sync-notice.is-synced {
+  border-color: rgba(34, 197, 94, 0.38);
+  background: rgba(34, 197, 94, 0.09);
+  color: #bbf7d0;
+}
+.cloud-sync-notice strong {
+  color: #fff;
+}
+.url-batch-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(244, 185, 66, 0.07);
+  border: 1px solid rgba(244, 185, 66, 0.25);
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
