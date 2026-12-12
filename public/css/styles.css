@@ -3668,3 +3668,75 @@ select.select-input {
   line-height: 1.45;
   margin: 0;
 }
+
+/* 1-Click Facebook & Telegram Share Buttons */
+.btn-share-fb {
+  background: rgba(24, 119, 242, 0.16);
+  border: 1px solid rgba(24, 119, 242, 0.36);
+  color: #93c5fd;
+}
+.btn-share-fb:hover {
+  background: #1877f2;
+  border-color: #1877f2;
+  color: #fff;
+}
+.btn-share-tg {
+  background: rgba(34, 158, 217, 0.16);
+  border: 1px solid rgba(34, 158, 217, 0.36);
+  color: #7dd3fc;
+}
+.btn-share-tg:hover {
+  background: #229ed9;
+  border-color: #229ed9;
+  color: #fff;
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Movie Request Modal */
+.request-modal-card {
+  width: min(620px, 95vw);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.request-list-section {
+  padding: 0 24px 24px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 16px;
+}
+.requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.request-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-subtle);
+}
+.request-item-main {
+  min-width: 0;
+}
+.request-item-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.request-item-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
