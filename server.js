@@ -107,6 +107,7 @@ const POSTERS_DIR = path.join(PUBLIC_DIR, 'assets', 'posters');
 
 const MOVIES_FILE = path.join(DATA_DIR, 'movies.json');
 const STATE_FILE = path.join(DATA_DIR, 'user-state.json');
+const REQUESTS_FILE = path.join(DATA_DIR, 'requests.json');
 
 // Ensure directories exist
 for (const dir of [PUBLIC_DIR, DATA_DIR, VIDEOS_DIR, POSTERS_DIR]) {
@@ -686,6 +687,17 @@ async function syncMoviesFromGithubOnStart() {
         }
       }
     }
+    const reqUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data/requests.json?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
+    const rRes = await fetch(reqUrl, { headers: githubHeaders() });
+    if (rRes.ok) {
+      const rData = await rRes.json();
+      if (rData.content) {
+        const parsedReqs = JSON.parse(Buffer.from(rData.content, 'base64').toString('utf8'));
+        if (Array.isArray(parsedReqs)) {
+          writeJsonSafe(REQUESTS_FILE, parsedReqs);
+        }
+      }
+    }
   } catch (err) {
     githubSyncState.lastError = err.message;
     console.error('[GitHub Boot Sync Warning]', err.message);
@@ -774,6 +786,28 @@ function getUserState() {
 
 function saveUserState(state) {
   writeJsonSafe(STATE_FILE, state);
+}
+
+function getMovieRequests() {
+  return readJsonSafe(REQUESTS_FILE, []);
+}
+
+function saveMovieRequests(list) {
+  const trimmed = list.slice(0, 100);
+  writeJsonSafe(REQUESTS_FILE, trimmed);
+  if (githubSyncState.enabled) {
+    githubSyncState.queue = githubSyncState.queue.then(async () => {
+      try {
+        await githubUpsertFile(
+          'data/requests.json',
+          Buffer.from(JSON.stringify(trimmed, null, 2), 'utf8'),
+          'Update visitor movie requests'
+        );
+      } catch (err) {
+        console.error('[GitHub Requests Sync Error]', err.message);
+      }
+    });
+  }
 }
 
 const server = http.createServer(async (req, res) => {
@@ -1369,6 +1403,43 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 201, { comment, comments: movies[idx].comments });
         return;
       }
+    }
+
+    // Movie Requests (Visitors can request movies; Owner can mark done / delete)
+    if (pathname === '/api/requests' && req.method === 'GET') {
+      sendJson(res, 200, { requests: getMovieRequests() });
+      return;
+    }
+
+    if (pathname === '/api/requests' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const title = String(body.title || '').trim().slice(0, 120);
+      if (!title) {
+        sendJson(res, 400, { error: 'សូមបញ្ចូលឈ្មោះរឿងដែលចង់ស្នើសុំ!' });
+        return;
+      }
+      const list = getMovieRequests();
+      const item = {
+        id: `req-${Date.now().toString(36)}`,
+        title,
+        note: String(body.note || '').trim().slice(0, 240),
+        author: String(body.author || 'អ្នកទស្សនា').trim().slice(0, 40) || 'អ្នកទស្សនា',
+        createdAt: new Date().toISOString(),
+      };
+      list.unshift(item);
+      saveMovieRequests(list);
+      sendJson(res, 201, { request: item, requests: list.slice(0, 100) });
+      return;
+    }
+
+    const reqDelMatch = /^\/api\/requests\/([^/]+)$/.exec(pathname);
+    if (reqDelMatch && req.method === 'DELETE') {
+      if (!requireAdmin(req, res)) return;
+      const targetId = reqDelMatch[1];
+      const next = getMovieRequests().filter((r) => r.id !== targetId);
+      saveMovieRequests(next);
+      sendJson(res, 200, { ok: true, requests: next });
+      return;
     }
 
     // User state (watchlist + watch history + likes)
