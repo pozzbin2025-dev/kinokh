@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=11" />
+  <link rel="stylesheet" href="/css/styles.css?v=12" />
 </head>
 <body>
   <!-- Lights-out ambient overlay -->
@@ -249,11 +249,31 @@
 
           <div class="browse-controls">
             <div class="select-wrap">
+              <select id="yearFilterSelect" class="select-pill" aria-label="Filter by year">
+                <option value="ALL" data-i18n="allYears">ឆ្នាំទាំងអស់</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </div>
+            <div class="select-wrap">
+              <select id="statusFilterSelect" class="select-pill" aria-label="Filter by status">
+                <option value="ALL" data-i18n="allStatus">ស្ថានភាពទាំងអស់</option>
+                <option value="completed" data-i18n="statusCompleted">ចប់ (Completed)</option>
+                <option value="ongoing" data-i18n="statusOngoing">កំពុងចាក់ (Ongoing)</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </div>
+            <div class="select-wrap">
               <select id="sortSelect" class="select-pill" aria-label="Sort movies">
                 <option value="featured" data-i18n="sortFeatured">ណែនាំពិសេស</option>
+                <option value="newest" data-i18n="sortRecent">ទើបបន្ថែមថ្មីៗ</option>
                 <option value="rating" data-i18n="sortRating">ពិន្ទុខ្ពស់បំផុត</option>
-                <option value="year" data-i18n="sortNewest">ថ្មីបំផុត</option>
+                <option value="year" data-i18n="sortNewest">ឆ្នាំថ្មីបំផុត</option>
                 <option value="views" data-i18n="sortPopular">អ្នកមើលច្រើនបំផុត</option>
+                <option value="title" data-i18n="sortTitle">តាមអក្ខរក្រម (A–Z)</option>
               </select>
               <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M6 9l6 6 6-6"/>
@@ -267,6 +287,12 @@
         </div>
 
         <div class="movie-grid" id="movieGrid"></div>
+
+        <!-- Standard Catalog Pagination (Scales cleanly to 100–1,000+ movies) -->
+        <nav id="catalogPagination" class="pagination-bar" aria-label="Catalog pagination" hidden>
+          <span class="pagination-info" id="paginationInfo"></span>
+          <div class="pagination-controls" id="paginationControls"></div>
+        </nav>
 
         <div class="empty-state" id="emptyState" hidden>
           <div class="empty-icon">🎬</div>
@@ -616,10 +642,14 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
               <span data-i18n="addEpisode">បន្ថែមភាគ</span>
             </button>
+            <button class="btn btn-glass btn-sm admin-only" id="watchEditBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <span data-i18n="editMovie">កែសម្រួល</span>
+            </button>
           </div>
         </div>
 
-        <!-- Episodes Selector (for series / anime) -->
+        <!-- Episodes Selector (for series / anime — scales cleanly to 100+ episodes) -->
         <div class="episodes-panel" id="episodesPanel" hidden>
           <div class="panel-header">
             <div class="panel-header-left">
@@ -631,6 +661,7 @@
               <span data-i18n="addEpisode">បន្ថែមភាគ</span>
             </button>
           </div>
+          <div id="episodeRangeTabs" class="ep-range-tabs" hidden></div>
           <div class="episodes-grid" id="episodesGrid"></div>
         </div>
 
@@ -743,6 +774,10 @@
             <button class="btn btn-gold-ghost admin-only" id="detailAddEpisodeBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               <span data-i18n="addEpisode">បន្ថែមភាគ</span>
+            </button>
+            <button class="btn btn-glass admin-only" id="detailEditBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <span data-i18n="editMovie">កែសម្រួល</span>
             </button>
             <button class="btn btn-danger-ghost admin-only" id="detailDeleteBtn" hidden data-i18n="deleteMovie">លុបរឿងនេះ</button>
           </div>
@@ -1066,9 +1101,124 @@
     </div>
   </div>
 
+  <!-- EDIT MOVIE MODAL (Owner Only) -->
+  <div id="editMovieModal" class="modal-backdrop" hidden>
+    <div class="modal-card upload-modal-card" role="dialog" aria-modal="true" aria-labelledby="editMovieHeading">
+      <div class="modal-header">
+        <div>
+          <h2 id="editMovieHeading" data-i18n="editMovieTitle">✏️ កែសម្រួលព័ត៌មានភាពយន្ត</h2>
+          <p class="modal-subtitle" data-i18n="editMovieSubtitle">កែចំណងជើង សាច់រឿង ប្រភេទ ឬប្តូររូប Poster ហើយរក្សាទុកស្វ័យប្រវត្តិ។</p>
+        </div>
+        <button class="modal-close-inline" id="closeEditModal" aria-label="Close">✕</button>
+      </div>
+
+      <form id="editMovieForm" class="upload-form">
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span data-i18n="fieldTitleKh">ចំណងជើងរឿង (ខ្មែរ) *</span>
+            <input type="text" id="edTitleKh" class="input-field" required />
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldTitleEn">ចំណងជើង (English)</span>
+            <input type="text" id="edTitleEn" class="input-field" />
+          </label>
+        </div>
+
+        <div class="form-grid-3">
+          <label class="form-field">
+            <span data-i18n="fieldType">ប្រភេទកម្មវិធី</span>
+            <div class="select-wrap select-wrap-full">
+              <select id="edType" class="input-field select-input">
+                <option value="khmer-classic" data-i18n="optKhmerClassic">រឿងបុរាណខ្មែរ (Khmer Classic)</option>
+                <option value="movie" data-i18n="optMovie">ភាពយន្ត (Movie)</option>
+                <option value="series" data-i18n="optSeries">រឿងភាគ (Series)</option>
+                <option value="anime" data-i18n="optAnime">គំនូរជីវចល (Anime)</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldYear">ឆ្នាំផលិត</span>
+            <input type="number" id="edYear" class="input-field" min="1950" max="2035" />
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldQuality">គុណភាព</span>
+            <div class="select-wrap select-wrap-full">
+              <select id="edQuality" class="input-field select-input">
+                <option value="4K UHD">4K UHD</option>
+                <option value="FHD 1080p">FHD 1080p</option>
+                <option value="HD 720p">HD 720p</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-grid-3">
+          <label class="form-field">
+            <span data-i18n="fieldGenres">ប្រភេទរឿង (ខណ្ឌដោយសញ្ញាក្បៀស)</span>
+            <input type="text" id="edGenres" class="input-field" />
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldDuration">រយៈពេល</span>
+            <input type="text" id="edDuration" class="input-field" />
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldRating">ពិន្ទុ (1–10)</span>
+            <input type="number" id="edRating" class="input-field" step="0.1" min="1" max="10" />
+          </label>
+        </div>
+
+        <div class="form-grid-2 poster-picker-row">
+          <div class="form-field">
+            <span data-i18n="fieldPosterFile">ប្តូររូបភាព Poster (ជ្រើសពីម៉ាស៊ីន)</span>
+            <label class="poster-upload-picker" id="edPosterPickerBox">
+              <input type="file" id="edPosterFile" accept="image/*" hidden />
+              <img id="edPosterPreviewImg" class="poster-preview-thumb" alt="" hidden />
+              <div class="poster-picker-meta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <span id="edPosterDropText" data-i18n="choosePosterBtn">ជ្រើសរើសរូបភាព JPG / PNG</span>
+              </div>
+            </label>
+          </div>
+          <label class="form-field">
+            <span data-i18n="fieldPosterUrl">ឬ តំណរូបភាព Poster URL</span>
+            <input type="text" id="edPosterUrl" class="input-field" placeholder="https://.../poster.jpg" />
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="checkbox-card" for="edFeatured">
+            <input type="checkbox" id="edFeatured" />
+            <span data-i18n="fieldFeatured">បង្ហាញលើ Hero Banner (រឿងណែនាំ)</span>
+          </label>
+          <label class="checkbox-card" for="edCompleted">
+            <input type="checkbox" id="edCompleted" />
+            <span data-i18n="statusCompleted">ចប់ (Completed)</span>
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span data-i18n="fieldSynopsis">សាច់រឿងសង្ខេប</span>
+          <textarea id="edSynopsis" class="input-field" rows="3"></textarea>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-glass" id="cancelEditBtn" data-i18n="cancel">បោះបង់</button>
+          <button type="submit" class="btn btn-primary" id="submitEditBtn" data-i18n="saveChanges">រក្សាទុកការកែប្រែ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Back to Top Floating Button -->
+  <button id="backToTopBtn" class="back-to-top-btn" aria-label="Back to top" title="Back to top" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
+  </button>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/js/app.js?v=11" defer></script>
+  <script src="/js/app.js?v=12" defer></script>
 </body>
 </html>
