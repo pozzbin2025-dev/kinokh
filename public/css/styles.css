@@ -96,6 +96,45 @@ img {
   display: none !important;
 }
 
+/* Strict Owner-Only Controls: completely hidden from regular visitors */
+body:not(.is-admin) .admin-only {
+  display: none !important;
+}
+body.is-admin .owner-login-trigger {
+  display: none !important;
+}
+
+.btn-owner-badge {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.btn-owner-badge:hover {
+  background: rgba(244, 185, 66, 0.24);
+  color: #fff;
+}
+
+.admin-login-card {
+  max-width: 440px;
+  padding: 26px;
+}
+.admin-login-error {
+  font-size: 0.84rem;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.34);
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
