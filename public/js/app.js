@@ -833,7 +833,10 @@ function convertToEmbedIfNeeded(url) {
       if (v) return { isEmbed: true, url: `https://www.youtube.com/embed/${v}?autoplay=1&rel=0` };
       const shortMatch = /^\/(?:shorts|live)\/([^/?#]+)/.exec(u.pathname);
       if (shortMatch) return { isEmbed: true, url: `https://www.youtube.com/embed/${shortMatch[1]}?autoplay=1&rel=0` };
-      if (u.pathname.startsWith('/embed/')) return { isEmbed: true, url: `${u.href}${u.search ? '&' : '?'}autoplay=1` };
+      if (u.pathname.startsWith('/embed/')) {
+        if (!u.searchParams.has('autoplay')) u.searchParams.set('autoplay', '1');
+        return { isEmbed: true, url: u.href };
+      }
     }
     if (u.hostname === 'youtu.be') {
       const v = u.pathname.replace(/^\/+/, '').split('/')[0];
@@ -1841,11 +1844,32 @@ function buildServersList(movie, epIndex) {
   const primaryUrl = ep?.videoUrl || movie.videoUrl;
   const backupUrl = ep?.backupUrl || movie.backupUrl;
   const embedUrl = ep?.embedUrl || movie.embedUrl;
+  const isCloud = Boolean(state.runtime?.isCloudEphemeral);
+  const primaryIsLocalOnly = String(primaryUrl || '').startsWith('/videos/');
+
+  // On cloud (Render), prioritize cloud/YouTube embed streams over missing local /videos/ files
+  if (isCloud && primaryIsLocalOnly && embedUrl) {
+    const check = convertToEmbedIfNeeded(embedUrl);
+    servers.push({
+      label: `Server 1 • ${localizeQuality(movie.quality || 'FHD')} HD`,
+      url: check.url,
+      isEmbed: true,
+    });
+    if (backupUrl && !String(backupUrl).startsWith('/videos/')) {
+      const bCheck = convertToEmbedIfNeeded(backupUrl);
+      servers.push({
+        label: 'Server 2 • Backup HD',
+        url: bCheck.url,
+        isEmbed: bCheck.isEmbed,
+      });
+    }
+    return servers;
+  }
 
   if (primaryUrl) {
     const check = convertToEmbedIfNeeded(primaryUrl);
     servers.push({
-      label: check.isEmbed ? 'Server 1 • Embed' : `Server 1 • ${localizeQuality(movie.quality || 'FHD')}`,
+      label: check.isEmbed ? `Server 1 • ${localizeQuality(movie.quality || 'FHD')} Stream` : `Server 1 • ${localizeQuality(movie.quality || 'FHD')}`,
       url: check.url,
       isEmbed: check.isEmbed,
     });
@@ -1853,7 +1877,7 @@ function buildServersList(movie, epIndex) {
   if (backupUrl) {
     const check = convertToEmbedIfNeeded(backupUrl);
     servers.push({
-      label: check.isEmbed ? 'Server 2 • Embed' : 'Server 2 • HD Fast',
+      label: check.isEmbed ? 'Server 2 • Cloud Stream' : 'Server 2 • HD Fast',
       url: check.url,
       isEmbed: check.isEmbed,
     });
@@ -1861,7 +1885,7 @@ function buildServersList(movie, epIndex) {
   if (embedUrl) {
     const check = convertToEmbedIfNeeded(embedUrl);
     servers.push({
-      label: 'Server 3 • Trailer / Embed',
+      label: servers.length === 0 ? `Server 1 • ${localizeQuality(movie.quality || 'FHD')} HD` : `Server ${servers.length + 1} • Cloud HD`,
       url: check.url,
       isEmbed: true,
     });
@@ -2274,6 +2298,12 @@ function setupPlayerControls() {
   v.addEventListener('error', () => {
     els.playerSpinner.hidden = true;
     if (!els.watchView.hidden && !v.hidden) {
+      const servers = buildServersList(state.currentMovie, state.currentEpisodeIndex);
+      if (state.currentServerIndex + 1 < servers.length) {
+        state.currentServerIndex += 1;
+        loadCurrentSource(false);
+        return;
+      }
       const isMissingLocalOnCloud =
         state.runtime?.isCloudEphemeral && String(v.getAttribute('src') || '').startsWith('/videos/');
       if (isMissingLocalOnCloud) {
