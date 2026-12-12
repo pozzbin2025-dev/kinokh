@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -141,16 +142,38 @@ function writeJsonSafe(filePath, data) {
 }
 
 function sendJson(res, status, data) {
-  const body = JSON.stringify(data);
+  const raw = Buffer.from(JSON.stringify(data), 'utf8');
+  if (res._acceptsGzip && raw.length > 2048) {
+    zlib.gzip(raw, (err, zipped) => {
+      if (err) {
+        res.writeHead(status, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Length': raw.length,
+          'Cache-Control': 'no-cache',
+        });
+        res.end(raw);
+        return;
+      }
+      res.writeHead(status, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Encoding': 'gzip',
+        'Content-Length': zipped.length,
+        Vary: 'Accept-Encoding',
+        'Cache-Control': 'no-cache',
+      });
+      res.end(zipped);
+    });
+    return;
+  }
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Content-Length': Buffer.byteLength(body),
+    'Content-Length': raw.length,
     'Cache-Control': 'no-cache',
   });
-  res.end(body);
+  res.end(raw);
 }
 
-function readRequestBody(req, maxBytes = 2 * 1024 * 1024) {
+function readRequestBody(req, maxBytes = 5 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
@@ -240,15 +263,18 @@ function streamFileWithRange(req, res, filePath) {
       stream.pipe(res);
     } else {
       const isMutableAsset = ext === '.html' || ext === '.css' || ext === '.js';
+      const isImageAsset = IMAGE_EXTS.has(ext);
       res.writeHead(200, {
         'Content-Length': fileSize,
         'Content-Type': contentType,
         'Accept-Ranges': 'bytes',
         'Cache-Control': VIDEO_EXTS.has(ext)
           ? 'public, max-age=3600'
-          : isMutableAsset
-            ? 'no-cache'
-            : 'public, max-age=600',
+          : isImageAsset
+            ? 'public, max-age=86400'
+            : isMutableAsset
+              ? 'no-cache'
+              : 'public, max-age=600',
       });
       if (req.method === 'HEAD') {
         res.end();
@@ -570,6 +596,7 @@ function saveUserState(state) {
 
 const server = http.createServer(async (req, res) => {
   try {
+    res._acceptsGzip = String(req.headers['accept-encoding'] || '').includes('gzip');
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = decodeURIComponent(parsedUrl.pathname);
 
@@ -963,17 +990,47 @@ const server = http.createServer(async (req, res) => {
         if (!requireAdmin(req, res)) return;
         const body = await readJsonBody(req);
         const existing = movies[idx];
+        const parsedGenres =
+          body.genres !== undefined
+            ? Array.isArray(body.genres)
+              ? body.genres
+              : String(body.genres)
+                  .split(',')
+                  .map((g) => g.trim())
+                  .filter(Boolean)
+            : existing.genres;
+        const parsedCast =
+          body.cast !== undefined
+            ? Array.isArray(body.cast)
+              ? body.cast
+              : String(body.cast)
+                  .split(',')
+                  .map((c) => c.trim())
+                  .filter(Boolean)
+            : existing.cast;
+        const nextPoster = body.poster !== undefined && String(body.poster).trim() ? String(body.poster).trim() : existing.poster;
         const updated = {
           ...existing,
-          titleKh: body.titleKh !== undefined ? String(body.titleKh).trim() : existing.titleKh,
-          titleEn: body.titleEn !== undefined ? String(body.titleEn).trim() : existing.titleEn,
+          titleKh: body.titleKh !== undefined && String(body.titleKh).trim() ? String(body.titleKh).trim() : existing.titleKh,
+          titleEn: body.titleEn !== undefined ? String(body.titleEn).trim() || existing.titleKh : existing.titleEn,
+          type: body.type !== undefined && ['movie', 'series', 'anime', 'khmer-classic'].includes(body.type) ? body.type : existing.type,
+          year: body.year !== undefined ? Number(body.year) || existing.year : existing.year,
+          rating: body.rating !== undefined ? Math.min(10, Math.max(1, Number(body.rating) || existing.rating)) : existing.rating,
+          quality: body.quality !== undefined && String(body.quality).trim() ? String(body.quality).trim() : existing.quality,
+          duration: body.duration !== undefined && String(body.duration).trim() ? String(body.duration).trim() : existing.duration,
+          language: body.language !== undefined && String(body.language).trim() ? String(body.language).trim() : existing.language,
+          director: body.director !== undefined ? String(body.director).trim() : existing.director,
+          genres: parsedGenres.length ? parsedGenres : existing.genres,
+          cast: parsedCast,
           synopsisKh: body.synopsisKh !== undefined ? String(body.synopsisKh).trim() : existing.synopsisKh,
           synopsisEn: body.synopsisEn !== undefined ? String(body.synopsisEn).trim() : existing.synopsisEn,
-          quality: body.quality !== undefined ? String(body.quality).trim() : existing.quality,
-          year: body.year !== undefined ? Number(body.year) || existing.year : existing.year,
+          poster: nextPoster,
+          backdrop: body.backdrop !== undefined && String(body.backdrop).trim() ? String(body.backdrop).trim() : nextPoster,
+          featured: body.featured !== undefined ? Boolean(body.featured) : existing.featured,
+          completed: body.completed !== undefined ? Boolean(body.completed) : existing.completed,
         };
         movies[idx] = updated;
-        saveMovies(movies);
+        saveMovies(movies, `Update movie ${updated.id}`);
         sendJson(res, 200, { movie: updated });
         return;
       }
