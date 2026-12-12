@@ -1,0 +1,18 @@
+{
+  "name": "KinoKH — រោងកុនអនឡាញពេញអេក្រង់",
+  "short_name": "KinoKH",
+  "description": "វេបសាយទស្សនាភាពយន្ត រឿងភាគ និងគំនូរជីវចលពេញអេក្រង់ កម្រិតច្បាស់ 4K UHD",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06070b",
+  "theme_color": "#e50914",
+  "lang": "km",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='512' y2='512' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%23E50914'/%3E%3Cstop offset='1' stop-color='%23FF6B2B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='120' fill='url(%23g)'/%3E%3Cpath d='M192 152L376 256L192 360V152Z' fill='%23fff'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

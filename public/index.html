@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#06070b" />
+  <link rel="manifest" href="/manifest.json" />
+  <!-- SEO_DYNAMIC_START -->
+  <title>KinoKH — រោងកុនអនឡាញពេញអេក្រង់ | Watch Movies &amp; Series HD &amp; 4K</title>
+  <meta name="description" content="KinoKH — វេបសាយទស្សនាភាពយន្ត រឿងបុរាណខ្មែរ រឿងភាគ និងគំនូរជីវចលពេញអេក្រង់ កម្រិតច្បាស់ 4K UHD ជាមួយអក្សររត់ខ្មែរ និងអង់គ្លេស។" />
+  <!-- SEO_DYNAMIC_END -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='32' y2='32' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%23E50914'/%3E%3Cstop offset='1' stop-color='%23FF6B2B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M12 9.5L23.5 16L12 22.5V9.5Z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=6" />
+</head>
+<body>
+  <!-- Lights-out ambient overlay -->
+  <div id="lightsOutOverlay" class="lights-out-overlay" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar (Catalog Mode) -->
+  <header id="navbar" class="navbar">
+    <div class="nav-left">
+      <a href="#home" class="brand" id="brandHome" aria-label="KinoKH Home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="url(#logoGrad)"/>
+            <path d="M10.5 8.5L20.5 14L10.5 19.5V8.5Z" fill="#fff"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E50914"/>
+                <stop offset="1" stop-color="#FF6B2B"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">Kino<strong>KH</strong></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <button class="nav-link active" data-view="home" data-i18n="navHome">ទំព័រដើម</button>
+        <button class="nav-link" data-view="khmer-classic" data-i18n="navKhmerClassic">រឿងបុរាណខ្មែរ</button>
+        <button class="nav-link" data-view="movie" data-i18n="navMovies">ភាពយន្ត</button>
+        <button class="nav-link" data-view="series" data-i18n="navSeries">រឿងភាគ</button>
+        <button class="nav-link" data-view="anime" data-i18n="navAnime">គំនូរជីវចល</button>
+        <button class="nav-link" data-view="watchlist">
+          <span data-i18n="navWatchlist">បញ្ជីខ្ញុំ</span>
+          <span class="badge-count" id="watchlistBadge">0</span>
+        </button>
+        <button class="nav-link" data-view="local" data-i18n="navLocal">បណ្ណាល័យក្នុងម៉ាស៊ីន</button>
+      </nav>
+    </div>
+
+    <div class="nav-right">
+      <div class="search-box" id="searchBox">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          autocomplete="off"
+          placeholder="ស្វែងរករឿង ប្រភេទ ឬតារាសម្ដែង..."
+          data-i18n-placeholder="searchPlaceholder"
+          aria-label="Search movies"
+        />
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        <div class="search-dropdown" id="searchDropdown" hidden></div>
+      </div>
+
+      <button class="btn-lang" id="langToggle" title="Switch Language / ប្ដូរភាសា">EN</button>
+
+      <button class="btn-add-movie" id="openUploadBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span data-i18n="addMovie">បន្ថែមរឿង</span>
+      </button>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CATALOG VIEW -->
+  <main id="catalogView" class="catalog-view">
+    <!-- Clean Empty-State Welcome Cinema Hero (shown automatically when catalog has 0 movies) -->
+    <section id="welcomeEmptyHero" class="welcome-empty-hero" hidden>
+      <div class="welcome-empty-card">
+        <div class="welcome-empty-icon">
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="url(#welcomeLogoGrad)"/>
+            <path d="M10.5 8.5L20.5 14L10.5 19.5V8.5Z" fill="#fff"/>
+            <defs>
+              <linearGradient id="welcomeLogoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E50914"/>
+                <stop offset="1" stop-color="#FF6B2B"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <span class="pill pill-gold" data-i18n="welcomeBadge">រោងកុនផ្ទាល់ខ្លួន • Ready for Your Movies</span>
+        <h1 class="welcome-empty-title" data-i18n="welcomeTitle">បញ្ជីភាពយន្តទទេរស្អាត និងរួចរាល់ហើយ!</h1>
+        <p class="welcome-empty-desc" data-i18n="welcomeDesc">អ្នកអាចចុច «+ បន្ថែមរឿងថ្មី» ដើម្បីផ្ទុកភាពយន្ត ឬរឿងភាគ (ភាគទី ១ ដល់ភាគបញ្ចប់) ដែលអ្នកកំពុង Download ចូលមកក្នុងវេបសាយរបស់អ្នកឥឡូវនេះ។</p>
+        <div class="welcome-empty-actions">
+          <button class="btn btn-primary btn-lg" id="welcomeFolderBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+            <span data-i18n="welcomeFolderCta">ផ្ទុករឿងទាំងថត (Folder មានច្រើនភាគ)</span>
+          </button>
+          <button class="btn btn-glass btn-lg" id="welcomeAddBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span data-i18n="welcomeAddCta">បន្ថែមវីដេអូ ១ ភាគ / URL</span>
+          </button>
+          <button class="btn btn-gold-ghost btn-lg" id="welcomeLocalBtn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+            <span id="welcomeLocalBtnText"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Bleed Cinema Hero Banner -->
+    <section id="heroSection" class="hero-section" hidden>
+      <div class="hero-backdrop-wrap" id="heroBackdropWrap">
+        <img id="heroBackdrop" class="hero-backdrop" src="/assets/posters/angkor-shadow.jpg" alt="" />
+        <div class="hero-gradient-left"></div>
+        <div class="hero-gradient-bottom"></div>
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="hero-badges" id="heroBadges"></div>
+          <h1 class="hero-title" id="heroTitle"></h1>
+          <p class="hero-subtitle-en" id="heroSubtitleEn"></p>
+          <div class="hero-meta" id="heroMeta"></div>
+          <p class="hero-synopsis" id="heroSynopsis"></p>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="heroPlayBtn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <span id="heroPlayLabel" data-i18n="watchNow">ទស្សនាឥឡូវ</span>
+            </button>
+            <button class="btn btn-glass btn-lg" id="heroDetailBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              <span data-i18n="moreInfo">ព័ត៌មានលម្អិត</span>
+            </button>
+            <button class="btn btn-icon-lg btn-glass" id="heroWatchlistBtn" title="Add to Watchlist" aria-label="Toggle Watchlist">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Showcase Thumbnail Rail & Controls -->
+        <div class="hero-showcase-controls">
+          <div class="hero-thumbs" id="heroThumbs" aria-label="Featured films"></div>
+          <div class="hero-slider-controls">
+            <button class="hero-arrow" id="heroPrev" aria-label="Previous slide">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="hero-dots" id="heroDots"></div>
+            <button class="hero-arrow" id="heroNext" aria-label="Next slide">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Full-Width Rows Container -->
+    <div class="rows-container">
+      <!-- Continue Watching Row (shown dynamically) -->
+      <section class="content-section" id="continueSection" hidden>
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title">
+              <span class="title-accent-bar"></span>
+              <span data-i18n="continueWatching">បន្តទស្សនា</span>
+            </h2>
+          </div>
+          <div class="section-actions">
+            <button class="btn-subtle-danger" id="clearHistoryBtn" data-i18n="clearHistory">សម្អាតប្រវត្តិ</button>
+            <div class="carousel-nav-btns" id="continueNavBtns">
+              <button class="circle-nav" data-scroll-target="continueRow" data-dir="-1" aria-label="Scroll left">‹</button>
+              <button class="circle-nav" data-scroll-target="continueRow" data-dir="1" aria-label="Scroll right">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-fade-wrap">
+          <div class="carousel-row" id="continueRow"></div>
+        </div>
+      </section>
+
+      <!-- Khmer Traditional Classics Spotlight Row -->
+      <section class="content-section heritage-section" id="khmerClassicSection">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title">
+              <span class="title-accent-bar title-accent-gold"></span>
+              <span data-i18n="khmerClassicTitle">រឿងព្រេងបុរាណខ្មែរ</span>
+            </h2>
+            <span class="pill pill-gold" data-i18n="khmerClassicBadge">រឿងខ្លី ២–៣ នាទី • HD ភ្លេងខ្មែរ</span>
+          </div>
+          <button class="text-btn text-btn-accent" id="viewAllKhmerBtn" data-i18n="viewAll">មើលទាំងអស់ ›</button>
+        </div>
+        <div class="heritage-grid" id="khmerClassicRow"></div>
+      </section>
+
+      <!-- Trending Top Row -->
+      <section class="content-section" id="trendingSection">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title">
+              <span class="title-accent-bar"></span>
+              <span data-i18n="trendingTitle">រឿងពេញនិយមប្រចាំសប្តាហ៍</span>
+            </h2>
+            <span class="pill pill-glass" data-i18n="topChartsBadge">TOP 8</span>
+          </div>
+          <div class="carousel-nav-btns" id="trendingNavBtns">
+            <button class="circle-nav" data-scroll-target="trendingRow" data-dir="-1" aria-label="Scroll left">‹</button>
+            <button class="circle-nav" data-scroll-target="trendingRow" data-dir="1" aria-label="Scroll right">›</button>
+          </div>
+        </div>
+        <div class="carousel-fade-wrap">
+          <div class="carousel-row trending-row" id="trendingRow"></div>
+        </div>
+      </section>
+
+      <!-- Genre Filter & Full Catalog Grid -->
+      <section class="content-section" id="browseSection">
+        <div class="browse-toolbar">
+          <div class="section-header-inline">
+            <h2 class="section-title" id="browseTitle">
+              <span class="title-accent-bar"></span>
+              <span id="browseTitleText" data-i18n="allCatalog">បណ្តុំភាពយន្តទាំងអស់</span>
+            </h2>
+            <span class="result-count" id="resultCount">0</span>
+          </div>
+
+          <div class="browse-controls">
+            <div class="select-wrap">
+              <select id="sortSelect" class="select-pill" aria-label="Sort movies">
+                <option value="featured" data-i18n="sortFeatured">ណែនាំពិសេស</option>
+                <option value="rating" data-i18n="sortRating">ពិន្ទុខ្ពស់បំផុត</option>
+                <option value="year" data-i18n="sortNewest">ថ្មីបំផុត</option>
+                <option value="views" data-i18n="sortPopular">អ្នកមើលច្រើនបំផុត</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="genre-rail-wrap">
+          <div class="genre-pills" id="genrePills"></div>
+        </div>
+
+        <div class="movie-grid" id="movieGrid"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon">🎬</div>
+          <h3 data-i18n="emptyTitle">មិនមានរឿងដែលត្រូវគ្នាទេ</h3>
+          <p data-i18n="emptyDesc">សាកល្បងស្វែងរកពាក្យផ្សេង ឬចុច «បន្ថែមរឿង» ដើម្បីផ្ទុករឿងផ្ទាល់ខ្លួនរបស់អ្នក។</p>
+          <button class="btn btn-primary" id="emptyResetBtn" data-i18n="showAll">បង្ហាញរឿងទាំងអស់</button>
+        </div>
+      </section>
+
+      <!-- Local Videos Library Section (Dedicated Tab) -->
+      <section class="content-section" id="localVideosSection" hidden>
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title">
+              <span class="title-accent-bar"></span>
+              <span data-i18n="localFolderTitle">បណ្ណាល័យវីដេអូក្នុងម៉ាស៊ីន</span>
+            </h2>
+            <span class="pill pill-glass" data-i18n="offlineReadyBadge">Offline Ready</span>
+          </div>
+          <div class="section-actions">
+            <button class="btn btn-glass btn-sm" id="refreshLocalBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+              <span data-i18n="refresh">ធ្វើបច្ចុប្បន្នភាព</span>
+            </button>
+          </div>
+        </div>
+        <div class="local-folder-banner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+          <p data-i18n="localFolderHint">បណ្ដុំឯកសារវីដេអូ (.mp4, .webm, .mkv) និងថតរឿងភាគដែលរក្សាទុកក្នុងម៉ាស៊ីនមេសម្រាប់ទស្សនាភ្លាមៗដោយគ្មានអ៊ីនធឺណិត។ អ្នកអាចទាញថតរឿងទាំងមូលចូលក្នុង «+ បន្ថែមរឿង» ឬចុចនាំចូលខាងក្រោម។</p>
+        </div>
+        <div id="localFoldersWrap" class="local-folders-wrap" hidden>
+          <h3 class="local-subhead" data-i18n="localFoldersTitle">ថតរឿងភាគក្នុងម៉ាស៊ីន (នាំចូលទាំងអស់ក្នុង ១ ចុច)</h3>
+          <div class="movie-grid" id="localFoldersGrid"></div>
+        </div>
+        <div class="movie-grid" id="localVideosGrid"></div>
+      </section>
+    </div>
+
+    <!-- Multi-Column Cinema Footer -->
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="#home" class="brand footer-brand-link" id="footerBrandHome">
+            <span class="brand-mark">
+              <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect width="28" height="28" rx="7" fill="url(#footerLogoGrad)"/>
+                <path d="M10.5 8.5L20.5 14L10.5 19.5V8.5Z" fill="#fff"/>
+                <defs>
+                  <linearGradient id="footerLogoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#E50914"/>
+                    <stop offset="1" stop-color="#FF6B2B"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </span>
+            <span class="brand-text">Kino<strong>KH</strong></span>
+          </a>
+          <p class="footer-tagline" data-i18n="footerTagline">រោងកុនអនឡាញពេញអេក្រង់ — ទស្សនាភាពយន្ត រឿងបុរាណខ្មែរ រឿងភាគ និងបណ្ណាល័យវីដេអូរបស់អ្នកដោយរលូនកម្រិត 4K UHD។</p>
+          <div class="footer-badges">
+            <span class="pill pill-gold">4K UHD</span>
+            <span class="pill pill-glass">KH / EN Subtitles</span>
+            <span class="pill pill-glass">Cinema Player</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading" data-i18n="footerBrowse">ស្វែងរកប្រភេទ</h4>
+          <ul class="footer-links">
+            <li><button class="footer-link-btn" data-footer-view="home" data-i18n="navHome">ទំព័រដើម</button></li>
+            <li><button class="footer-link-btn" data-footer-view="khmer-classic" data-i18n="navKhmerClassic">រឿងបុរាណខ្មែរ</button></li>
+            <li><button class="footer-link-btn" data-footer-view="movie" data-i18n="navMovies">ភាពយន្ត</button></li>
+            <li><button class="footer-link-btn" data-footer-view="series" data-i18n="navSeries">រឿងភាគ</button></li>
+            <li><button class="footer-link-btn" data-footer-view="anime" data-i18n="navAnime">គំនូរជីវចល</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading" data-i18n="footerLibrary">បណ្ណាល័យរបស់អ្នក</h4>
+          <ul class="footer-links">
+            <li><button class="footer-link-btn" data-footer-view="watchlist" data-i18n="navWatchlist">បញ្ជីខ្ញុំ</button></li>
+            <li><button class="footer-link-btn" data-footer-view="local" data-i18n="navLocal">បណ្ណាល័យក្នុងម៉ាស៊ីន</button></li>
+            <li><button class="footer-link-btn" id="footerUploadBtn" data-i18n="addMovie">បន្ថែមរឿង</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col footer-shortcuts-col">
+          <h4 class="footer-heading" data-i18n="footerShortcutsTitle">គ្រាប់ចុចរហ័សក្នុងរោងកុន</h4>
+          <div class="shortcut-list">
+            <div class="shortcut-row"><kbd>Space</kbd><span data-i18n="scPlayPause">លេង / ផ្អាក</span></div>
+            <div class="shortcut-row"><kbd>F</kbd><span data-i18n="scFullscreen">ពេញអេក្រង់</span></div>
+            <div class="shortcut-row"><kbd>←</kbd><kbd>→</kbd><span data-i18n="scSeek">រំលង ±10 វិនាទី</span></div>
+            <div class="shortcut-row"><kbd>C</kbd><span data-i18n="scSubtitles">បើក / បិទអក្សររត់</span></div>
+            <div class="shortcut-row"><kbd>/</kbd><span data-i18n="scSearch">ស្វែងរកភាពយន្ត</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 KinoKH Cinema Platform. All rights reserved.</span>
+        <span class="server-status-pill">
+          <span class="status-dot"></span>
+          <span data-i18n="serverOnline">ម៉ាស៊ីនមេដំណើរការល្អ • HD / 4K Ready</span>
+        </span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- FULL-SCREEN THEATER WATCH VIEW (Unified Single Header -> Fits Player Above Fold) -->
+  <section id="watchView" class="watch-view" hidden>
+    <div class="watch-topbar" id="watchTopbar">
+      <div class="watch-topbar-left">
+        <button class="btn btn-glass btn-sm" id="backToCatalogBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span data-i18n="backHome">ត្រឡប់ទៅទំព័រដើម</span>
+        </button>
+        <span class="watch-brand-mini" aria-hidden="true">Kino<strong>KH</strong></span>
+      </div>
+
+      <div class="watch-now-playing">
+        <span class="live-dot"></span>
+        <span id="watchHeaderTitle">រឿងបុរាណខ្មែរ៖ ទុំទាវ</span>
+        <span id="watchHeaderEp" class="ep-pill" hidden></span>
+      </div>
+
+      <div class="watch-topbar-actions">
+        <button class="btn btn-glass btn-sm" id="lightsOutBtn" title="Toggle Lights Out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <span data-i18n="lightsOut">បិទភ្លើង</span>
+        </button>
+        <button class="btn-lang btn-lang-sm" id="watchLangToggle" title="Switch Language / ប្ដូរភាសា">EN</button>
+      </div>
+    </div>
+
+    <!-- Full-Width Cinema Player Stage -->
+    <div class="player-stage" id="playerStage">
+      <div class="player-container" id="playerContainer">
+        <!-- HTML5 Video Element -->
+        <video
+          id="videoPlayer"
+          class="cinema-video"
+          playsinline
+          crossorigin="anonymous"
+          preload="metadata"
+        ></video>
+
+        <!-- Embed Iframe (for YouTube / external iframe players) -->
+        <iframe
+          id="embedPlayer"
+          class="cinema-embed"
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+          allowfullscreen
+          hidden
+        ></iframe>
+
+        <!-- Subtitle Display Overlay -->
+        <div id="customSubtitleBox" class="custom-subtitle-box sub-size-md" hidden></div>
+
+        <!-- Center OSD Action Feedback (-10s, +10s, Volume, Speed) -->
+        <div id="playerOsd" class="player-osd" hidden></div>
+
+        <!-- Buffering Spinner -->
+        <div id="playerSpinner" class="player-spinner" hidden>
+          <div class="spinner-ring"></div>
+        </div>
+
+        <!-- Offline / Fallback Toast Inside Player -->
+        <div id="playerFallbackBanner" class="player-fallback-banner" hidden>
+          <p id="playerFallbackMsg"></p>
+          <button class="btn btn-primary btn-sm" id="switchServerBtn" data-i18n="switchServer">ប្ដូរ Server</button>
+        </div>
+
+        <!-- Big Center Play/Pause Feedback -->
+        <button id="centerPlayBtn" class="center-play-btn" aria-label="Play or Pause">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+
+        <!-- Next Episode Countdown Overlay -->
+        <div id="nextEpOverlay" class="next-ep-overlay" hidden>
+          <div class="next-ep-card">
+            <span class="next-ep-label" data-i18n="upNext">ភាគបន្ទាប់</span>
+            <h4 id="nextEpTitle">ភាគទី ២</h4>
+            <div class="next-ep-actions">
+              <button class="btn btn-primary btn-sm" id="playNextEpNow">
+                <span data-i18n="playNow">លេងឥឡូវ</span> (<span id="nextEpCountdown">8</span>s)
+              </button>
+              <button class="btn btn-glass btn-sm" id="cancelNextEp" data-i18n="cancel">បោះបង់</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Video Controls Overlay -->
+        <div class="player-controls" id="playerControls">
+          <!-- Timeline Scrubber -->
+          <div class="timeline-wrap" id="timelineWrap" role="slider" aria-label="Video timeline">
+            <div class="timeline-tooltip" id="timelineTooltip">00:00</div>
+            <div class="timeline-track">
+              <div class="timeline-buffered" id="timelineBuffered"></div>
+              <div class="timeline-progress" id="timelineProgress"></div>
+              <div class="timeline-thumb" id="timelineThumb"></div>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="controls-left">
+              <button class="ctrl-btn" id="playPauseBtn" title="Play/Pause (Space)" aria-label="Play or Pause">
+                <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="iconPause" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              </button>
+
+              <button class="ctrl-btn" id="prevEpCtrlBtn" title="Previous Episode" aria-label="Previous Episode" hidden>
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+
+              <button class="ctrl-btn" id="nextEpCtrlBtn" title="Next Episode" aria-label="Next Episode" hidden>
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+
+              <button class="ctrl-btn" id="skipBackBtn" title="-10s (←)" aria-label="Rewind 10 seconds">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/>
+                </svg>
+                <span class="ctrl-mini">10</span>
+              </button>
+
+              <button class="ctrl-btn" id="skipFwdBtn" title="+10s (→)" aria-label="Forward 10 seconds">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 17l5-5-5-5M6 17l5-5-5-5"/>
+                </svg>
+                <span class="ctrl-mini">10</span>
+              </button>
+
+              <div class="volume-control">
+                <button class="ctrl-btn" id="muteBtn" title="Mute (M)" aria-label="Mute or Unmute">
+                  <svg id="iconVolHigh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                  </svg>
+                  <svg id="iconVolMute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden>
+                    <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/>
+                  </svg>
+                </button>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
+              </div>
+
+              <div class="time-display">
+                <span id="currentTimeLabel">00:00</span>
+                <span class="time-sep">/</span>
+                <span id="durationLabel">00:00</span>
+              </div>
+            </div>
+
+            <div class="controls-right">
+              <div class="ctrl-menu-wrap">
+                <button class="ctrl-btn ctrl-text-btn" id="subtitleBtn" title="Subtitles (C)">CC</button>
+                <div class="ctrl-popover" id="subtitleMenu" hidden>
+                  <div class="popover-title" data-i18n="subtitles">អក្សររត់ (Subtitles)</div>
+                  <div id="subtitleOptions"></div>
+                  <div class="popover-divider"></div>
+                  <div class="popover-title" data-i18n="subSize">ទំហំអក្សរ</div>
+                  <div class="sub-size-row" id="subSizePicker">
+                    <button type="button" class="sub-size-btn" data-sub-size="sm">S</button>
+                    <button type="button" class="sub-size-btn active" data-sub-size="md">M</button>
+                    <button type="button" class="sub-size-btn" data-sub-size="lg">L</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ctrl-menu-wrap">
+                <button class="ctrl-btn ctrl-text-btn" id="speedBtn" title="Playback Speed">1x</button>
+                <div class="ctrl-popover" id="speedMenu" hidden>
+                  <div class="popover-title" data-i18n="speed">ល្បឿនលេង</div>
+                  <button class="popover-item" data-speed="0.5">0.5x</button>
+                  <button class="popover-item" data-speed="0.75">0.75x</button>
+                  <button class="popover-item active" data-speed="1">1x</button>
+                  <button class="popover-item" data-speed="1.25">1.25x</button>
+                  <button class="popover-item" data-speed="1.5">1.5x</button>
+                  <button class="popover-item" data-speed="2">2x</button>
+                </div>
+              </div>
+
+              <button class="ctrl-btn" id="pipBtn" title="Picture-in-Picture" aria-label="Picture in Picture">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor"/>
+                </svg>
+              </button>
+
+              <button class="ctrl-btn" id="fullscreenBtn" title="Fullscreen (F)" aria-label="Toggle Fullscreen">
+                <svg id="iconFsEnter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+                </svg>
+                <svg id="iconFsExit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden>
+                  <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Below-Player Details, Servers, Episodes, Comments & Up Next -->
+    <div class="watch-body">
+      <div class="watch-main">
+        <!-- Server & Quick Controls Bar -->
+        <div class="server-bar">
+          <div class="server-bar-left">
+            <span class="server-label" data-i18n="servers">ម៉ាស៊ីនមេ (Servers)៖</span>
+            <div class="server-pills" id="serverPills"></div>
+          </div>
+          <div class="server-bar-right">
+            <button class="btn btn-glass btn-sm" id="watchLikeBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+              <span id="watchLikesCount">0</span>
+            </button>
+            <button class="btn btn-glass btn-sm" id="watchSaveBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+              <span id="watchSaveText" data-i18n="saveList">រក្សាទុក</span>
+            </button>
+            <button class="btn btn-glass btn-sm" id="watchShareBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+              <span data-i18n="share">ចែករំលែក</span>
+            </button>
+            <button class="btn btn-gold-ghost btn-sm" id="watchAddEpisodeBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+              <span data-i18n="addEpisode">បន្ថែមភាគ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Episodes Selector (for series / anime) -->
+        <div class="episodes-panel" id="episodesPanel" hidden>
+          <div class="panel-header">
+            <div class="panel-header-left">
+              <h3 data-i18n="episodesTitle">ជ្រើសរើសភាគ (Episodes)</h3>
+              <span class="ep-count" id="episodesCount"></span>
+            </div>
+            <button class="btn btn-gold-ghost btn-sm" id="panelAddEpisodeBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+              <span data-i18n="addEpisode">បន្ថែមភាគ</span>
+            </button>
+          </div>
+          <div class="episodes-grid" id="episodesGrid"></div>
+        </div>
+
+        <!-- Movie Info Card -->
+        <div class="watch-info-card">
+          <img id="watchPosterThumb" class="watch-poster-thumb" src="/assets/posters/tum-teav.jpg" alt="" />
+          <div class="watch-info-text">
+            <div class="watch-title-row">
+              <h1 id="watchMovieTitle"></h1>
+              <span class="rating-pill" id="watchMovieRating">★ 9.0</span>
+            </div>
+            <p class="watch-en-title" id="watchMovieEnTitle"></p>
+            <div class="watch-meta-tags" id="watchMetaTags"></div>
+            <p class="watch-synopsis" id="watchMovieSynopsis"></p>
+            <div class="watch-credits" id="watchMovieCredits"></div>
+          </div>
+        </div>
+
+        <!-- Comments / Reviews -->
+        <div class="comments-section">
+          <div class="panel-header">
+            <h3 data-i18n="reviewsTitle">មតិយោបល់ និងការវាយតម្លៃ</h3>
+            <span id="commentsCount" class="ep-count">0</span>
+          </div>
+
+          <form id="commentForm" class="comment-form">
+            <div class="comment-form-top">
+              <input type="text" id="commentAuthor" class="input-field" placeholder="ឈ្មោះរបស់អ្នក..." data-i18n-placeholder="commentAuthorPlaceholder" maxlength="40" />
+              <div class="rating-picker-box">
+                <span class="rating-picker-label" data-i18n="yourRating">ការវាយតម្លៃ៖</span>
+                <div class="star-picker" id="starPicker" aria-label="Rating">
+                  <button type="button" class="star-btn active" data-star="1">★</button>
+                  <button type="button" class="star-btn active" data-star="2">★</button>
+                  <button type="button" class="star-btn active" data-star="3">★</button>
+                  <button type="button" class="star-btn active" data-star="4">★</button>
+                  <button type="button" class="star-btn active" data-star="5">★</button>
+                </div>
+              </div>
+            </div>
+            <div class="comment-form-bottom">
+              <textarea id="commentText" class="input-field comment-textarea" rows="2" placeholder="សរសេរមតិយោបល់អំពីភាពយន្តនេះ..." data-i18n-placeholder="commentTextPlaceholder" required></textarea>
+              <button type="submit" class="btn btn-primary comment-submit-btn" data-i18n="postComment">បញ្ជូនមតិ</button>
+            </div>
+          </form>
+
+          <div id="commentsList" class="comments-list"></div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Up Next Recommendations -->
+      <aside class="watch-sidebar">
+        <div class="sidebar-header">
+          <h3 class="sidebar-title" data-i18n="relatedMovies">ភាពយន្តណែនាំបន្ត</h3>
+        </div>
+        <div id="relatedList" class="related-list"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- MOVIE DETAIL MODAL -->
+  <div id="detailModal" class="modal-backdrop" hidden>
+    <div class="modal-card detail-modal-card" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal-close" id="closeDetailModal" aria-label="Close">✕</button>
+      <div class="detail-hero">
+        <img id="detailBackdrop" src="/assets/posters/tum-teav.jpg" alt="" />
+        <div class="detail-hero-grad"></div>
+        <div class="detail-hero-overlay">
+          <div class="hero-badges" id="detailBadges"></div>
+          <h2 id="detailTitle"></h2>
+          <p id="detailEnTitle" class="detail-en"></p>
+          <div class="detail-actions">
+            <button class="btn btn-primary" id="detailPlayBtn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <span id="detailPlayLabel" data-i18n="watchNow">ទស្សនាឥឡូវ</span>
+            </button>
+            <button class="btn btn-glass" id="detailWatchlistBtn">+ បញ្ជីខ្ញុំ</button>
+            <button class="btn btn-glass" id="detailShareBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+              <span data-i18n="share">ចែករំលែក</span>
+            </button>
+            <button class="btn btn-gold-ghost" id="detailAddEpisodeBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span data-i18n="addEpisode">បន្ថែមភាគ</span>
+            </button>
+            <button class="btn btn-danger-ghost" id="detailDeleteBtn" hidden data-i18n="deleteMovie">លុបរឿងនេះ</button>
+          </div>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div class="detail-grid">
+          <div class="detail-left">
+            <p id="detailSynopsis" class="detail-synopsis"></p>
+            <div id="detailEpisodesWrap" hidden>
+              <h4 class="detail-subhead" data-i18n="episodesTitle">ជ្រើសរើសភាគ (Episodes)</h4>
+              <div id="detailEpisodesList" class="detail-episodes-list"></div>
+            </div>
+          </div>
+          <div class="detail-right" id="detailSpecs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD / UPLOAD MOVIE MODAL -->
+  <div id="uploadModal" class="modal-backdrop" hidden>
+    <div class="modal-card upload-modal-card" role="dialog" aria-modal="true" aria-labelledby="uploadModalHeading">
+      <div class="modal-header">
+        <div>
+          <h2 id="uploadModalHeading" data-i18n="addMovieTitle">បន្ថែម ឬ ផ្ទុកឡើងភាពយន្តថ្មី</h2>
+          <p class="modal-subtitle" data-i18n="addMovieSubtitle">ផ្ទុកឯកសារវីដេអូផ្ទាល់ ឬភ្ជាប់តំណ MP4 / YouTube ដើម្បីទស្សនាពេញអេក្រង់</p>
+        </div>
+        <button class="modal-close-inline" id="closeUploadModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="upload-tabs upload-tabs-3">
+        <button type="button" class="upload-tab active" data-tab="folder" data-i18n="tabFolderUpload">📁 ផ្ទុកទាំងថត (Folder)</button>
+        <button type="button" class="upload-tab" data-tab="file" data-i18n="tabLocalUpload">🎞️ វីដេអូ ១ ឯកសារ</button>
+        <button type="button" class="upload-tab" data-tab="url" data-i18n="tabUrlLink">🔗 URL / YouTube</button>
+      </div>
+
+      <form id="uploadForm" class="upload-form">
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span data-i18n="fieldTitleKh">ចំណងជើងរឿង (ខ្មែរ) *</span>
+            <input type="text" id="upTitleKh" class="input-field" required placeholder="ឧ. អាថ៌កំបាំងរាត្រី" data-i18n-placeholder="phTitleKh" />
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldTitleEn">ចំណងជើង (English)</span>
+            <input type="text" id="upTitleEn" class="input-field" placeholder="e.g. Night Mystery" />
+          </label>
+        </div>
+
+        <div class="form-grid-3">
+          <label class="form-field">
+            <span data-i18n="fieldType">ប្រភេទកម្មវិធី</span>
+            <div class="select-wrap select-wrap-full">
+              <select id="upType" class="input-field select-input">
+                <option value="khmer-classic" data-i18n="optKhmerClassic">រឿងបុរាណខ្មែរ (Khmer Classic)</option>
+                <option value="movie" selected data-i18n="optMovie">ភាពយន្ត (Movie)</option>
+                <option value="series" data-i18n="optSeries">រឿងភាគ (Series)</option>
+                <option value="anime" data-i18n="optAnime">គំនូរជីវចល (Anime)</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldYear">ឆ្នាំផលិត</span>
+            <input type="number" id="upYear" class="input-field" value="2026" min="1950" max="2035" />
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldQuality">គុណភាព</span>
+            <div class="select-wrap select-wrap-full">
+              <select id="upQuality" class="input-field select-input">
+                <option value="4K UHD">4K UHD</option>
+                <option value="FHD 1080p" selected>FHD 1080p</option>
+                <option value="HD 720p">HD 720p</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span data-i18n="fieldGenres">ប្រភេទរឿង (ខណ្ឌដោយសញ្ញាក្បៀស)</span>
+            <input type="text" id="upGenres" class="input-field" placeholder="សកម្មភាព, ផ្សងព្រេង" data-i18n-placeholder="phGenres" />
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldDuration">រយៈពេល</span>
+            <input type="text" id="upDuration" class="input-field" placeholder="2h 05m" />
+          </label>
+        </div>
+
+        <!-- Optional Episode 1 Panel (auto-shown for Series / Anime) -->
+        <div id="seriesEp1Panel" class="series-ep1-panel" hidden>
+          <div class="series-ep1-hint" data-i18n="seriesEp1Hint">
+            💡 អ្នកអាចដាក់ភាគទី ១ ឥឡូវនេះ ហើយចុច «+ បន្ថែមភាគ» ពេលក្រោយដើម្បីដាក់ភាគទី ២, ៣... រហូតដល់ភាគបញ្ចប់!
+          </div>
+          <div class="form-grid-2">
+            <label class="form-field">
+              <span data-i18n="fieldEp1Title">ចំណងជើងភាគទី ១ (ជាជម្រើស)</span>
+              <input type="text" id="upEp1Title" class="input-field" placeholder="ភាគទី ១៖ ចាប់ផ្ដើមសាច់រឿង" data-i18n-placeholder="phEp1Title" />
+            </label>
+            <label class="checkbox-card" for="upIsFinale">
+              <input type="checkbox" id="upIsFinale" />
+              <span data-i18n="markAsFinale">កំណត់ជាភាគបញ្ចប់ (ចប់)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab 0: Whole Folder Upload (Multi-Episode Auto-Import) -->
+        <div id="tabPanelFolder" class="upload-source-panel">
+          <label class="dropzone dropzone-folder" id="folderDropzone">
+            <input type="file" id="upFolderFiles" webkitdirectory directory multiple hidden />
+            <div class="dropzone-icon dropzone-icon-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+              </svg>
+            </div>
+            <div class="dropzone-text" id="folderDropText" data-i18n="dropFolderText">ចុចជ្រើសរើសថត (Folder) ឬ អូសថតរឿងទាំងមូលមកទម្លាក់ទីនេះ — ប្រព័ន្ធនឹងទាញភាគទាំងអស់ចូលដោយស្វ័យប្រវត្តិ!</div>
+            <div class="dropzone-subtext" data-i18n="dropFolderSubtext">គាំទ្រ .mp4, .mkv, .webm, .mov • រៀបលេខភាគ ១, ២, ៣... ស្វ័យប្រវត្តិ • ទាញរូប Poster ក្នុងថតដោយស្វ័យប្រវត្តិ</div>
+          </label>
+
+          <div id="folderPreviewWrap" class="folder-preview-wrap" hidden>
+            <div class="folder-preview-header">
+              <div class="folder-preview-stats">
+                <strong id="folderPreviewName"></strong>
+                <span class="pill pill-gold" id="folderPreviewCount">0 ភាគ</span>
+                <span class="folder-preview-size" id="folderPreviewSize"></span>
+              </div>
+              <label class="folder-finale-check" for="folderMarkFinale">
+                <input type="checkbox" id="folderMarkFinale" checked />
+                <span data-i18n="folderMarkLastFinale">ភាគចុងក្រោយជាភាគបញ្ចប់ (ចប់)</span>
+              </label>
+            </div>
+            <div id="folderEpisodeList" class="folder-episode-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab 1: File upload -->
+        <div id="tabPanelFile" class="upload-source-panel" hidden>
+          <label class="dropzone" id="videoDropzone">
+            <input type="file" id="upVideoFile" accept="video/*,.mkv,.mp4,.webm,.mov,.m4v" hidden />
+            <div class="dropzone-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div class="dropzone-text" id="videoDropText" data-i18n="dropVideoText">ចុចជ្រើសរើស ឬ អូសឯកសារវីដេអូ (.mp4, .webm, .mkv) មកទីនេះ</div>
+          </label>
+        </div>
+
+        <!-- Tab 2: URL / YouTube -->
+        <div id="tabPanelUrl" class="upload-source-panel" hidden>
+          <label class="form-field">
+            <span data-i18n="fieldVideoUrl">តំណវីដេអូ MP4 ឬ តំណ YouTube / Embed</span>
+            <input type="text" id="upVideoUrl" class="input-field" placeholder="https://example.com/movie.mp4 ឬ https://youtu.be/..." />
+          </label>
+        </div>
+
+        <div class="form-grid-2 poster-picker-row">
+          <div class="form-field">
+            <span data-i18n="fieldPosterFile">រូបភាព Poster (ជ្រើសពីម៉ាស៊ីន)</span>
+            <label class="poster-upload-picker" id="posterPickerBox">
+              <input type="file" id="upPosterFile" accept="image/*" hidden />
+              <img id="posterPreviewImg" class="poster-preview-thumb" alt="" hidden />
+              <div class="poster-picker-meta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                <span id="posterDropText" data-i18n="choosePosterBtn">ជ្រើសរើសរូបភាព JPG / PNG</span>
+              </div>
+            </label>
+          </div>
+          <label class="form-field">
+            <span data-i18n="fieldPosterUrl">ឬ តំណរូបភាព Poster URL</span>
+            <input type="url" id="upPosterUrl" class="input-field" placeholder="https://.../poster.jpg" />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span data-i18n="fieldSynopsis">សាច់រឿងសង្ខេប</span>
+          <textarea id="upSynopsis" class="input-field" rows="3" placeholder="ពិពណ៌នាសង្ខេបអំពីសាច់រឿង..." data-i18n-placeholder="phSynopsis"></textarea>
+        </label>
+
+        <div id="uploadProgressWrap" class="upload-progress-wrap" hidden>
+          <div class="upload-progress-bar">
+            <div id="uploadProgressFill" class="upload-progress-fill"></div>
+          </div>
+          <span id="uploadProgressLabel">0%</span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-glass" id="cancelUploadBtn" data-i18n="cancel">បោះបង់</button>
+          <button type="submit" class="btn btn-primary" id="submitUploadBtn" data-i18n="saveAndWatch">រក្សាទុកភាពយន្ត</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / MANAGE EPISODES MODAL -->
+  <div id="episodeModal" class="modal-backdrop" hidden>
+    <div class="modal-card upload-modal-card episode-modal-card" role="dialog" aria-modal="true" aria-labelledby="episodeModalHeading">
+      <div class="modal-header">
+        <div class="episode-modal-movie">
+          <img id="epModalPoster" class="ep-modal-poster" src="/assets/posters/tum-teav.jpg" alt="" />
+          <div>
+            <h2 id="episodeModalHeading" data-i18n="addEpisodeTitle">បន្ថែមភាគថ្មី</h2>
+            <p class="modal-subtitle" id="epModalMovieSubtitle"></p>
+          </div>
+        </div>
+        <button class="modal-close-inline" id="closeEpisodeModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="upload-tabs">
+        <button type="button" class="ep-upload-tab active" data-ep-tab="file" data-i18n="tabLocalUpload">ផ្ទុកវីដេអូពីម៉ាស៊ីន (.mp4/.mkv)</button>
+        <button type="button" class="ep-upload-tab" data-ep-tab="url" data-i18n="tabUrlLink">ភ្ជាប់តំណ URL / YouTube</button>
+      </div>
+
+      <form id="episodeForm" class="upload-form">
+        <div class="form-grid-3">
+          <label class="form-field">
+            <span data-i18n="fieldEpNumber">លេខភាគ *</span>
+            <input type="number" id="epNumberInput" class="input-field" min="1" max="999" value="2" required />
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldDuration">រយៈពេល</span>
+            <input type="text" id="epDurationInput" class="input-field" placeholder="45m" />
+          </label>
+          <label class="checkbox-card checkbox-card-inline" for="epIsFinaleInput">
+            <input type="checkbox" id="epIsFinaleInput" />
+            <span data-i18n="markAsFinale">ភាគបញ្ចប់ (ចប់)</span>
+          </label>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span data-i18n="fieldEpTitleKh">ចំណងជើងភាគ (ខ្មែរ)</span>
+            <input type="text" id="epTitleKhInput" class="input-field" placeholder="ឧ. ភាគទី ២៖ ដំណើរផ្សងព្រេងថ្មី" data-i18n-placeholder="phEpTitleKh" />
+          </label>
+          <label class="form-field">
+            <span data-i18n="fieldEpTitleEn">ចំណងជើងភាគ (English)</span>
+            <input type="text" id="epTitleEnInput" class="input-field" placeholder="e.g. Ep 2: New Journey" />
+          </label>
+        </div>
+
+        <!-- Tab 1: Local file -->
+        <div id="epTabPanelFile" class="upload-source-panel">
+          <label class="dropzone" id="epVideoDropzone">
+            <input type="file" id="epVideoFile" accept="video/*,.mkv,.mp4,.webm,.mov,.m4v" hidden />
+            <div class="dropzone-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div class="dropzone-text" id="epVideoDropText" data-i18n="dropVideoText">ចុចជ្រើសរើស ឬ អូសឯកសារវីដេអូ (.mp4, .webm, .mkv) មកទីនេះ</div>
+          </label>
+        </div>
+
+        <!-- Tab 2: URL / YouTube -->
+        <div id="epTabPanelUrl" class="upload-source-panel" hidden>
+          <label class="form-field">
+            <span data-i18n="fieldVideoUrl">តំណវីដេអូ MP4 ឬ តំណ YouTube / Embed</span>
+            <input type="text" id="epVideoUrlInput" class="input-field" placeholder="https://example.com/episode2.mp4 ឬ https://youtu.be/..." />
+          </label>
+        </div>
+
+        <div id="epUploadProgressWrap" class="upload-progress-wrap" hidden>
+          <div class="upload-progress-bar">
+            <div id="epUploadProgressFill" class="upload-progress-fill"></div>
+          </div>
+          <span id="epUploadProgressLabel">0%</span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-glass" id="cancelEpisodeBtn" data-i18n="cancel">បោះបង់</button>
+          <button type="submit" class="btn btn-primary" id="submitEpisodeBtn" data-i18n="saveEpisodeBtn">រក្សាទុកភាគថ្មី</button>
+        </div>
+      </form>
+
+      <!-- Existing Episodes Manager List -->
+      <div class="ep-manage-section" id="epManageSection" hidden>
+        <div class="ep-manage-header">
+          <h4 data-i18n="existingEpisodes">ភាគដែលមានស្រាប់</h4>
+          <span class="ep-count" id="epManageCount">0</span>
+        </div>
+        <div class="ep-manage-list" id="epManageList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/js/app.js?v=7" defer></script>
+</body>
+</html>
