@@ -147,6 +147,11 @@ const I18N = {
     ownerLoginSubmit: 'ចូលគ្រប់គ្រង',
     toastOwnerLoggedIn: 'បានចូលជាម្ចាស់វេបសាយដោយជោគជ័យ!',
     toastOwnerLoggedOut: 'បានចាកចេញពីរបៀបម្ចាស់វេបសាយហើយ។',
+    communityBadge: 'ទទួលដំណឹងភាគថ្មីៗ',
+    communityTitle: 'កុំឲ្យខកខានរឿង និងភាគថ្មី!',
+    communityDesc: 'ចុច Subscribe YouTube & Follow Facebook Page ផ្លូវការរបស់ KinoKH ដើម្បីទទួលដំណឹងពេលចេញភាគថ្មីភ្លាមៗ។',
+    ctaSubscribeYt: 'Subscribe YouTube',
+    ctaFollowFb: 'Follow Facebook Page',
   },
   en: {
     navHome: 'Home',
@@ -292,6 +297,11 @@ const I18N = {
     ownerLoginSubmit: 'Sign In',
     toastOwnerLoggedIn: 'Signed in as Owner!',
     toastOwnerLoggedOut: 'Signed out of Owner Mode.',
+    communityBadge: 'New Episode Alerts',
+    communityTitle: 'Never Miss a New Episode!',
+    communityDesc: 'Subscribe to our official YouTube Channel and follow the KinoKH Facebook Page for daily drama & movie updates.',
+    ctaSubscribeYt: 'Subscribe on YouTube',
+    ctaFollowFb: 'Follow Facebook Page',
   },
 };
 
