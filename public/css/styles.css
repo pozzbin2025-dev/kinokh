@@ -2377,10 +2377,89 @@ body.watching .navbar {
   padding-left: 44px;
 }
 
-/* Related Sidebar */
+/* Related Sidebar & Community Subscribe CTA Card */
 .watch-sidebar {
   position: sticky;
   top: calc(var(--watch-bar-h) + 18px);
+}
+
+.community-cta-card {
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse 90% 70% at 100% 0%, rgba(229, 9, 20, 0.16), transparent 62%),
+    radial-gradient(ellipse 80% 70% at 0% 100%, rgba(24, 119, 242, 0.14), transparent 62%),
+    var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  margin-bottom: 22px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+}
+
+.community-cta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  color: var(--gold);
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.community-cta-title {
+  font-size: 1.04rem;
+  font-weight: 800;
+  line-height: 1.32;
+  margin-bottom: 6px;
+}
+
+.community-cta-desc {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+
+.community-cta-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cta-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.cta-social-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.cta-social-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.cta-youtube {
+  background: linear-gradient(135deg, #e50914, #ff2a2a);
+  box-shadow: 0 8px 22px rgba(229, 9, 20, 0.36);
+}
+.cta-facebook {
+  background: linear-gradient(135deg, #1877f2, #2563eb);
+  box-shadow: 0 8px 22px rgba(24, 119, 242, 0.32);
 }
 .sidebar-title {
   font-size: 1.08rem;
