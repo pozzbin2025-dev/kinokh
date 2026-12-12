@@ -8,6 +8,19 @@ const HOST = process.env.HOST || '0.0.0.0';
 const SITE_URL = String(process.env.SITE_URL || '').replace(/\/+$/, '');
 const GOOGLE_SITE_VERIFICATION = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim();
 const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD || 'kinokh2026');
+const GITHUB_TOKEN = String(process.env.GITHUB_TOKEN || '').trim();
+const GITHUB_REPO = String(process.env.GITHUB_REPO || 'pozzbin2025-dev/kinokh').trim();
+const GITHUB_BRANCH = String(process.env.GITHUB_BRANCH || 'main').trim();
+const IS_CLOUD_EPHEMERAL = Boolean(process.env.RENDER || process.env.FLY_APP_NAME || process.env.RAILWAY_ENVIRONMENT);
+
+const githubSyncState = {
+  enabled: Boolean(GITHUB_TOKEN && GITHUB_REPO),
+  lastSyncAt: null,
+  lastError: null,
+  syncing: false,
+  timer: null,
+  queue: Promise.resolve(),
+};
 const ADMIN_COOKIE_NAME = 'kinokh_admin';
 const ADMIN_SECRET = crypto
   .createHash('sha256')
@@ -446,12 +459,105 @@ function buildSeoHtml(req, pathname) {
   return html;
 }
 
+function githubHeaders() {
+  return {
+    Authorization: `Bearer ${GITHUB_TOKEN}`,
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'KinoKH-Cinema-Server',
+    'Content-Type': 'application/json',
+  };
+}
+
+async function githubUpsertFile(repoPath, contentBuffer, commitMessage, attempt = 0) {
+  if (!githubSyncState.enabled) return false;
+  const encodedPath = repoPath.split('/').map(encodeURIComponent).join('/');
+  const apiUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/${encodedPath}`;
+
+  let sha;
+  try {
+    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GITHUB_BRANCH)}`, {
+      headers: githubHeaders(),
+    });
+    if (getRes.ok) {
+      const existing = await getRes.json();
+      sha = existing.sha;
+    }
+  } catch {
+    // file may not exist yet
+  }
+
+  const putRes = await fetch(apiUrl, {
+    method: 'PUT',
+    headers: githubHeaders(),
+    body: JSON.stringify({
+      message: commitMessage,
+      content: Buffer.from(contentBuffer).toString('base64'),
+      branch: GITHUB_BRANCH,
+      ...(sha ? { sha } : {}),
+    }),
+  });
+
+  if (putRes.status === 409 && attempt < 2) {
+    return githubUpsertFile(repoPath, contentBuffer, commitMessage, attempt + 1);
+  }
+  if (!putRes.ok) {
+    const errText = await putRes.text().catch(() => '');
+    throw new Error(`GitHub sync HTTP ${putRes.status}: ${errText.slice(0, 180)}`);
+  }
+  return true;
+}
+
+async function syncMoviesFromGithubOnStart() {
+  if (!githubSyncState.enabled) return;
+  try {
+    const apiUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data/movies.json?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
+    const res = await fetch(apiUrl, { headers: githubHeaders() });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.content) {
+      const decoded = Buffer.from(data.content, 'base64').toString('utf8');
+      const parsed = JSON.parse(decoded);
+      if (Array.isArray(parsed)) {
+        writeJsonSafe(MOVIES_FILE, parsed);
+        githubSyncState.lastSyncAt = new Date().toISOString();
+        console.log(`☁️  Loaded ${parsed.length} titles from GitHub (${GITHUB_REPO})`);
+      }
+    }
+  } catch (err) {
+    githubSyncState.lastError = err.message;
+    console.error('[GitHub Boot Sync Warning]', err.message);
+  }
+}
+
+function scheduleGithubMoviesSync(commitMessage = 'Auto-save movies catalog from KinoKH') {
+  if (!githubSyncState.enabled) return;
+  clearTimeout(githubSyncState.timer);
+  githubSyncState.timer = setTimeout(() => {
+    githubSyncState.queue = githubSyncState.queue.then(async () => {
+      githubSyncState.syncing = true;
+      try {
+        const raw = fs.readFileSync(MOVIES_FILE);
+        await githubUpsertFile('data/movies.json', raw, commitMessage);
+        githubSyncState.lastSyncAt = new Date().toISOString();
+        githubSyncState.lastError = null;
+        console.log('☁️  Auto-saved data/movies.json to GitHub');
+      } catch (err) {
+        githubSyncState.lastError = err.message;
+        console.error('[GitHub Auto-Save Error]', err.message);
+      } finally {
+        githubSyncState.syncing = false;
+      }
+    });
+  }, 1200);
+}
+
 function getMovies() {
   return readJsonSafe(MOVIES_FILE, []);
 }
 
-function saveMovies(movies) {
+function saveMovies(movies, commitMessage) {
   writeJsonSafe(MOVIES_FILE, movies);
+  scheduleGithubMoviesSync(commitMessage);
 }
 
 function getUserState() {
@@ -552,6 +658,16 @@ const server = http.createServer(async (req, res) => {
         isAdmin: admin,
         localVideos: admin ? getLocalVideos() : [],
         localFolders: admin ? getLocalFolders() : [],
+        runtime: {
+          isCloudEphemeral: IS_CLOUD_EPHEMERAL,
+          githubSyncEnabled: githubSyncState.enabled,
+          ...(admin
+            ? {
+                lastSyncAt: githubSyncState.lastSyncAt,
+                lastSyncError: githubSyncState.lastError,
+              }
+            : {}),
+        },
       });
       return;
     }
@@ -967,6 +1083,16 @@ const server = http.createServer(async (req, res) => {
 
       req.pipe(ws);
       ws.on('finish', () => {
+        if (githubSyncState.enabled) {
+          githubSyncState.queue = githubSyncState.queue.then(async () => {
+            try {
+              const buf = fs.readFileSync(targetPath);
+              await githubUpsertFile(`public/assets/posters/${safeName}`, buf, `Upload poster ${safeName}`);
+            } catch (err) {
+              console.error('[GitHub Poster Sync Error]', err.message);
+            }
+          });
+        }
         sendJson(res, 201, {
           filename: safeName,
           url: `/assets/posters/${encodeURIComponent(safeName)}`,
@@ -1073,5 +1199,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`\n🎬 KinoKH Cinema Server is running!`);
   console.log(`   ➜ Local:   http://localhost:${PORT}`);
-  console.log(`   ➜ Videos:  ${VIDEOS_DIR}\n`);
+  console.log(`   ➜ Videos:  ${VIDEOS_DIR}`);
+  console.log(`   ➜ Cloud:   ${IS_CLOUD_EPHEMERAL ? 'Render/Cloud' : 'Local PC'} | GitHub Auto-Save: ${githubSyncState.enabled ? 'ON' : 'OFF'}\n`);
+  syncMoviesFromGithubOnStart();
 });
