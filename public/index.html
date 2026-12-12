@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=12" />
+  <link rel="stylesheet" href="/css/styles.css?v=13" />
 </head>
 <body>
   <!-- Lights-out ambient overlay -->
@@ -484,7 +484,10 @@
         <!-- Offline / Fallback Toast Inside Player -->
         <div id="playerFallbackBanner" class="player-fallback-banner" hidden>
           <p id="playerFallbackMsg"></p>
-          <button class="btn btn-primary btn-sm" id="switchServerBtn" data-i18n="switchServer">ប្ដូរ Server</button>
+          <div class="player-fallback-actions">
+            <button class="btn btn-primary btn-sm" id="switchServerBtn" data-i18n="switchServer">ប្ដូរ Server</button>
+            <button class="btn btn-gold-ghost btn-sm admin-only" id="fallbackEditMovieBtn" data-i18n="editVideoLinks">✏️ ប្តូរតំណវីដេអូ</button>
+          </div>
         </div>
 
         <!-- Big Center Play/Pause Feedback -->
@@ -1198,6 +1201,21 @@
           </label>
         </div>
 
+        <div class="edit-urls-box">
+          <div class="edit-urls-head">
+            <label for="edEpisodeUrls" data-i18n="edEpisodeUrlsLabel">🔗 តំណវីដេអូ / ភាគទាំងអស់ (១ បន្ទាត់ = ១ ភាគ — YouTube, Google Drive, R2 MP4)</label>
+            <span class="ep-count" id="edUrlCountPill">0</span>
+          </div>
+          <textarea
+            id="edEpisodeUrls"
+            class="input-field edit-urls-textarea"
+            rows="5"
+            placeholder="បិទភ្ជាប់តំណ YouTube / Google Drive / MP4 ទីនេះ (១ បន្ទាត់ = ១ ភាគ) ដើម្បីជំនួសតំណចាស់ភ្លាមៗ៖&#10;https://youtu.be/ep1&#10;https://drive.google.com/file/d/.../view"
+            data-i18n-placeholder="phVideoUrlMulti"
+          ></textarea>
+          <p class="edit-urls-hint" data-i18n="edEpisodeUrlsHint">💡 ទុកនៅដដែលបើមិនចង់ប្តូរតំណវីដេអូ ឬលុបតំណ /videos/... ចាស់ចោលហើយបិទភ្ជាប់តំណ YouTube / Google Drive / R2 ថ្មីចូល!</p>
+        </div>
+
         <label class="form-field">
           <span data-i18n="fieldSynopsis">សាច់រឿងសង្ខេប</span>
           <textarea id="edSynopsis" class="input-field" rows="3"></textarea>
@@ -1219,6 +1237,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/js/app.js?v=12" defer></script>
+  <script src="/js/app.js?v=13" defer></script>
 </body>
 </html>
