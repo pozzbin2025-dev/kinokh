@@ -29,6 +29,7 @@ const R2_PUBLIC_URL = String(process.env.R2_PUBLIC_URL || '')
   .trim()
   .replace(/\/+$/, '');
 const R2_ENABLED = Boolean(R2_ENDPOINT && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY && R2_BUCKET && R2_PUBLIC_URL);
+let runtimeVideoOrigin = String(process.env.VIDEO_ORIGIN || '').trim().replace(/\/+$/, '');
 
 const githubSyncState = {
   enabled: Boolean(GITHUB_TOKEN && GITHUB_REPO),
@@ -370,7 +371,13 @@ function streamFileWithRange(req, res, filePath) {
         'Content-Length': chunkSize,
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=3600',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges',
       });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
       const stream = fs.createReadStream(filePath, { start, end });
       stream.on('error', () => res.destroy());
       stream.pipe(res);
@@ -381,6 +388,8 @@ function streamFileWithRange(req, res, filePath) {
         'Content-Length': fileSize,
         'Content-Type': contentType,
         'Accept-Ranges': 'bytes',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges',
         'Cache-Control': VIDEO_EXTS.has(ext)
           ? 'public, max-age=3600'
           : isImageAsset
@@ -662,6 +671,20 @@ async function syncMoviesFromGithubOnStart() {
         console.log(`☁️  Loaded ${parsed.length} titles from GitHub (${GITHUB_REPO})`);
       }
     }
+    if (!runtimeVideoOrigin) {
+      const originUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data/video-origin.json?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
+      const oRes = await fetch(originUrl, { headers: githubHeaders() });
+      if (oRes.ok) {
+        const oData = await oRes.json();
+        if (oData.content) {
+          const parsedOrigin = JSON.parse(Buffer.from(oData.content, 'base64').toString('utf8'));
+          if (parsedOrigin?.videoOrigin && /^https?:\/\//i.test(parsedOrigin.videoOrigin)) {
+            runtimeVideoOrigin = String(parsedOrigin.videoOrigin).trim().replace(/\/+$/, '');
+            console.log(`🎥 Loaded Video Origin from GitHub: ${runtimeVideoOrigin}`);
+          }
+        }
+      }
+    }
   } catch (err) {
     githubSyncState.lastError = err.message;
     console.error('[GitHub Boot Sync Warning]', err.message);
@@ -780,7 +803,34 @@ const server = http.createServer(async (req, res) => {
 
     // --- API ROUTES ---
     if (pathname === '/api/health' && req.method === 'GET') {
-      sendJson(res, 200, { ok: true, time: new Date().toISOString() });
+      sendJson(res, 200, { ok: true, videoOriginActive: Boolean(runtimeVideoOrigin), time: new Date().toISOString() });
+      return;
+    }
+
+    if (pathname === '/api/admin/video-origin' && req.method === 'POST') {
+      const body = await readJsonBody(req);
+      const authed = isAdminRequest(req) || (body.password && safeComparePassword(body.password, ADMIN_PASSWORD));
+      if (!authed) {
+        sendJson(res, 401, { error: 'Owner authentication required' });
+        return;
+      }
+      const nextOrigin = String(body.videoOrigin || '').trim().replace(/\/+$/, '');
+      if (nextOrigin && !/^https?:\/\//i.test(nextOrigin)) {
+        sendJson(res, 400, { error: 'Invalid videoOrigin URL' });
+        return;
+      }
+      runtimeVideoOrigin = nextOrigin;
+      if (githubSyncState.enabled) {
+        githubSyncState.queue = githubSyncState.queue.then(async () => {
+          try {
+            const payload = JSON.stringify({ videoOrigin: runtimeVideoOrigin, updatedAt: new Date().toISOString() }, null, 2);
+            await githubUpsertFile('data/video-origin.json', Buffer.from(payload, 'utf8'), 'Update Drive E: video tunnel origin');
+          } catch (err) {
+            console.error('[GitHub VideoOrigin Sync Error]', err.message);
+          }
+        });
+      }
+      sendJson(res, 200, { ok: true, videoOrigin: runtimeVideoOrigin });
       return;
     }
 
@@ -1372,13 +1422,32 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // --- LOCAL VIDEO STREAMING WITH HTTP RANGE ---
+    // --- LOCAL VIDEO STREAMING WITH HTTP RANGE (+ Drive E: Tunnel Redirect on Cloud) ---
     if (pathname.startsWith('/videos/')) {
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Allow-Headers': 'Range, Content-Type',
+          'Access-Control-Max-Age': '86400',
+        });
+        res.end();
+        return;
+      }
       const rel = pathname.slice('/videos/'.length);
       const safePath = path.normalize(path.join(VIDEOS_DIR, rel));
       if (!isWithinDir(safePath, VIDEOS_DIR)) {
         res.writeHead(403);
         res.end('Forbidden');
+        return;
+      }
+      if (!fs.existsSync(safePath) && runtimeVideoOrigin) {
+        res.writeHead(302, {
+          Location: `${runtimeVideoOrigin}${req.url}`,
+          'Cache-Control': 'no-cache',
+          'Access-Control-Allow-Origin': '*',
+        });
+        res.end();
         return;
       }
       streamFileWithRange(req, res, safePath);
