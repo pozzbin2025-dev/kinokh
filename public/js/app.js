@@ -139,6 +139,14 @@ const I18N = {
     localFoldersTitle: 'ថតរឿងភាគក្នុងម៉ាស៊ីន (នាំចូលទាំងអស់ក្នុង ១ ចុច)',
     importWholeFolder: '+ នាំចូលទាំងអស់',
     publishToCatalog: '+ ដាក់ចូលទំព័រដើម',
+    ownerLoginLink: '🔒 ចូលជាម្ចាស់វេបសាយ',
+    ownerLogout: '👑 ចាកចេញ',
+    ownerLoginTitle: '🔒 ចូលជាម្ចាស់វេបសាយ (Owner)',
+    ownerLoginDesc: 'សម្រាប់តែម្ចាស់វេបសាយប៉ុណ្ណោះ ដើម្បីបន្ថែម ឬគ្រប់គ្រងភាពយន្ត និងភាគថ្មីៗ។',
+    ownerPasswordLabel: 'លេខសម្ងាត់ម្ចាស់វេបសាយ *',
+    ownerLoginSubmit: 'ចូលគ្រប់គ្រង',
+    toastOwnerLoggedIn: 'បានចូលជាម្ចាស់វេបសាយដោយជោគជ័យ!',
+    toastOwnerLoggedOut: 'បានចាកចេញពីរបៀបម្ចាស់វេបសាយហើយ។',
   },
   en: {
     navHome: 'Home',
@@ -276,6 +284,14 @@ const I18N = {
     localFoldersTitle: 'Series Folders in Local Library (1-Click Import)',
     importWholeFolder: '+ Import All',
     publishToCatalog: '+ Publish to Homepage',
+    ownerLoginLink: '🔒 Owner Login',
+    ownerLogout: '👑 Owner • Sign Out',
+    ownerLoginTitle: '🔒 Owner Login',
+    ownerLoginDesc: 'Restricted to the site owner to upload, edit, or delete movies and episodes.',
+    ownerPasswordLabel: 'Owner Password *',
+    ownerLoginSubmit: 'Sign In',
+    toastOwnerLoggedIn: 'Signed in as Owner!',
+    toastOwnerLoggedOut: 'Signed out of Owner Mode.',
   },
 };
 
@@ -297,6 +313,7 @@ const GENRE_EN = {
 const state = {
   lang: localStorage.getItem('kinokh_lang') || 'km',
   subSize: localStorage.getItem('kinokh_sub_size') || 'md',
+  isAdmin: false,
   movies: [],
   localVideos: [],
   localFolders: [],
@@ -560,6 +577,17 @@ const els = {
   epManageCount: $('epManageCount'),
   epManageList: $('epManageList'),
 
+  // Owner Admin Login
+  openAdminLoginBtn: $('openAdminLoginBtn'),
+  adminLogoutBtn: $('adminLogoutBtn'),
+  adminLoginModal: $('adminLoginModal'),
+  closeAdminLoginModal: $('closeAdminLoginModal'),
+  cancelAdminLoginBtn: $('cancelAdminLoginBtn'),
+  adminLoginForm: $('adminLoginForm'),
+  adminPasswordInput: $('adminPasswordInput'),
+  adminLoginError: $('adminLoginError'),
+  submitAdminLoginBtn: $('submitAdminLoginBtn'),
+
   toast: $('toast'),
 };
 
@@ -738,6 +766,8 @@ async function loadData() {
     ]);
     const moviesData = await moviesRes.json();
     state.movies = moviesData.movies || [];
+    state.isAdmin = Boolean(moviesData.isAdmin);
+    document.body.classList.toggle('is-admin', state.isAdmin);
     state.localVideos = moviesData.localVideos || [];
     state.localFolders = moviesData.localFolders || [];
 
@@ -2161,8 +2191,15 @@ function setupPlayerControls() {
       return;
     }
 
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      if (!state.isAdmin) openAdminLoginModal();
+      return;
+    }
+
     if (e.key === 'Escape') {
-      if (!els.episodeModal.hidden) closeEpisodeModal();
+      if (!els.adminLoginModal.hidden) closeAdminLoginModal();
+      else if (!els.episodeModal.hidden) closeEpisodeModal();
       else if (!els.detailModal.hidden) closeDetailModal();
       else if (!els.uploadModal.hidden) closeUploadModal();
       else if (document.body.classList.contains('lights-out')) toggleLightsOut();
@@ -2400,6 +2437,10 @@ function applyPickedFolderFiles(rawFiles, detectedFolderName = '') {
 }
 
 function openUploadModal(defaultTab = 'folder') {
+  if (!state.isAdmin) {
+    openAdminLoginModal();
+    return;
+  }
   els.uploadForm.reset();
   state.selectedVideoFile = null;
   state.selectedFolderName = '';
@@ -2685,6 +2726,10 @@ function setupUploadModal() {
 
 // ==================== ADD / MANAGE EPISODES MODAL ====================
 function openEpisodeModal(movie) {
+  if (!state.isAdmin) {
+    openAdminLoginModal();
+    return;
+  }
   const latest = state.movies.find((m) => m.id === movie.id) || movie;
   state.episodeTargetMovie = latest;
   state.selectedEpVideoFile = null;
@@ -2897,6 +2942,75 @@ function setupEpisodeModal() {
     } finally {
       els.submitEpisodeBtn.disabled = false;
     }
+  });
+}
+
+// ==================== OWNER AUTHENTICATION ====================
+function openAdminLoginModal() {
+  els.adminLoginForm.reset();
+  els.adminLoginError.hidden = true;
+  els.adminLoginError.textContent = '';
+  els.adminLoginModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => els.adminPasswordInput?.focus(), 60);
+}
+
+function closeAdminLoginModal() {
+  els.adminLoginModal.hidden = true;
+  document.body.style.overflow = '';
+}
+
+function setupAdminAuth() {
+  els.openAdminLoginBtn?.addEventListener('click', openAdminLoginModal);
+  els.closeAdminLoginModal?.addEventListener('click', closeAdminLoginModal);
+  els.cancelAdminLoginBtn?.addEventListener('click', closeAdminLoginModal);
+  els.adminLoginModal?.addEventListener('click', (e) => {
+    if (e.target === els.adminLoginModal) closeAdminLoginModal();
+  });
+
+  els.adminLoginForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    els.submitAdminLoginBtn.disabled = true;
+    els.adminLoginError.hidden = true;
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: els.adminPasswordInput.value }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        els.adminLoginError.textContent = data.error || 'Invalid password';
+        els.adminLoginError.hidden = false;
+        els.adminPasswordInput.select();
+        return;
+      }
+
+      await loadData();
+      closeAdminLoginModal();
+      renderAll();
+      if (state.currentMovie && !els.watchView.hidden) renderWatchDetails();
+      showToast(t('toastOwnerLoggedIn'));
+      if (location.pathname === '/admin') {
+        history.replaceState(null, '', '/');
+      }
+    } catch {
+      els.adminLoginError.textContent = 'Connection error. Please try again.';
+      els.adminLoginError.hidden = false;
+    } finally {
+      els.submitAdminLoginBtn.disabled = false;
+    }
+  });
+
+  els.adminLogoutBtn?.addEventListener('click', async () => {
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    state.isAdmin = false;
+    document.body.classList.remove('is-admin');
+    if (state.activeView === 'local') setActiveView('home');
+    await loadData();
+    renderAll();
+    showToast(t('toastOwnerLoggedOut'));
   });
 }
 
@@ -3169,10 +3283,15 @@ async function init() {
   setupPlayerControls();
   setupUploadModal();
   setupEpisodeModal();
+  setupAdminAuth();
 
   await loadData();
   applyLanguage();
   resetHeroAutoplay();
+
+  if (location.pathname === '/admin' && !state.isAdmin) {
+    openAdminLoginModal();
+  }
 
   // Deep link support: clean SEO /watch/:id, legacy #watch/:id, and ?q= search
   const urlParams = new URLSearchParams(location.search);
