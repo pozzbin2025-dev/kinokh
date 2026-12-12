@@ -154,6 +154,23 @@ const I18N = {
     ctaFollowFb: 'Follow Facebook Page',
     fieldVideoUrlMulti: 'តំណវីដេអូ MP4 / YouTube / Google Drive (១ បន្ទាត់ = ១ ភាគ!)',
     phVideoUrlMulti: 'បិទភ្ជាប់ ១ Link សម្រាប់ភាពយន្ត ឬ ច្រើនបន្ទាត់សម្រាប់រឿងភាគ៖\nhttps://youtu.be/ep1\nhttps://youtu.be/ep2\nhttps://drive.google.com/file/d/.../view',
+    allYears: 'ឆ្នាំទាំងអស់',
+    allStatus: 'ស្ថានភាពទាំងអស់',
+    statusCompleted: 'ចប់ (Completed)',
+    statusOngoing: 'កំពុងចាក់ (Ongoing)',
+    sortRecent: 'ទើបបន្ថែមថ្មីៗ',
+    sortTitle: 'តាមអក្ខរក្រម (A–Z)',
+    editMovie: 'កែសម្រួល',
+    editMovieTitle: '✏️ កែសម្រួលព័ត៌មានភាពយន្ត',
+    editMovieSubtitle: 'កែចំណងជើង សាច់រឿង ប្រភេទ ឬប្តូររូប Poster ហើយរក្សាទុកស្វ័យប្រវត្តិ។',
+    fieldRating: 'ពិន្ទុ (1–10)',
+    fieldFeatured: 'បង្ហាញលើ Hero Banner (រឿងណែនាំ)',
+    saveChanges: 'រក្សាទុកការកែប្រែ',
+    toastMovieUpdated: 'បានរក្សាទុកការកែប្រែភាពយន្តដោយជោគជ័យ!',
+    prevPage: '‹ មុន',
+    nextPage: 'បន្ទាប់ ›',
+    completedShort: 'ចប់',
+    ongoingShort: 'កំពុងចាក់',
   },
   en: {
     navHome: 'Home',
@@ -306,6 +323,23 @@ const I18N = {
     ctaFollowFb: 'Follow Facebook Page',
     fieldVideoUrlMulti: 'MP4 / YouTube / Google Drive URLs (1 line = 1 episode!)',
     phVideoUrlMulti: 'Paste 1 link for a movie, or multiple lines for a full series:\nhttps://youtu.be/ep1\nhttps://youtu.be/ep2\nhttps://drive.google.com/file/d/.../view',
+    allYears: 'All Years',
+    allStatus: 'All Status',
+    statusCompleted: 'Completed',
+    statusOngoing: 'Ongoing',
+    sortRecent: 'Recently Added',
+    sortTitle: 'Title (A–Z)',
+    editMovie: 'Edit',
+    editMovieTitle: '✏️ Edit Movie Details',
+    editMovieSubtitle: 'Update title, synopsis, genres, status, or poster — changes sync automatically.',
+    fieldRating: 'Rating (1–10)',
+    fieldFeatured: 'Show on Hero Banner (Featured)',
+    saveChanges: 'Save Changes',
+    toastMovieUpdated: 'Movie updated successfully!',
+    prevPage: '‹ Prev',
+    nextPage: 'Next ›',
+    completedShort: 'END',
+    ongoingShort: 'ONGOING',
   },
 };
 
@@ -344,8 +378,12 @@ const state = {
   },
   activeView: 'home',
   activeGenre: 'ALL',
+  activeYear: 'ALL',
+  activeStatus: 'ALL',
   searchQuery: '',
   sortBy: 'featured',
+  currentPage: 1,
+  pageSize: 24,
 
   heroIndex: 0,
   heroTimer: null,
@@ -353,6 +391,7 @@ const state = {
   // Watch view state
   currentMovie: null,
   currentEpisodeIndex: 0,
+  episodeRangePage: 0,
   currentServerIndex: 0,
   activeSubtitleLang: 'km',
   parsedCues: [],
@@ -373,6 +412,9 @@ const state = {
   episodeTargetMovie: null,
   epUploadTab: 'file',
   selectedEpVideoFile: null,
+
+  // Edit movie state
+  editTargetMovie: null,
 };
 
 // ==================== DOM ELEMENTS ====================
@@ -425,9 +467,14 @@ const els = {
   browseSection: $('browseSection'),
   browseTitleText: $('browseTitleText'),
   resultCount: $('resultCount'),
+  yearFilterSelect: $('yearFilterSelect'),
+  statusFilterSelect: $('statusFilterSelect'),
   sortSelect: $('sortSelect'),
   genrePills: $('genrePills'),
   movieGrid: $('movieGrid'),
+  catalogPagination: $('catalogPagination'),
+  paginationInfo: $('paginationInfo'),
+  paginationControls: $('paginationControls'),
   emptyState: $('emptyState'),
   emptyResetBtn: $('emptyResetBtn'),
 
@@ -501,10 +548,12 @@ const els = {
   watchSaveText: $('watchSaveText'),
   watchShareBtn: $('watchShareBtn'),
   watchAddEpisodeBtn: $('watchAddEpisodeBtn'),
+  watchEditBtn: $('watchEditBtn'),
   panelAddEpisodeBtn: $('panelAddEpisodeBtn'),
 
   episodesPanel: $('episodesPanel'),
   episodesCount: $('episodesCount'),
+  episodeRangeTabs: $('episodeRangeTabs'),
   episodesGrid: $('episodesGrid'),
 
   watchPosterThumb: $('watchPosterThumb'),
@@ -535,6 +584,7 @@ const els = {
   detailWatchlistBtn: $('detailWatchlistBtn'),
   detailShareBtn: $('detailShareBtn'),
   detailAddEpisodeBtn: $('detailAddEpisodeBtn'),
+  detailEditBtn: $('detailEditBtn'),
   detailDeleteBtn: $('detailDeleteBtn'),
   detailSynopsis: $('detailSynopsis'),
   detailEpisodesWrap: $('detailEpisodesWrap'),
@@ -613,6 +663,18 @@ const els = {
   adminLoginError: $('adminLoginError'),
   submitAdminLoginBtn: $('submitAdminLoginBtn'),
 
+  // Edit Movie Modal
+  editMovieModal: $('editMovieModal'),
+  closeEditModal: $('closeEditModal'),
+  cancelEditBtn: $('cancelEditBtn'),
+  editMovieForm: $('editMovieForm'),
+  edPosterFile: $('edPosterFile'),
+  edPosterUrl: $('edPosterUrl'),
+  edPosterPreviewImg: $('edPosterPreviewImg'),
+  edPosterDropText: $('edPosterDropText'),
+  submitEditBtn: $('submitEditBtn'),
+
+  backToTopBtn: $('backToTopBtn'),
   toast: $('toast'),
 };
 
@@ -972,11 +1034,25 @@ function resetHeroAutoplay() {
   }, 7500);
 }
 
+function isMovieCompleted(movie) {
+  if (!movie) return false;
+  if (movie.completed) return true;
+  if (movie.episodes?.length) {
+    return movie.episodes.some((ep) => ep.isFinale);
+  }
+  return movie.type === 'movie' || movie.type === 'khmer-classic';
+}
+
 // ==================== MOVIE CARD BUILDER ====================
 function createMovieCard(movie, options = {}) {
   const { progressPct = 0, continueLabel = '', compactClass = '', directWatchOnClick = false } = options;
   const isSaved = state.userState.watchlist.includes(movie.id);
   const localizedGenres = (movie.genres || []).map(translateGenre).join(', ');
+  const epCount = movie.episodes?.length || 0;
+  const completed = isMovieCompleted(movie);
+  const bottomBadgeText = epCount > 0
+    ? `${epCount} ${t('episodesWord')}${completed ? ` • ${t('completedShort')}` : ''}`
+    : localizeDuration(movie.duration || '');
 
   const card = document.createElement('article');
   card.className = `movie-card ${compactClass}`.trim();
@@ -988,6 +1064,11 @@ function createMovieCard(movie, options = {}) {
         <span class="quality-tag">${escapeHtml(localizeQuality(movie.quality || 'HD'))}</span>
         <span class="rating-badge">★ ${Number(movie.rating || 8.5).toFixed(1)}</span>
       </div>
+      ${
+        bottomBadgeText && progressPct <= 0
+          ? `<span class="card-bottom-badge ${completed && epCount > 0 ? 'is-done' : ''}">${escapeHtml(bottomBadgeText)}</span>`
+          : ''
+      }
       <div class="card-hover-actions">
         <button type="button" class="play-circle" title="${escapeHtml(t('watchNow'))}" aria-label="${escapeHtml(t('watchNow'))}">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -1004,7 +1085,7 @@ function createMovieCard(movie, options = {}) {
     </div>
     <div class="card-body">
       <div class="card-title-row">
-        <h3 class="card-title">${escapeHtml(getMovieTitle(movie))}</h3>
+        <h3 class="card-title" title="${escapeHtml(getMovieTitle(movie))}">${escapeHtml(getMovieTitle(movie))}</h3>
         <button type="button" class="card-save-btn ${isSaved ? 'saved' : ''}" title="${escapeHtml(t('navWatchlist'))}" aria-label="Save to watchlist">
           <svg viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
             <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
@@ -1014,7 +1095,7 @@ function createMovieCard(movie, options = {}) {
       <div class="card-subtitle">${escapeHtml(continueLabel || getMovieSubtitle(movie) || localizedGenres)}</div>
       <div class="card-footer-meta">
         <span>${movie.year} • ${escapeHtml(localizeDuration(movie.duration))}</span>
-        <span class="type-tag">${getTypeLabel(movie.type)}${movie.episodes?.length ? ` (${movie.episodes.length})` : ''}</span>
+        <span class="type-tag">${getTypeLabel(movie.type)}${epCount ? ` (${epCount})` : ''}</span>
       </div>
     </div>
   `;
@@ -1128,8 +1209,71 @@ function renderGenrePills() {
   els.genrePills.querySelectorAll('.genre-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.activeGenre = btn.dataset.genre;
+      state.currentPage = 1;
       renderGenrePills();
       renderCatalogGrid();
+    });
+  });
+}
+
+function renderYearFilter() {
+  if (!els.yearFilterSelect) return;
+  const years = Array.from(
+    new Set(state.movies.map((m) => Number(m.year)).filter((y) => y >= 1950 && y <= 2035))
+  ).sort((a, b) => b - a);
+
+  const currentVal = state.activeYear;
+  els.yearFilterSelect.innerHTML = `
+    <option value="ALL">${escapeHtml(t('allYears'))}</option>
+    ${years.map((y) => `<option value="${y}">${y}</option>`).join('')}
+  `;
+  els.yearFilterSelect.value = years.includes(Number(currentVal)) ? String(currentVal) : 'ALL';
+  if (els.yearFilterSelect.value === 'ALL') state.activeYear = 'ALL';
+}
+
+function renderPagination(totalItems, totalPages, startIdx, endIdx) {
+  if (!els.catalogPagination || !els.paginationControls) return;
+  if (totalPages <= 1) {
+    els.catalogPagination.hidden = true;
+    return;
+  }
+
+  els.catalogPagination.hidden = false;
+  els.paginationInfo.textContent =
+    state.lang === 'en'
+      ? `Showing ${startIdx + 1}–${endIdx} of ${totalItems} titles`
+      : `បង្ហាញ ${startIdx + 1}–${endIdx} ក្នុងចំណោម ${totalItems} រឿង`;
+
+  const p = state.currentPage;
+  const pages = [];
+  const addPage = (n) => {
+    if (!pages.includes(n)) pages.push(n);
+  };
+  addPage(1);
+  for (let i = Math.max(2, p - 1); i <= Math.min(totalPages - 1, p + 1); i++) addPage(i);
+  if (totalPages > 1) addPage(totalPages);
+  pages.sort((a, b) => a - b);
+
+  let html = `<button type="button" class="page-btn" data-page="${p - 1}" ${p <= 1 ? 'disabled' : ''}>${escapeHtml(t('prevPage'))}</button>`;
+  let prev = 0;
+  for (const num of pages) {
+    if (prev && num - prev > 1) {
+      html += `<span class="page-ellipsis">…</span>`;
+    }
+    html += `<button type="button" class="page-btn ${num === p ? 'active' : ''}" data-page="${num}">${num}</button>`;
+    prev = num;
+  }
+  html += `<button type="button" class="page-btn" data-page="${p + 1}" ${p >= totalPages ? 'disabled' : ''}>${escapeHtml(t('nextPage'))}</button>`;
+
+  els.paginationControls.innerHTML = html;
+  els.paginationControls.querySelectorAll('.page-btn[data-page]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetPage = Number(btn.dataset.page);
+      if (targetPage >= 1 && targetPage <= totalPages && targetPage !== state.currentPage) {
+        state.currentPage = targetPage;
+        renderCatalogGrid();
+        els.browseSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
   });
 }
@@ -1190,6 +1334,16 @@ function renderCatalogGrid() {
     filtered = filtered.filter((m) => (m.genres || []).includes(state.activeGenre));
   }
 
+  if (state.activeYear !== 'ALL') {
+    filtered = filtered.filter((m) => String(m.year) === String(state.activeYear));
+  }
+
+  if (state.activeStatus === 'completed') {
+    filtered = filtered.filter((m) => isMovieCompleted(m));
+  } else if (state.activeStatus === 'ongoing') {
+    filtered = filtered.filter((m) => !isMovieCompleted(m));
+  }
+
   if (state.searchQuery.trim()) {
     const q = state.searchQuery.trim().toLowerCase();
     filtered = filtered.filter((m) => {
@@ -1197,6 +1351,7 @@ function renderCatalogGrid() {
         m.titleKh,
         m.titleEn,
         m.director,
+        String(m.year || ''),
         ...(m.genres || []),
         ...(m.genres || []).map((g) => GENRE_EN[g] || ''),
         ...(m.cast || []),
@@ -1207,14 +1362,23 @@ function renderCatalogGrid() {
     });
   }
 
-  if (state.sortBy === 'rating') {
+  if (state.sortBy === 'newest') {
+    filtered.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+  } else if (state.sortBy === 'rating') {
     filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
   } else if (state.sortBy === 'year') {
     filtered.sort((a, b) => (b.year || 0) - (a.year || 0));
   } else if (state.sortBy === 'views') {
     filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
+  } else if (state.sortBy === 'title') {
+    filtered.sort((a, b) => getMovieTitle(a).localeCompare(getMovieTitle(b), undefined, { sensitivity: 'base' }));
   } else {
-    filtered.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || (a.trendingRank || 99) - (b.trendingRank || 99));
+    filtered.sort(
+      (a, b) =>
+        Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+        (a.trendingRank || 999) - (b.trendingRank || 999) ||
+        new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    );
   }
 
   els.resultCount.textContent = String(filtered.length);
@@ -1222,9 +1386,20 @@ function renderCatalogGrid() {
 
   if (filtered.length === 0) {
     els.emptyState.hidden = false;
+    if (els.catalogPagination) els.catalogPagination.hidden = true;
   } else {
     els.emptyState.hidden = true;
-    filtered.forEach((movie) => els.movieGrid.appendChild(createMovieCard(movie)));
+    const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+    if (state.currentPage < 1) state.currentPage = 1;
+    const startIdx = (state.currentPage - 1) * state.pageSize;
+    const endIdx = Math.min(filtered.length, startIdx + state.pageSize);
+    const pageItems = filtered.slice(startIdx, endIdx);
+
+    const frag = document.createDocumentFragment();
+    pageItems.forEach((movie) => frag.appendChild(createMovieCard(movie)));
+    els.movieGrid.appendChild(frag);
+    renderPagination(filtered.length, totalPages, startIdx, endIdx);
   }
 }
 
@@ -1360,6 +1535,7 @@ function renderAll() {
   renderContinueWatching();
   renderKhmerClassics();
   renderTrending();
+  renderYearFilter();
   renderGenrePills();
   renderCatalogGrid();
 }
@@ -1432,6 +1608,14 @@ function openDetailModal(movie) {
     closeDetailModal();
     openEpisodeModal(movie);
   };
+
+  if (els.detailEditBtn) {
+    els.detailEditBtn.hidden = movie.id.startsWith('local-');
+    els.detailEditBtn.onclick = () => {
+      closeDetailModal();
+      openEditMovieModal(movie);
+    };
+  }
 
   els.detailDeleteBtn.hidden = !movie.custom;
   els.detailDeleteBtn.textContent = t('deleteMovie');
@@ -1647,6 +1831,7 @@ function buildServersList(movie, epIndex) {
 function openWatchView(movie, episodeIndex = 0) {
   state.currentMovie = movie;
   state.currentEpisodeIndex = episodeIndex;
+  state.episodeRangePage = Math.floor(episodeIndex / 20);
   state.currentServerIndex = 0;
 
   els.catalogView.hidden = true;
@@ -1828,24 +2013,57 @@ function renderWatchDetails() {
   updateWatchSaveButton();
 
   els.watchAddEpisodeBtn.hidden = movie.id.startsWith('local-');
+  if (els.watchEditBtn) els.watchEditBtn.hidden = movie.id.startsWith('local-');
 
   if (movie.episodes && movie.episodes.length > 0) {
     els.episodesPanel.hidden = false;
-    els.episodesCount.textContent = `${movie.episodes.length} ${t('episodesWord')}${movie.completed ? (state.lang === 'en' ? ' • Completed' : ' • ចប់') : ''}`;
-    els.episodesGrid.innerHTML = movie.episodes
-      .map(
-        (ep, i) => `
+    const totalEps = movie.episodes.length;
+    const chunkSize = 20;
+    const totalRanges = Math.ceil(totalEps / chunkSize);
+    if (state.episodeRangePage >= totalRanges) state.episodeRangePage = 0;
+
+    els.episodesCount.textContent = `${totalEps} ${t('episodesWord')}${isMovieCompleted(movie) ? ` • ${t('completedShort')}` : ''}`;
+
+    if (els.episodeRangeTabs) {
+      if (totalEps > chunkSize) {
+        els.episodeRangeTabs.hidden = false;
+        els.episodeRangeTabs.innerHTML = Array.from({ length: totalRanges }, (_, rIdx) => {
+          const from = rIdx * chunkSize + 1;
+          const to = Math.min(totalEps, (rIdx + 1) * chunkSize);
+          return `<button type="button" class="ep-range-tab ${rIdx === state.episodeRangePage ? 'active' : ''}" data-ep-range="${rIdx}">${from}–${to}</button>`;
+        }).join('');
+        els.episodeRangeTabs.querySelectorAll('.ep-range-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            state.episodeRangePage = Number(tab.dataset.epRange);
+            renderWatchDetails();
+          });
+        });
+      } else {
+        els.episodeRangeTabs.hidden = true;
+        els.episodeRangeTabs.innerHTML = '';
+      }
+    }
+
+    const rangeStart = totalEps > chunkSize ? state.episodeRangePage * chunkSize : 0;
+    const rangeEnd = totalEps > chunkSize ? Math.min(totalEps, rangeStart + chunkSize) : totalEps;
+    const visibleEpisodes = movie.episodes.slice(rangeStart, rangeEnd);
+
+    els.episodesGrid.innerHTML = visibleEpisodes
+      .map((ep, offset) => {
+        const i = rangeStart + offset;
+        return `
         <button class="ep-btn ${i === state.currentEpisodeIndex ? 'active' : ''}" data-ep-idx="${i}">
           <span class="ep-num">EP ${ep.number || i + 1} • ${escapeHtml(ep.duration || '45m')}${ep.isFinale ? ` • ${escapeHtml(t('finaleTag'))}` : ''}</span>
           <span class="ep-name">${escapeHtml(getEpisodeTitle(ep, i))}</span>
         </button>
-      `
-      )
+      `;
+      })
       .join('');
 
     els.episodesGrid.querySelectorAll('.ep-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.currentEpisodeIndex = Number(btn.dataset.epIdx);
+        state.episodeRangePage = Math.floor(state.currentEpisodeIndex / chunkSize);
         state.currentServerIndex = 0;
         renderWatchDetails();
         loadCurrentSource(false);
@@ -1968,6 +2186,7 @@ function setupPlayerControls() {
   els.prevEpCtrlBtn.addEventListener('click', () => {
     if (state.currentEpisodeIndex > 0) {
       state.currentEpisodeIndex -= 1;
+      state.episodeRangePage = Math.floor(state.currentEpisodeIndex / 20);
       state.currentServerIndex = 0;
       renderWatchDetails();
       loadCurrentSource(false);
@@ -1977,6 +2196,7 @@ function setupPlayerControls() {
     const total = state.currentMovie?.episodes?.length || 0;
     if (state.currentEpisodeIndex + 1 < total) {
       state.currentEpisodeIndex += 1;
+      state.episodeRangePage = Math.floor(state.currentEpisodeIndex / 20);
       state.currentServerIndex = 0;
       renderWatchDetails();
       loadCurrentSource(false);
@@ -2085,6 +2305,7 @@ function setupPlayerControls() {
         if (count <= 0) {
           clearInterval(state.nextEpInterval);
           state.currentEpisodeIndex = nextIdx;
+          state.episodeRangePage = Math.floor(state.currentEpisodeIndex / 20);
           renderWatchDetails();
           loadCurrentSource(false);
         }
@@ -2095,6 +2316,7 @@ function setupPlayerControls() {
   els.playNextEpNow.addEventListener('click', () => {
     clearInterval(state.nextEpInterval);
     state.currentEpisodeIndex += 1;
+    state.episodeRangePage = Math.floor(state.currentEpisodeIndex / 20);
     renderWatchDetails();
     loadCurrentSource(false);
   });
@@ -2232,7 +2454,14 @@ function setupPlayerControls() {
       return;
     }
 
-    if (e.key === '/' && els.watchView.hidden && els.detailModal.hidden && els.uploadModal.hidden && els.episodeModal.hidden) {
+    if (
+      e.key === '/' &&
+      els.watchView.hidden &&
+      els.detailModal.hidden &&
+      els.uploadModal.hidden &&
+      els.episodeModal.hidden &&
+      (!els.editMovieModal || els.editMovieModal.hidden)
+    ) {
       e.preventDefault();
       els.searchInput.focus();
       return;
@@ -2246,6 +2475,7 @@ function setupPlayerControls() {
 
     if (e.key === 'Escape') {
       if (!els.adminLoginModal.hidden) closeAdminLoginModal();
+      else if (els.editMovieModal && !els.editMovieModal.hidden) closeEditMovieModal();
       else if (!els.episodeModal.hidden) closeEpisodeModal();
       else if (!els.detailModal.hidden) closeDetailModal();
       else if (!els.uploadModal.hidden) closeUploadModal();
@@ -3145,10 +3375,141 @@ function setupAdminAuth() {
   });
 }
 
+// ==================== EDIT MOVIE MODAL (OWNER ONLY) ====================
+function openEditMovieModal(movie) {
+  if (!state.isAdmin) {
+    openAdminLoginModal();
+    return;
+  }
+  const latest = state.movies.find((m) => m.id === movie.id) || movie;
+  state.editTargetMovie = latest;
+
+  els.editMovieForm.reset();
+  $('edTitleKh').value = latest.titleKh || '';
+  $('edTitleEn').value = latest.titleEn || '';
+  $('edType').value = latest.type || 'series';
+  $('edYear').value = String(latest.year || new Date().getFullYear());
+  $('edQuality').value = ['4K UHD', 'FHD 1080p', 'HD 720p'].includes(latest.quality) ? latest.quality : 'FHD 1080p';
+  $('edGenres').value = (latest.genres || []).join(', ');
+  $('edDuration').value = latest.duration || '';
+  $('edRating').value = String(latest.rating ?? 8.5);
+  $('edPosterUrl').value = latest.poster || '';
+  $('edFeatured').checked = Boolean(latest.featured);
+  $('edCompleted').checked = isMovieCompleted(latest);
+  $('edSynopsis').value = latest.synopsisKh || latest.synopsisEn || '';
+
+  els.edPosterDropText.textContent = t('choosePosterBtn');
+  if (latest.poster) {
+    els.edPosterPreviewImg.src = latest.poster;
+    els.edPosterPreviewImg.hidden = false;
+  } else {
+    els.edPosterPreviewImg.hidden = true;
+  }
+
+  els.editMovieModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEditMovieModal() {
+  if (!els.editMovieModal) return;
+  els.editMovieModal.hidden = true;
+  document.body.style.overflow = '';
+  state.editTargetMovie = null;
+}
+
+function setupEditMovieModal() {
+  if (!els.editMovieModal || !els.editMovieForm) return;
+  els.closeEditModal?.addEventListener('click', closeEditMovieModal);
+  els.cancelEditBtn?.addEventListener('click', closeEditMovieModal);
+  els.editMovieModal.addEventListener('click', (e) => {
+    if (e.target === els.editMovieModal) closeEditMovieModal();
+  });
+
+  els.edPosterFile?.addEventListener('change', () => {
+    const file = els.edPosterFile.files[0];
+    if (file) {
+      els.edPosterDropText.textContent = `✓ ${file.name}`;
+      els.edPosterPreviewImg.src = URL.createObjectURL(file);
+      els.edPosterPreviewImg.hidden = false;
+    }
+  });
+
+  els.edPosterUrl?.addEventListener('input', () => {
+    const val = els.edPosterUrl.value.trim();
+    if (val && (/^https?:\/\//i.test(val) || val.startsWith('/'))) {
+      els.edPosterPreviewImg.src = val;
+      els.edPosterPreviewImg.hidden = false;
+    }
+  });
+
+  els.editMovieForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const target = state.editTargetMovie;
+    if (!target) return;
+    els.submitEditBtn.disabled = true;
+
+    try {
+      let posterUrl = els.edPosterUrl.value.trim() || target.poster;
+      const posterFile = els.edPosterFile.files[0];
+      if (posterFile) {
+        const uploaded = await uploadBinaryWithProgress('/api/upload/poster', posterFile);
+        posterUrl = uploaded.url;
+      }
+
+      const synopsis = $('edSynopsis').value.trim();
+      const payload = {
+        titleKh: $('edTitleKh').value.trim(),
+        titleEn: $('edTitleEn').value.trim() || $('edTitleKh').value.trim(),
+        type: $('edType').value,
+        year: Number($('edYear').value) || target.year,
+        quality: $('edQuality').value,
+        genres: $('edGenres').value.trim(),
+        duration: $('edDuration').value.trim(),
+        rating: Number($('edRating').value) || target.rating,
+        poster: posterUrl,
+        backdrop: posterUrl,
+        featured: Boolean($('edFeatured').checked),
+        completed: Boolean($('edCompleted').checked),
+        synopsisKh: synopsis,
+        synopsisEn: synopsis,
+      };
+
+      const res = await fetch(`/api/movies/${encodeURIComponent(target.id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update movie');
+
+      await loadData();
+      const updated = state.movies.find((m) => m.id === target.id) || data.movie;
+      if (state.currentMovie?.id === updated.id) {
+        state.currentMovie = updated;
+        if (!els.watchView.hidden) renderWatchDetails();
+      }
+      closeEditMovieModal();
+      renderAll();
+      showToast(t('toastMovieUpdated'));
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    } finally {
+      els.submitEditBtn.disabled = false;
+    }
+  });
+}
+
 // ==================== GLOBAL EVENTS & INIT ====================
 function setupNavigationAndEvents() {
   window.addEventListener('scroll', () => {
     els.navbar.classList.toggle('scrolled', window.scrollY > 24);
+    if (els.backToTopBtn) {
+      els.backToTopBtn.hidden = window.scrollY < 450;
+    }
+  });
+
+  els.backToTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   window.addEventListener('resize', () => {
@@ -3191,6 +3552,7 @@ function setupNavigationAndEvents() {
   // Search with instant dropdown
   els.searchInput.addEventListener('input', () => {
     state.searchQuery = els.searchInput.value;
+    state.currentPage = 1;
     if (!els.watchView.hidden) exitWatchView();
     renderCatalogGrid();
     renderContinueWatching();
@@ -3274,13 +3636,29 @@ function setupNavigationAndEvents() {
     });
   });
 
-  // Sort & reset
+  // Filters, Sort & reset
+  els.yearFilterSelect?.addEventListener('change', () => {
+    state.activeYear = els.yearFilterSelect.value;
+    state.currentPage = 1;
+    renderCatalogGrid();
+  });
+  els.statusFilterSelect?.addEventListener('change', () => {
+    state.activeStatus = els.statusFilterSelect.value;
+    state.currentPage = 1;
+    renderCatalogGrid();
+  });
   els.sortSelect.addEventListener('change', () => {
     state.sortBy = els.sortSelect.value;
+    state.currentPage = 1;
     renderCatalogGrid();
   });
   els.emptyResetBtn.addEventListener('click', () => {
     state.activeGenre = 'ALL';
+    state.activeYear = 'ALL';
+    state.activeStatus = 'ALL';
+    state.currentPage = 1;
+    if (els.yearFilterSelect) els.yearFilterSelect.value = 'ALL';
+    if (els.statusFilterSelect) els.statusFilterSelect.value = 'ALL';
     state.searchQuery = '';
     els.searchInput.value = '';
     setActiveView('home');
@@ -3357,6 +3735,11 @@ function setupNavigationAndEvents() {
   };
   els.watchAddEpisodeBtn?.addEventListener('click', openCurrentMovieEpisodeModal);
   els.panelAddEpisodeBtn?.addEventListener('click', openCurrentMovieEpisodeModal);
+  els.watchEditBtn?.addEventListener('click', () => {
+    if (state.currentMovie && !state.currentMovie.id.startsWith('local-')) {
+      openEditMovieModal(state.currentMovie);
+    }
+  });
 
   // Comment star picker & form
   els.starPicker.querySelectorAll('.star-btn').forEach((btn) => {
@@ -3402,6 +3785,7 @@ function setupNavigationAndEvents() {
 
 function setActiveView(view) {
   state.activeView = view;
+  state.currentPage = 1;
   els.navLinks.querySelectorAll('.nav-link').forEach((b) => {
     b.classList.toggle('active', b.dataset.view === view);
   });
@@ -3414,6 +3798,7 @@ async function init() {
   setupPlayerControls();
   setupUploadModal();
   setupEpisodeModal();
+  setupEditMovieModal();
   setupAdminAuth();
 
   await loadData();
