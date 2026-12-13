@@ -186,6 +186,23 @@ const I18N = {
     reqSubmitBtn: 'ផ្ញើសំណើរឿង',
     recentRequestsTitle: 'បញ្ជីរឿងដែលអ្នកទស្សនាស្នើសុំថ្មីៗ',
     toastRequestSent: 'អរគុណ! បានផ្ញើសំណើរឿងទៅម្ចាស់វេបសាយរួចរាល់!',
+    vipBtn: 'ទិញ VIP',
+    vipActiveBtn: 'សមាជិក VIP',
+    vipManage: 'គ្រប់គ្រង VIP',
+    vipLockTitle: 'ភាគនេះសម្រាប់សមាជិក VIP ប៉ុណ្ណោះ!',
+    vipLockDesc: 'អ្នកអាចទស្សនា Free ២ ភាគដំបូង (ភាគទី ១ និងភាគទី ២)។ សូមទិញ VIP ឬបញ្ចូលកូដ VIP ដើម្បីទស្សនាគ្រប់រឿងដល់ភាគបញ្ចប់!',
+    vipUnlockNow: '👑 ទិញ VIP / បញ្ចូលកូដ',
+    vipWatchFreeEp: 'មើលភាគទី ១ (Free)',
+    vipModalTitle: 'បើកសិទ្ធិ VIP — ទស្សនាគ្រប់រឿងដល់ភាគបញ្ចប់!',
+    vipModalSubtitle: 'ភាគទី ១ និង ភាគទី ២ មើល Free • ទិញ VIP ដើម្បីបើកភាគទី ៣ រហូតដល់ចប់គ្រប់រឿងទាំងអស់!',
+    vipLogout: 'ចាកចេញ VIP',
+    vipPlan1: 'កញ្ចប់ ១ ខែ',
+    vipPlan2: 'ពេញនិយម • ៣ ខែ',
+    vipPlan3: 'សន្សំច្រើន • ១ ឆ្នាំ',
+    vipEnterCodeLabel: '🔑 មានកូដ VIP រួចហើយ? បញ្ចូលកូដខាងក្រោមដើម្បីបើកភ្លាម៖',
+    vipActivateBtn: 'បើកសិទ្ធិ VIP',
+    toastVipActivated: '🎉 អបអរសាទរ! អ្នកបានបើកសិទ្ធិ VIP ជោគជ័យហើយ!',
+    toastVipLoggedOut: 'បានចាកចេញពីគណនី VIP ហើយ។',
   },
   en: {
     navHome: 'Home',
@@ -370,6 +387,23 @@ const I18N = {
     reqSubmitBtn: 'Send Request',
     recentRequestsTitle: 'Recent Viewer Requests',
     toastRequestSent: 'Thank you! Your movie request has been submitted.',
+    vipBtn: 'Get VIP',
+    vipActiveBtn: 'VIP Active',
+    vipManage: 'Manage VIP',
+    vipLockTitle: 'This Episode Is For VIP Members Only!',
+    vipLockDesc: 'Episodes 1 & 2 are FREE to watch. Upgrade to VIP or enter your VIP code to unlock Episode 3 through the Finale on all series!',
+    vipUnlockNow: '👑 Get VIP / Enter Code',
+    vipWatchFreeEp: 'Watch Episode 1 (Free)',
+    vipModalTitle: 'Unlock KinoKH VIP — Watch Every Episode!',
+    vipModalSubtitle: 'Episodes 1 & 2 are Free • Unlock Episode 3 to Finale across every series on KinoKH!',
+    vipLogout: 'Sign Out VIP',
+    vipPlan1: '1 Month Pass',
+    vipPlan2: 'Popular • 3 Months',
+    vipPlan3: 'Best Value • 1 Year',
+    vipEnterCodeLabel: '🔑 Already have a VIP code? Enter it below to unlock immediately:',
+    vipActivateBtn: 'Activate VIP',
+    toastVipActivated: '🎉 Welcome to KinoKH VIP! All episodes are now unlocked!',
+    toastVipLoggedOut: 'Signed out of VIP membership.',
   },
 };
 
@@ -392,6 +426,15 @@ const state = {
   lang: localStorage.getItem('kinokh_lang') || 'km',
   subSize: localStorage.getItem('kinokh_sub_size') || 'md',
   isAdmin: false,
+  vip: {
+    active: false,
+    isOwner: false,
+    code: '',
+    label: '',
+    expiresAt: 0,
+    freeEpisodes: 2,
+    settings: {},
+  },
   runtime: {
     isCloudEphemeral: false,
     githubSyncEnabled: false,
@@ -725,6 +768,45 @@ const els = {
   requestsCountPill: $('requestsCountPill'),
   requestsList: $('requestsList'),
 
+  // VIP Modals & Controls
+  openVipBtn: $('openVipBtn'),
+  navVipLabel: $('navVipLabel'),
+  openVipAdminBtn: $('openVipAdminBtn'),
+  footerVipAdminBtn: $('footerVipAdminBtn'),
+  vipPlayerLock: $('vipPlayerLock'),
+  vipLockHeading: $('vipLockHeading'),
+  vipLockDesc: $('vipLockDesc'),
+  vipLockOpenModalBtn: $('vipLockOpenModalBtn'),
+  vipLockBackFreeBtn: $('vipLockBackFreeBtn'),
+  vipModal: $('vipModal'),
+  closeVipModal: $('closeVipModal'),
+  vipActiveBanner: $('vipActiveBanner'),
+  vipActiveInfo: $('vipActiveInfo'),
+  vipLogoutBtn: $('vipLogoutBtn'),
+  vipPriceMonthly: $('vipPriceMonthly'),
+  vipPriceQuarterly: $('vipPriceQuarterly'),
+  vipPriceYearly: $('vipPriceYearly'),
+  vipQrWrap: $('vipQrWrap'),
+  vipQrImg: $('vipQrImg'),
+  vipPaymentNote: $('vipPaymentNote'),
+  vipContactFb: $('vipContactFb'),
+  vipContactTg: $('vipContactTg'),
+  vipContactPhone: $('vipContactPhone'),
+  vipActivateForm: $('vipActivateForm'),
+  vipCodeInput: $('vipCodeInput'),
+  vipActivateError: $('vipActivateError'),
+  submitVipCodeBtn: $('submitVipCodeBtn'),
+  vipAdminModal: $('vipAdminModal'),
+  closeVipAdminModal: $('closeVipAdminModal'),
+  cancelVipAdminBtn: $('cancelVipAdminBtn'),
+  vipGenForm: $('vipGenForm'),
+  vipGenBtn: $('vipGenBtn'),
+  vipGeneratedResult: $('vipGeneratedResult'),
+  vipCodesCount: $('vipCodesCount'),
+  vipCodesList: $('vipCodesList'),
+  vipSettingsForm: $('vipSettingsForm'),
+  vipSaveSettingsBtn: $('vipSaveSettingsBtn'),
+
   backToTopBtn: $('backToTopBtn'),
   toast: $('toast'),
 };
@@ -927,8 +1009,11 @@ async function loadData() {
     const moviesData = await moviesRes.json();
     state.movies = moviesData.movies || [];
     state.isAdmin = Boolean(moviesData.isAdmin);
+    state.vip = moviesData.vip || state.vip;
     state.runtime = moviesData.runtime || state.runtime;
     document.body.classList.toggle('is-admin', state.isAdmin);
+    document.body.classList.toggle('is-vip', Boolean(state.vip?.active || state.isAdmin));
+    updateVipNavUi();
     state.localVideos = moviesData.localVideos || [];
     state.localFolders = moviesData.localFolders || [];
 
@@ -1615,8 +1700,35 @@ function updateWatchlistBadge() {
   els.watchlistBadge.textContent = String(state.userState.watchlist.length);
 }
 
+function isEpisodeLocked(movie, epIndex) {
+  if (!movie || !movie.episodes || !movie.episodes.length) return false;
+  if (state.isAdmin || state.vip?.active) return false;
+  const ep = movie.episodes[epIndex];
+  const freeCount = Number.isFinite(Number(state.vip?.freeEpisodes)) ? Number(state.vip.freeEpisodes) : 2;
+  return Boolean(ep?.locked || epIndex >= freeCount);
+}
+
+function getEpisodeAccessBadge(epIndex, isLocked) {
+  const freeCount = Number.isFinite(Number(state.vip?.freeEpisodes)) ? Number(state.vip.freeEpisodes) : 2;
+  if (epIndex < freeCount) {
+    return '<span class="ep-badge-free">FREE</span>';
+  }
+  return isLocked
+    ? '<span class="ep-badge-vip">🔒 VIP</span>'
+    : '<span class="ep-badge-vip">👑 VIP</span>';
+}
+
+function updateVipNavUi() {
+  if (!els.openVipBtn || !els.navVipLabel) return;
+  const active = Boolean(state.vip?.active && !state.isAdmin);
+  els.openVipBtn.hidden = state.isAdmin;
+  els.openVipBtn.classList.toggle('is-vip-active', active);
+  els.navVipLabel.textContent = active ? t('vipActiveBtn') : t('vipBtn');
+}
+
 function renderAll() {
   updateWatchlistBadge();
+  updateVipNavUi();
   renderHero(false);
   renderContinueWatching();
   renderKhmerClassics();
@@ -1730,19 +1842,29 @@ function openDetailModal(movie) {
   if (movie.episodes && movie.episodes.length > 0) {
     els.detailEpisodesWrap.hidden = false;
     els.detailEpisodesList.innerHTML = movie.episodes
-      .map(
-        (ep, i) => `
-        <button class="ep-btn" data-ep-idx="${i}">
-          <span class="ep-num">EP ${ep.number || i + 1} • ${escapeHtml(ep.duration || '45m')}${ep.isFinale ? ` • ${escapeHtml(t('finaleTag'))}` : ''}</span>
+      .map((ep, i) => {
+        const locked = isEpisodeLocked(movie, i);
+        return `
+        <button class="ep-btn ${locked ? 'is-locked' : ''}" data-ep-idx="${i}">
+          <span class="ep-tag-row">
+            <span class="ep-num">EP ${ep.number || i + 1} • ${escapeHtml(ep.duration || '30m')}${ep.isFinale ? ` • ${escapeHtml(t('finaleTag'))}` : ''}</span>
+            ${getEpisodeAccessBadge(i, locked)}
+          </span>
           <span class="ep-name">${escapeHtml(getEpisodeTitle(ep, i))}</span>
         </button>
-      `
-      )
+      `;
+      })
       .join('');
     els.detailEpisodesList.querySelectorAll('.ep-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.epIdx);
         closeDetailModal();
-        openWatchView(movie, Number(btn.dataset.epIdx));
+        if (isEpisodeLocked(movie, idx)) {
+          openWatchView(movie, idx);
+          openVipModal();
+        } else {
+          openWatchView(movie, idx);
+        }
       });
     });
   } else {
@@ -2003,6 +2125,35 @@ function loadCurrentSource(resumeFromHistory = false) {
   els.nextEpOverlay.hidden = true;
   els.playerFallbackBanner.hidden = true;
 
+  // Enforce VIP Lock on Episodes 3+ (index >= freeEpisodes) for non-VIP visitors
+  if (isEpisodeLocked(movie, state.currentEpisodeIndex)) {
+    els.videoPlayer.pause();
+    els.videoPlayer.removeAttribute('src');
+    els.videoPlayer.load();
+    els.videoPlayer.hidden = true;
+    els.embedPlayer.src = 'about:blank';
+    els.embedPlayer.hidden = true;
+    els.playerControls.hidden = true;
+    els.centerPlayBtn.hidden = true;
+    els.customSubtitleBox.hidden = true;
+    els.serverPills.innerHTML = '';
+    if (els.vipPlayerLock) {
+      const epNum = movie.episodes?.[state.currentEpisodeIndex]?.number || state.currentEpisodeIndex + 1;
+      const freeCount = state.vip?.freeEpisodes ?? 2;
+      els.vipLockHeading.textContent =
+        state.lang === 'en'
+          ? `Episode ${epNum} Requires VIP Membership`
+          : `ភាគទី ${epNum} — សម្រាប់សមាជិក VIP ប៉ុណ្ណោះ!`;
+      els.vipLockDesc.textContent =
+        state.lang === 'en'
+          ? `Episodes 1–${freeCount} are FREE. Upgrade to VIP or enter your VIP code to watch all episodes through the Finale!`
+          : `អ្នកអាចទស្សនា Free ${freeCount} ភាគដំបូង (ភាគទី ១ និងភាគទី ${freeCount})។ សូមទិញ VIP ឬបញ្ចូលកូដ VIP ដើម្បីទស្សនាគ្រប់រឿងដល់ភាគបញ្ចប់!`;
+      els.vipPlayerLock.hidden = false;
+    }
+    return;
+  }
+  if (els.vipPlayerLock) els.vipPlayerLock.hidden = true;
+
   const servers = buildServersList(movie, state.currentEpisodeIndex);
   renderServerPills(servers);
 
@@ -2178,9 +2329,13 @@ function renderWatchDetails() {
     els.episodesGrid.innerHTML = visibleEpisodes
       .map((ep, offset) => {
         const i = rangeStart + offset;
+        const locked = isEpisodeLocked(movie, i);
         return `
-        <button class="ep-btn ${i === state.currentEpisodeIndex ? 'active' : ''}" data-ep-idx="${i}">
-          <span class="ep-num">EP ${ep.number || i + 1} • ${escapeHtml(ep.duration || '45m')}${ep.isFinale ? ` • ${escapeHtml(t('finaleTag'))}` : ''}</span>
+        <button class="ep-btn ${i === state.currentEpisodeIndex ? 'active' : ''} ${locked ? 'is-locked' : ''}" data-ep-idx="${i}">
+          <span class="ep-tag-row">
+            <span class="ep-num">EP ${ep.number || i + 1} • ${escapeHtml(ep.duration || '30m')}${ep.isFinale ? ` • ${escapeHtml(t('finaleTag'))}` : ''}</span>
+            ${getEpisodeAccessBadge(i, locked)}
+          </span>
           <span class="ep-name">${escapeHtml(getEpisodeTitle(ep, i))}</span>
         </button>
       `;
@@ -2194,6 +2349,9 @@ function renderWatchDetails() {
         state.currentServerIndex = 0;
         renderWatchDetails();
         loadCurrentSource(false);
+        if (isEpisodeLocked(movie, state.currentEpisodeIndex)) {
+          openVipModal();
+        }
       });
     });
   } else {
@@ -2435,11 +2593,19 @@ function setupPlayerControls() {
     updateActiveSubtitleCue(v.currentTime || 0);
   });
 
-  // Ended -> Next episode auto-countdown
+  // Ended -> Next episode auto-countdown (or VIP upsell after Free episodes!)
   v.addEventListener('ended', () => {
     const movie = state.currentMovie;
     if (movie?.episodes?.length && state.currentEpisodeIndex + 1 < movie.episodes.length) {
       const nextIdx = state.currentEpisodeIndex + 1;
+      if (isEpisodeLocked(movie, nextIdx)) {
+        state.currentEpisodeIndex = nextIdx;
+        state.episodeRangePage = Math.floor(nextIdx / 20);
+        renderWatchDetails();
+        loadCurrentSource(false);
+        openVipModal();
+        return;
+      }
       const nextEp = movie.episodes[nextIdx];
       els.nextEpTitle.textContent = `EP ${nextEp.number || nextIdx + 1}: ${getEpisodeTitle(nextEp, nextIdx)}`;
       let count = 8;
@@ -2623,6 +2789,8 @@ function setupPlayerControls() {
 
     if (e.key === 'Escape') {
       if (!els.adminLoginModal.hidden) closeAdminLoginModal();
+      else if (els.vipAdminModal && !els.vipAdminModal.hidden) closeVipAdminModal();
+      else if (els.vipModal && !els.vipModal.hidden) closeVipModal();
       else if (els.requestModal && !els.requestModal.hidden) closeRequestModal();
       else if (els.editMovieModal && !els.editMovieModal.hidden) closeEditMovieModal();
       else if (!els.episodeModal.hidden) closeEpisodeModal();
@@ -3825,6 +3993,319 @@ function setupRequestModal() {
   });
 }
 
+// ==================== VIP UPGRADE & OWNER VIP MANAGER ====================
+function openVipModal() {
+  if (!els.vipModal) return;
+  const vip = state.vip || {};
+  const s = vip.settings || {};
+
+  if (els.vipPriceMonthly) els.vipPriceMonthly.textContent = s.priceMonthly || '$2 / 8,000៛';
+  if (els.vipPriceQuarterly) els.vipPriceQuarterly.textContent = s.priceQuarterly || '$5 / 20,000៛';
+  if (els.vipPriceYearly) els.vipPriceYearly.textContent = s.priceYearly || '$15 / 60,000៛';
+  if (els.vipPaymentNote) {
+    els.vipPaymentNote.textContent =
+      s.paymentNoteKh || 'ទាក់ទងទិញកូដ VIP តាម Facebook Page រួចបញ្ចូលកូដខាងក្រោមដើម្បីបើកគ្រប់ភាគភ្លាមៗ!';
+  }
+
+  if (els.vipQrWrap && els.vipQrImg) {
+    if (s.qrImageUrl) {
+      els.vipQrImg.src = s.qrImageUrl;
+      els.vipQrWrap.hidden = false;
+    } else {
+      els.vipQrWrap.hidden = true;
+    }
+  }
+  if (els.vipContactFb) {
+    els.vipContactFb.href = s.facebookUrl || 'https://www.facebook.com/profile.php?id=61597156335354';
+    els.vipContactFb.hidden = !els.vipContactFb.href;
+  }
+  if (els.vipContactTg) {
+    if (s.telegramUrl) {
+      els.vipContactTg.href = s.telegramUrl;
+      els.vipContactTg.hidden = false;
+    } else {
+      els.vipContactTg.hidden = true;
+    }
+  }
+  if (els.vipContactPhone) {
+    if (s.phone) {
+      els.vipContactPhone.textContent = `📞 ${s.phone}`;
+      els.vipContactPhone.hidden = false;
+    } else {
+      els.vipContactPhone.hidden = true;
+    }
+  }
+
+  const isMemberVip = Boolean(vip.active && !state.isAdmin);
+  if (els.vipActiveBanner) {
+    els.vipActiveBanner.hidden = !isMemberVip;
+    if (isMemberVip && els.vipActiveInfo) {
+      const expText = vip.expiresAt
+        ? (state.lang === 'en' ? `Valid until ${formatDate(new Date(vip.expiresAt).toISOString())}` : `សុពលភាពដល់៖ ${formatDate(new Date(vip.expiresAt).toISOString())}`)
+        : (state.lang === 'en' ? 'Lifetime VIP Access' : 'សុពលភាព៖ អចិន្ត្រៃយ៍ (Lifetime)');
+      els.vipActiveInfo.textContent = `${vip.label || 'VIP'} (${vip.code}) • ${expText}`;
+    }
+  }
+
+  if (els.vipActivateError) els.vipActivateError.hidden = true;
+  if (els.vipCodeInput) els.vipCodeInput.value = '';
+  els.vipModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeVipModal() {
+  if (!els.vipModal) return;
+  els.vipModal.hidden = true;
+  document.body.style.overflow = '';
+}
+
+function setupVipModal() {
+  els.openVipBtn?.addEventListener('click', openVipModal);
+  els.vipLockOpenModalBtn?.addEventListener('click', openVipModal);
+  els.vipLockBackFreeBtn?.addEventListener('click', () => {
+    state.currentEpisodeIndex = 0;
+    state.episodeRangePage = 0;
+    state.currentServerIndex = 0;
+    renderWatchDetails();
+    loadCurrentSource(false);
+  });
+  els.closeVipModal?.addEventListener('click', closeVipModal);
+  els.vipModal?.addEventListener('click', (e) => {
+    if (e.target === els.vipModal) closeVipModal();
+  });
+
+  els.vipActivateForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = els.vipCodeInput.value.trim();
+    if (!code) return;
+    els.submitVipCodeBtn.disabled = true;
+    els.vipActivateError.hidden = true;
+
+    try {
+      const res = await fetch('/api/vip/activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        els.vipActivateError.textContent = data.error || 'Invalid VIP code';
+        els.vipActivateError.hidden = false;
+        return;
+      }
+
+      await loadData();
+      // Refresh currently open movie from newly unlocked catalog!
+      if (state.currentMovie) {
+        const fresh = state.movies.find((m) => m.id === state.currentMovie.id);
+        if (fresh) state.currentMovie = fresh;
+      }
+      closeVipModal();
+      renderAll();
+      if (state.currentMovie && !els.watchView.hidden) {
+        renderWatchDetails();
+        loadCurrentSource(false);
+      }
+      showToast(t('toastVipActivated'));
+    } catch {
+      els.vipActivateError.textContent = 'Connection error. Please try again.';
+      els.vipActivateError.hidden = false;
+    } finally {
+      els.submitVipCodeBtn.disabled = false;
+    }
+  });
+
+  els.vipLogoutBtn?.addEventListener('click', async () => {
+    await fetch('/api/vip/logout', { method: 'POST' }).catch(() => {});
+    await loadData();
+    if (state.currentMovie) {
+      const fresh = state.movies.find((m) => m.id === state.currentMovie.id);
+      if (fresh) state.currentMovie = fresh;
+    }
+    closeVipModal();
+    renderAll();
+    if (state.currentMovie && !els.watchView.hidden) {
+      renderWatchDetails();
+      loadCurrentSource(false);
+    }
+    showToast(t('toastVipLoggedOut'));
+  });
+}
+
+function renderVipAdminCodes(vipData) {
+  if (!els.vipCodesList) return;
+  const codes = vipData?.codes || [];
+  if (els.vipCodesCount) els.vipCodesCount.textContent = String(codes.length);
+  if (!codes.length) {
+    els.vipCodesList.innerHTML = '<p style="color:var(--text-muted);font-size:0.84rem;">មិនទាន់មានកូដ VIP នៅឡើយទេ — ចុច «+ បង្កើតកូដ VIP» ខាងលើដើម្បីបង្កើតជូនអតិថិជន!</p>';
+    return;
+  }
+
+  els.vipCodesList.innerHTML = codes
+    .map((c) => {
+      const expired = c.expiresAt && Date.now() > new Date(c.expiresAt).getTime();
+      const statusText = expired
+        ? 'ផុតកំណត់'
+        : c.activatedAt
+          ? (c.expiresAt ? `សកម្មដល់ ${formatDate(c.expiresAt)}` : 'សកម្ម (អចិន្ត្រៃយ៍)')
+          : `រង់ចាំប្រើ (${c.durationDays > 0 ? `${c.durationDays} ថ្ងៃ` : 'អចិន្ត្រៃយ៍'})`;
+      return `
+        <div class="request-item">
+          <div class="request-item-main">
+            <div class="request-item-title"><code>${escapeHtml(c.code)}</code> — ${escapeHtml(c.label || 'VIP')}</div>
+            <div class="request-item-meta">${escapeHtml(statusText)} • ប្រើ ${c.usedCount || 0} ដង</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="ep-icon-btn" data-copy-vip="${escapeHtml(c.code)}" title="Copy Code">📋</button>
+            <button type="button" class="ep-icon-btn danger" data-del-vip="${escapeHtml(c.code)}" title="Revoke / Delete">✕</button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  els.vipCodesList.querySelectorAll('[data-copy-vip]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copyVip;
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast(`បានចម្លងកូដ VIP៖ ${code}`);
+      } catch {
+        showToast(code);
+      }
+    });
+  });
+
+  els.vipCodesList.querySelectorAll('[data-del-vip]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.delVip;
+      const res = await fetch(`/api/vip/codes/${encodeURIComponent(code)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.vipData) renderVipAdminCodes(data.vipData);
+      showToast(`បានលុបកូដ VIP៖ ${code}`);
+    });
+  });
+}
+
+async function openVipAdminModal() {
+  if (!state.isAdmin) {
+    openAdminLoginModal();
+    return;
+  }
+  if (!els.vipAdminModal) return;
+  els.vipGeneratedResult.hidden = true;
+  els.vipAdminModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+
+  try {
+    const res = await fetch('/api/vip/admin');
+    const vipData = await res.json();
+    renderVipAdminCodes(vipData);
+    const s = vipData.settings || {};
+    $('vipSetFreeEps').value = String(vipData.freeEpisodes ?? 2);
+    $('vipSetMonthly').value = s.priceMonthly || '';
+    $('vipSetQuarterly').value = s.priceQuarterly || '';
+    $('vipSetYearly').value = s.priceYearly || '';
+    $('vipSetTg').value = s.telegramUrl || '';
+    $('vipSetPhone').value = s.phone || '';
+    $('vipSetQrUrl').value = s.qrImageUrl || '';
+    $('vipSetNote').value = s.paymentNoteKh || '';
+  } catch {
+    showToast('Failed to load VIP data');
+  }
+}
+
+function closeVipAdminModal() {
+  if (!els.vipAdminModal) return;
+  els.vipAdminModal.hidden = true;
+  document.body.style.overflow = '';
+}
+
+function setupVipAdminModal() {
+  els.openVipAdminBtn?.addEventListener('click', openVipAdminModal);
+  els.footerVipAdminBtn?.addEventListener('click', openVipAdminModal);
+  els.closeVipAdminModal?.addEventListener('click', closeVipAdminModal);
+  els.cancelVipAdminBtn?.addEventListener('click', closeVipAdminModal);
+  els.vipAdminModal?.addEventListener('click', (e) => {
+    if (e.target === els.vipAdminModal) closeVipAdminModal();
+  });
+
+  els.vipGenForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    els.vipGenBtn.disabled = true;
+    try {
+      const res = await fetch('/api/vip/codes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          label: $('vipGenLabel').value.trim(),
+          durationDays: Number($('vipGenDays').value),
+          code: $('vipGenCustomCode').value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to create code');
+      els.vipGenForm.reset();
+      $('vipGenDays').value = '30';
+      if (data.vipData) renderVipAdminCodes(data.vipData);
+      if (data.item?.code) {
+        els.vipGeneratedResult.hidden = false;
+        els.vipGeneratedResult.innerHTML = `<span>${escapeHtml(data.item.code)}</span><button type="button" class="btn btn-glass btn-sm" id="copyNewVipBtn">Copy</button>`;
+        $('copyNewVipBtn')?.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(data.item.code);
+            showToast(`បានចម្លងកូដ VIP៖ ${data.item.code}`);
+          } catch {
+            showToast(data.item.code);
+          }
+        });
+      }
+      showToast('បានបង្កើតកូដ VIP ថ្មីជោគជ័យ!');
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    } finally {
+      els.vipGenBtn.disabled = false;
+    }
+  });
+
+  els.vipSettingsForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    els.vipSaveSettingsBtn.disabled = true;
+    try {
+      let qrUrl = $('vipSetQrUrl').value.trim();
+      const qrFile = $('vipSetQrFile')?.files?.[0];
+      if (qrFile) {
+        const uploaded = await uploadBinaryWithProgress('/api/upload/poster', qrFile);
+        qrUrl = uploaded.url;
+        $('vipSetQrUrl').value = qrUrl;
+      }
+      const res = await fetch('/api/vip/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          freeEpisodes: Number($('vipSetFreeEps').value),
+          priceMonthly: $('vipSetMonthly').value.trim(),
+          priceQuarterly: $('vipSetQuarterly').value.trim(),
+          priceYearly: $('vipSetYearly').value.trim(),
+          telegramUrl: $('vipSetTg').value.trim(),
+          phone: $('vipSetPhone').value.trim(),
+          qrImageUrl: qrUrl,
+          paymentNoteKh: $('vipSetNote').value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to save VIP settings');
+      await loadData();
+      renderAll();
+      showToast('បានរក្សាទុកការកំណត់ VIP ដោយជោគជ័យ!');
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    } finally {
+      els.vipSaveSettingsBtn.disabled = false;
+    }
+  });
+}
+
 // ==================== GLOBAL EVENTS & INIT ====================
 function setupNavigationAndEvents() {
   window.addEventListener('scroll', () => {
@@ -4137,6 +4618,8 @@ async function init() {
   setupEpisodeModal();
   setupEditMovieModal();
   setupRequestModal();
+  setupVipModal();
+  setupVipAdminModal();
   setupAdminAuth();
 
   await loadData();
