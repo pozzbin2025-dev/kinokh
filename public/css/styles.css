@@ -3740,3 +3740,367 @@ select.select-input {
   color: var(--text-muted);
   margin-top: 2px;
 }
+
+/* ==================== VIP MEMBERSHIP & EPISODE LOCK SYSTEM ==================== */
+.btn-vip-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #f5c542 0%, #d97706 100%);
+  color: #140f04;
+  font-weight: 800;
+  font-size: 0.82rem;
+  border: 1px solid rgba(255, 224, 130, 0.55);
+  box-shadow: 0 6px 18px rgba(245, 197, 66, 0.25);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+}
+.btn-vip-nav:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(245, 197, 66, 0.36);
+  filter: brightness(1.06);
+}
+.btn-vip-nav.is-vip-active {
+  background: rgba(245, 197, 66, 0.16);
+  color: #fde68a;
+  border-color: rgba(245, 197, 66, 0.45);
+  box-shadow: none;
+}
+
+.btn-vip-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 99px;
+  background: rgba(245, 197, 66, 0.14);
+  border: 1px solid rgba(245, 197, 66, 0.38);
+  color: #fde68a;
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s;
+}
+.btn-vip-admin:hover {
+  background: rgba(245, 197, 66, 0.25);
+  color: #fff;
+}
+
+.btn-vip-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #facc15 0%, #d97706 100%);
+  color: #161003;
+  font-weight: 800;
+  font-size: 0.9rem;
+  border: 1px solid rgba(255, 232, 163, 0.6);
+  box-shadow: 0 10px 26px rgba(245, 158, 11, 0.3);
+  transition: transform 0.18s, filter 0.18s;
+}
+.btn-vip-gold:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+/* Episode Free / VIP Lock Badges */
+.ep-tag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+.ep-badge-free {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.ep-badge-vip {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(245, 197, 66, 0.2);
+  border: 1px solid rgba(245, 197, 66, 0.5);
+  color: #fde68a;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.ep-btn.is-locked {
+  border-color: rgba(245, 197, 66, 0.22);
+  background: linear-gradient(135deg, rgba(245, 197, 66, 0.06), rgba(255, 255, 255, 0.02));
+}
+.ep-btn.is-locked:hover {
+  border-color: rgba(245, 197, 66, 0.55);
+  background: rgba(245, 197, 66, 0.12);
+}
+
+/* VIP Lock Overlay inside Video Player */
+.vip-player-lock {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(24, 18, 8, 0.9), rgba(6, 7, 11, 0.96));
+  backdrop-filter: blur(10px);
+}
+.vip-lock-card {
+  max-width: 460px;
+  text-align: center;
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: rgba(18, 20, 30, 0.92);
+  border: 1px solid rgba(245, 197, 66, 0.35);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+}
+.vip-crown-glow {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 0 18px rgba(245, 197, 66, 0.55));
+}
+.vip-lock-card h3 {
+  font-size: 1.2rem;
+  color: #fde68a;
+  margin-bottom: 8px;
+}
+.vip-lock-card p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+.vip-lock-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* VIP Upgrade Modal */
+.vip-modal-card {
+  width: min(650px, 95vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  border: 1px solid rgba(245, 197, 66, 0.32);
+}
+.vip-modal-header {
+  background: linear-gradient(135deg, rgba(245, 197, 66, 0.14), rgba(217, 119, 6, 0.04));
+}
+.vip-hero-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fde68a;
+  margin-bottom: 4px;
+}
+.vip-modal-body {
+  padding: 18px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.vip-active-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  color: #a7f3d0;
+}
+.vip-active-meta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+.vip-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vip-perk-chip {
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.vip-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.vip-plan-card {
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+.vip-plan-card.is-popular {
+  background: linear-gradient(160deg, rgba(245, 197, 66, 0.16), rgba(217, 119, 6, 0.06));
+  border-color: rgba(245, 197, 66, 0.55);
+}
+.vip-plan-tag {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.vip-plan-card.is-popular .vip-plan-tag {
+  color: #fde68a;
+  font-weight: 700;
+}
+.vip-plan-price {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #fff;
+}
+.vip-pay-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+.vip-qr-wrap {
+  width: 126px;
+  height: 126px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  padding: 6px;
+  flex-shrink: 0;
+}
+.vip-qr-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.vip-pay-info {
+  flex: 1;
+  min-width: 0;
+}
+.vip-pay-note {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+.vip-contact-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.vip-phone-pill {
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+}
+.vip-activate-form {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+.vip-code-label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 8px;
+}
+.vip-code-row {
+  display: flex;
+  gap: 10px;
+}
+.vip-code-input {
+  flex: 1;
+  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* Owner VIP Manager Modal */
+.vip-admin-body {
+  padding: 16px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.vip-admin-section {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vip-admin-section h4 {
+  font-size: 0.94rem;
+  color: #fde68a;
+  margin: 0;
+}
+.vip-gen-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.vip-gen-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #a7f3d0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 640px) {
+  .vip-plans-grid {
+    grid-template-columns: 1fr;
+  }
+  .vip-pay-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .vip-code-row {
+    flex-direction: column;
+  }
+  .btn-vip-nav span:last-child {
+    display: none;
+  }
+}
