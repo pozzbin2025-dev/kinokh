@@ -205,20 +205,22 @@ const I18N = {
     toastVipLoggedOut: 'បានចាកចេញពីគណនី VIP ហើយ។',
     appBtnShort: 'App',
     installAndroidApp: '📲 ដំឡើងកម្មវិធី Android',
+    downloadApkLink: '📥 ទាញយក KinoKH.apk',
+    downloadApkCta: 'ទាញយកឯកសារ KinoKH.apk (Android APK • 569 KB)',
     mobHome: 'ដើម',
     mobSeries: 'រឿងភាគ',
     mobSearch: 'ស្វែងរក',
     mobSaved: 'បញ្ជីខ្ញុំ',
     mobApp: 'App',
-    androidBannerTitle: 'ដំឡើងកម្មវិធី KinoKH Android',
-    androidBannerDesc: 'បើកមើលរឿងពេញអេក្រង់ រហ័សដូច App ពិតៗ!',
-    installNow: 'ដំឡើង',
+    androidBannerTitle: 'ទាញយកកម្មវិធី KinoKH Android',
+    androidBannerDesc: 'ចុចទាញយក KinoKH.apk ឬដំឡើងពេញអេក្រង់!',
+    installNow: 'ទាញយក',
     androidModalTitle: 'កម្មវិធី KinoKH លើទូរស័ព្ទ Android',
-    androidModalSubtitle: 'ដំឡើងចូលទូរស័ព្ទក្នុង ២ វិនាទី — មើលរឿងពេញអេក្រង់គ្មានរបារ Browser!',
-    installAndroidPrimary: 'ដំឡើងកម្មវិធី KinoKH ចូល Android ឥឡូវនេះ',
-    androidStepsHeading: '📋 របៀបដំឡើងលើ Chrome Android (ប្រសិនបើមិនលោតផ្ទាំងអូតូ)៖',
-    androidStep1: 'បើប្រើតាម Facebook / Telegram សូមចុច ⋮ ឬ ⋯ រួចជ្រើស «បើកក្នុង Chrome (Open in Chrome)» ជាមុនសិន។',
-    androidStep2: 'នៅក្នុង Chrome សូមចុចប៊ូតុង ⋮ (ម៉ឺនុយ ៣ ចំណុច) នៅជ្រុងខាងលើស្ដាំ។',
+    androidModalSubtitle: 'ទាញយក KinoKH.apk ឬដំឡើងចូលទូរស័ព្ទក្នុង ២ វិនាទី — មើលរឿងពេញអេក្រង់!',
+    installAndroidPrimary: 'ឬ ដំឡើងភ្លាមតាម Chrome (មិនបាច់ទាញ APK)',
+    androidStepsHeading: '📋 របៀបដំឡើងលើទូរស័ព្ទ Android៖',
+    androidStep1: 'វិធីទី ១ (APK)៖ ចុច «ទាញយកឯកសារ KinoKH.apk» ខាងលើ → បើកឯកសារ → ចុច Install។',
+    androidStep2: 'វិធីទី ២ (Chrome)៖ ចុច ⋮ នៅជ្រុងខាងលើស្ដាំក្នុង Google Chrome។',
     androidStep3: 'ចុច «Install app» ឬ «Add to Home screen» → Install ជាការស្រេច!',
   },
   en: {
@@ -423,20 +425,22 @@ const I18N = {
     toastVipLoggedOut: 'Signed out of VIP membership.',
     appBtnShort: 'App',
     installAndroidApp: '📲 Install Android App',
+    downloadApkLink: '📥 Download KinoKH.apk',
+    downloadApkCta: 'Download KinoKH.apk (Android APK • 569 KB)',
     mobHome: 'Home',
     mobSeries: 'Series',
     mobSearch: 'Search',
     mobSaved: 'My List',
     mobApp: 'App',
-    androidBannerTitle: 'Install KinoKH Android App',
-    androidBannerDesc: 'Watch movies fullscreen like a native Android app!',
-    installNow: 'Install',
+    androidBannerTitle: 'Get KinoKH Android App',
+    androidBannerDesc: 'Download KinoKH.apk or install fullscreen!',
+    installNow: 'Get App',
     androidModalTitle: 'KinoKH Android & Mobile App',
-    androidModalSubtitle: 'Install on your phone in 2 seconds — watch movies fullscreen without browser bars!',
-    installAndroidPrimary: 'Install KinoKH Android App Now',
-    androidStepsHeading: '📋 How to install on Android Chrome (if popup does not appear):',
-    androidStep1: 'If opened inside Facebook / Telegram, tap ⋮ and choose "Open in Chrome" first.',
-    androidStep2: 'In Chrome, tap the ⋮ (top-right menu) button.',
+    androidModalSubtitle: 'Download KinoKH.apk or install in 2 seconds — watch fullscreen!',
+    installAndroidPrimary: 'Or Install Instantly via Chrome (No APK needed)',
+    androidStepsHeading: '📋 How to install on Android:',
+    androidStep1: 'Option 1 (APK): Tap "Download KinoKH.apk" above → open file → tap Install.',
+    androidStep2: 'Option 2 (Chrome): Tap ⋮ in the top-right corner of Chrome.',
     androidStep3: 'Tap "Install app" or "Add to Home screen" → Install!',
   },
 };
@@ -865,6 +869,7 @@ const els = {
   installAndroidNowLabel: $('installAndroidNowLabel'),
   androidManualStepsCard: $('androidManualStepsCard'),
   copyAppLinkBtn: $('copyAppLinkBtn'),
+  downloadApkBtn: $('downloadApkBtn'),
 };
 
 // ==================== HELPERS & LOCALIZATION ====================
@@ -4699,13 +4704,18 @@ function setActiveView(view) {
 let deferredInstallPrompt = null;
 
 function isStandaloneApp() {
-  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true ||
+    navigator.userAgent.includes('KinoKHApp/')
+  );
 }
 
 function openAndroidAppModal() {
   if (!els.androidAppModal) return;
   const installed = isStandaloneApp();
   if (els.androidAlreadyInstalledBox) els.androidAlreadyInstalledBox.hidden = !installed;
+  if (els.downloadApkBtn) els.downloadApkBtn.hidden = installed;
   if (els.installAndroidNowBtn) els.installAndroidNowBtn.hidden = installed;
   if (els.androidManualStepsCard) els.androidManualStepsCard.hidden = installed;
   els.androidAppModal.hidden = false;
