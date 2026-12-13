@@ -152,6 +152,7 @@ const MIME_TYPES = {
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.apk': 'application/vnd.android.package-archive',
 };
 
 const VIDEO_EXTS = new Set(['.mp4', '.webm', '.mkv', '.m4v', '.mov', '.ogg']);
@@ -1888,6 +1889,34 @@ const server = http.createServer(async (req, res) => {
       ws.on('error', (err) => {
         sendJson(res, 500, { error: `Upload failed: ${err.message}` });
       });
+      return;
+    }
+
+    // --- ANDROID APK DIRECT DOWNLOAD ---
+    if (pathname === '/download/KinoKH.apk' && (req.method === 'GET' || req.method === 'HEAD')) {
+      const apkPath = path.join(PUBLIC_DIR, 'downloads', 'KinoKH.apk');
+      if (fs.existsSync(apkPath) && fs.statSync(apkPath).isFile()) {
+        const stat = fs.statSync(apkPath);
+        res.writeHead(200, {
+          'Content-Type': 'application/vnd.android.package-archive',
+          'Content-Disposition': 'attachment; filename="KinoKH.apk"',
+          'Content-Length': stat.size,
+          'Cache-Control': 'no-cache',
+        });
+        if (req.method === 'HEAD') {
+          res.end();
+          return;
+        }
+        const stream = fs.createReadStream(apkPath);
+        stream.on('error', () => res.destroy());
+        stream.pipe(res);
+        return;
+      }
+      res.writeHead(302, {
+        Location: `https://github.com/${GITHUB_REPO}/releases/latest/download/KinoKH.apk`,
+        'Cache-Control': 'no-cache',
+      });
+      res.end();
       return;
     }
 
