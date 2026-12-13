@@ -481,7 +481,7 @@
     "completed": true,
     "featured": true,
     "trendingRank": 1,
-    "views": 4,
+    "views": 2,
     "likes": 1,
     "custom": true,
     "createdAt": "2026-12-13T05:51:29.248Z",
@@ -559,14 +559,21 @@
       },
       {
         "number": 3,
-        "titleKh": "ភាគទី 3",
-        "title": "Episode 3",
+        "titleKh": "ភាគទី 3 (និយាយខ្មែរ AI)",
+        "title": "Episode 3 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03-mxld3y2e.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a24ad13e-ep03.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03-mxld3y2e.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T04:47:17.074Z"
+        "createdAt": "2026-12-13T04:47:17.074Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a24ad13e-ep3-km.vtt"
+          }
+        ]
       },
       {
         "number": 4,
@@ -1485,7 +1492,7 @@
     "completed": true,
     "featured": true,
     "trendingRank": 6,
-    "views": 6,
+    "views": 3,
     "likes": 1,
     "custom": true,
     "createdAt": "2026-12-12T18:09:50.027Z",
