@@ -545,10 +545,10 @@ function buildSeoHtml(req, pathname) {
 
   const pageTitle = movie
     ? `${movie.titleKh}${movie.titleEn && movie.titleEn !== movie.titleKh ? ` (${movie.titleEn})` : ''} — KinoKH`
-    : 'KinoKH — រោងកុនអនឡាញពេញអេក្រង់ | Watch Movies & Series HD & 4K';
+    : 'KinoKH — រោងកុនអនឡាញពេញអេក្រង់ | Watch Movies & Series HD & 2K';
   const pageDesc = movie
-    ? String(movie.synopsisKh || movie.synopsisEn || 'ទស្សនាភាពយន្ត និងរឿងភាគកម្រិតច្បាស់ 4K UHD លើ KinoKH។').slice(0, 165)
-    : 'KinoKH — វេបសាយទស្សនាភាពយន្ត រឿងបុរាណខ្មែរ រឿងភាគ និងគំនូរជីវចលពេញអេក្រង់ កម្រិតច្បាស់ 4K UHD ជាមួយអក្សររត់ខ្មែរ និងអង់គ្លេស។';
+    ? String(movie.synopsisKh || movie.synopsisEn || 'ទស្សនាភាពយន្ត និងរឿងភាគកម្រិតច្បាស់ 2K QHD លើ KinoKH។').slice(0, 165)
+    : 'KinoKH — វេបសាយទស្សនាភាពយន្ត រឿងបុរាណខ្មែរ រឿងភាគ និងគំនូរជីវចលពេញអេក្រង់ កម្រិតច្បាស់ 2K QHD ជាមួយនិយាយខ្មែរ AI និងអក្សររត់ខ្មែរ។';
   const canonicalUrl = movie ? `${origin}/watch/${encodeURIComponent(movie.id)}` : `${origin}/`;
   const rawPoster = movie?.backdrop || movie?.poster || '/assets/posters/angkor-shadow.jpg';
   const ogImage = /^https?:\/\//i.test(rawPoster) ? rawPoster : `${origin}${rawPoster.startsWith('/') ? '' : '/'}${rawPoster}`;
