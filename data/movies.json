@@ -1,5 +1,141 @@
 [
   {
+    "id": "custom-1869d5b8",
+    "titleKh": "一口气看全集   契约夫妻假戏真做💖纯情世子带记忆重生后又争又抢！（赵弈钦、胡亦瑶） (កាត់ជាភាគ)",
+    "titleEn": "一口气看全集   契约夫妻假戏真做💖纯情世子带记忆重生后又争又抢！（赵弈钦、胡亦瑶） (កាត់ជាភាគ)",
+    "type": "series",
+    "year": 2026,
+    "rating": 8.5,
+    "duration": "9 ភាគ (ចប់)",
+    "quality": "2K QHD",
+    "language": "និយាយខ្មែរ / Sub ខ្មែរ",
+    "genres": [
+      "សកម្មភាព",
+      "ផ្សងព្រេង"
+    ],
+    "director": "KinoKH Studio",
+    "cast": [
+      "តារាសម្ដែងល្បីៗ"
+    ],
+    "synopsisKh": "ភាពយន្តដ៏ជក់ចិត្ត និងគុណភាពច្បាស់កម្រិតខ្ពស់សម្រាប់ទស្សនាពេញអេក្រង់។",
+    "synopsisEn": "A captivating cinema experience in high definition.",
+    "poster": "/assets/posters/Poster-mxlpieer.jpg",
+    "backdrop": "/assets/posters/Poster-mxlpieer.jpg",
+    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01-mxlpi1w0.mp4",
+    "embedUrl": "",
+    "backupUrl": "",
+    "subtitles": [],
+    "episodes": [
+      {
+        "number": 1,
+        "titleKh": "ភាគទី 1",
+        "title": "Episode 1",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01-mxlpi1w0.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T10:34:14.502Z"
+      },
+      {
+        "number": 2,
+        "titleKh": "ភាគទី 2",
+        "title": "Episode 2",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-02-mxlpi5rn.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T10:34:17.110Z"
+      },
+      {
+        "number": 3,
+        "titleKh": "ភាគទី 3",
+        "title": "Episode 3",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03-mxlpi7r2.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T10:34:18.967Z"
+      },
+      {
+        "number": 4,
+        "titleKh": "ភាគទី 4",
+        "title": "Episode 4",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-04-mxlpi97i.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T10:34:20.947Z"
+      },
+      {
+        "number": 5,
+        "titleKh": "ភាគទី 5",
+        "title": "Episode 5",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-05-mxlpiaor.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T10:34:22.619Z"
+      },
+      {
+        "number": 6,
+        "titleKh": "ភាគទី 6",
+        "title": "Episode 6",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-06-mxlpic0f.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T10:34:24.173Z"
+      },
+      {
+        "number": 7,
+        "titleKh": "ភាគទី 7",
+        "title": "Episode 7",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-07-mxlpid6e.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T10:34:24.685Z"
+      },
+      {
+        "number": 8,
+        "titleKh": "ភាគទី 8",
+        "title": "Episode 8",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-08-mxlpidkl.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T10:34:25.065Z"
+      },
+      {
+        "number": 9,
+        "titleKh": "ភាគទី 9 (ភាគបញ្ចប់)",
+        "title": "Episode 9 (Finale)",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-09-mxlpidve.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": true,
+        "createdAt": "2026-12-13T10:34:25.770Z"
+      }
+    ],
+    "completed": true,
+    "featured": true,
+    "trendingRank": null,
+    "views": 2,
+    "likes": 1,
+    "custom": true,
+    "createdAt": "2026-12-13T10:34:26.172Z",
+    "comments": []
+  },
+  {
     "id": "custom-cc77686b",
     "titleKh": "បុគ្គលិកសម័យថ្មីឆ្លងភពក្លាយជាព្រះមហេសីកំណាច៖ បង្រ្កាបស្តេចមុខត្រជាក់",
     "titleEn": "Modern Office Worker Reborn as the Wicked Consort",
