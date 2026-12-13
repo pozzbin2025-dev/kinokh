@@ -1,0 +1,92 @@
+name: Build KinoKH Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 34 platform & build-tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Copy KinoKH launcher icons into Android res
+        run: |
+          mkdir -p android-app/app/src/main/res/mipmap-hdpi
+          mkdir -p android-app/app/src/main/res/mipmap-xhdpi
+          mkdir -p android-app/app/src/main/res/mipmap-xxhdpi
+          mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
+          cp public/assets/icons/icon-192.png android-app/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          cp public/assets/icons/icon-192.png android-app/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          cp public/assets/icons/icon-512.png android-app/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          cp public/assets/icons/icon-512.png android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build release APK
+        working-directory: android-app
+        run: gradle assembleRelease --no-daemon
+
+      - name: Align & Sign KinoKH.apk
+        run: |
+          UNSIGNED_APK="android-app/app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ ! -f "$UNSIGNED_APK" ]; then
+            echo "Unsigned APK not found!"
+            find android-app/app/build/outputs -type f
+            exit 1
+          fi
+          keytool -genkey -v \
+            -keystore kinokh-release.jks \
+            -alias kinokh \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass kinokh2026 \
+            -keypass kinokh2026 \
+            -dname "CN=KinoKH, OU=Cinema, O=KinoKH, L=PhnomPenh, S=PP, C=KH"
+          "${ANDROID_HOME}/build-tools/34.0.0/zipalign" -v -p 4 "$UNSIGNED_APK" app-aligned.apk
+          "${ANDROID_HOME}/build-tools/34.0.0/apksigner" sign \
+            --ks kinokh-release.jks \
+            --ks-pass pass:kinokh2026 \
+            --key-pass pass:kinokh2026 \
+            --out KinoKH.apk \
+            app-aligned.apk
+          "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify --verbose KinoKH.apk
+          ls -lh KinoKH.apk
+
+      - name: Publish KinoKH.apk to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="app-v1.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" KinoKH.apk --clobber
+          else
+            gh release create "$TAG" KinoKH.apk \
+              --title "KinoKH Android App v1.0 (APK)" \
+              --notes "កម្មវិធី KinoKH សម្រាប់ទូរស័ព្ទ Android — ទស្សនាភាពយន្ត និងរឿងភាគនិយាយខ្មែរ AI + Sub ខ្មែរ កម្រិត 2K ពេញអេក្រង់!"
+          fi
