@@ -6,7 +6,7 @@
     "type": "series",
     "year": 2026,
     "rating": 8.5,
-    "duration": "4 ភាគ",
+    "duration": "5 ភាគ",
     "quality": "2K QHD",
     "language": "និយាយខ្មែរ / Sub ខ្មែរ",
     "genres": [
@@ -68,6 +68,17 @@
         "embedUrl": "",
         "isFinale": false,
         "createdAt": "2026-12-13T17:23:08.649Z"
+      },
+      {
+        "number": 5,
+        "titleKh": "ភាគទី 5",
+        "title": "Episode 5",
+        "duration": "45m",
+        "videoUrl": "/videos/Multi-Sub-05-mxm4mjh4.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T17:39:43.547Z"
       }
     ],
     "completed": false,
