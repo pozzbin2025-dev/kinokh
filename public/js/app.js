@@ -425,6 +425,7 @@ const GENRE_EN = {
 const state = {
   lang: localStorage.getItem('kinokh_lang') || 'km',
   subSize: localStorage.getItem('kinokh_sub_size') || 'md',
+  enhance2k: localStorage.getItem('kinokh_enhance_2k') !== '0',
   isAdmin: false,
   vip: {
     active: false,
@@ -609,6 +610,7 @@ const els = {
   subtitleMenu: $('subtitleMenu'),
   subtitleOptions: $('subtitleOptions'),
   subSizePicker: $('subSizePicker'),
+  enhance2kBtn: $('enhance2kBtn'),
   speedBtn: $('speedBtn'),
   speedMenu: $('speedMenu'),
   pipBtn: $('pipBtn'),
@@ -2111,7 +2113,7 @@ function exitWatchView() {
   els.lightsOutBtn.querySelector('span').textContent = t('lightsOut');
   els.watchView.hidden = true;
   els.catalogView.hidden = false;
-  document.title = 'KinoKH — រោងកុនអនឡាញពេញអេក្រង់ | Watch Movies & Series HD & 4K';
+  document.title = 'KinoKH — រោងកុនអនឡាញពេញអេក្រង់ | Watch Movies & Series HD & 2K';
   history.replaceState(null, '', '/');
   renderContinueWatching();
   renderHero(false);
@@ -2424,6 +2426,19 @@ function renderComments() {
 function setupPlayerControls() {
   const v = els.videoPlayer;
   applySubtitleSize(state.subSize);
+
+  const applyEnhance2k = () => {
+    v.classList.toggle('enhance-2k', Boolean(state.enhance2k));
+    els.enhance2kBtn?.classList.toggle('active', Boolean(state.enhance2k));
+  };
+  applyEnhance2k();
+  els.enhance2kBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.enhance2k = !state.enhance2k;
+    localStorage.setItem('kinokh_enhance_2k', state.enhance2k ? '1' : '0');
+    applyEnhance2k();
+    showPlayerOsd(state.enhance2k ? '✨ 2K Crisp: ON' : '2K Crisp: OFF');
+  });
 
   const togglePlay = () => {
     if (v.hidden) return;
