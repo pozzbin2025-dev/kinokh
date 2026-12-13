@@ -2,10 +2,16 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#06070b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KinoKH" />
   <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
   <!-- SEO_DYNAMIC_START -->
   <title>KinoKH — រោងកុនអនឡាញពេញអេក្រង់ | Watch Movies &amp; Series HD &amp; 2K</title>
   <meta name="description" content="KinoKH — វេបសាយទស្សនាភាពយន្ត រឿងបុរាណខ្មែរ រឿងភាគ និងគំនូរជីវចលពេញអេក្រង់ កម្រិតច្បាស់ 2K QHD ជាមួយនិយាយខ្មែរ AI និងអក្សររត់ខ្មែរ។" />
@@ -14,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=21" />
+  <link rel="stylesheet" href="/css/styles.css?v=22" />
 </head>
 <body>
   <!-- Lights-out ambient overlay -->
@@ -71,6 +77,18 @@
         <kbd class="search-kbd" aria-hidden="true">/</kbd>
         <div class="search-dropdown" id="searchDropdown" hidden></div>
       </div>
+
+      <button class="mobile-search-toggle-btn" id="mobileSearchToggleBtn" type="button" title="Search" aria-label="Search movies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+      </button>
+
+      <button class="btn-app-nav" id="openInstallAppBtn" type="button" title="ទាញយកកម្មវិធី Android App">
+        <span aria-hidden="true">📲</span>
+        <span data-i18n="appBtnShort">App</span>
+      </button>
 
       <button class="btn-lang" id="langToggle" title="Switch Language / ប្ដូរភាសា">EN</button>
 
@@ -410,6 +428,7 @@
           <ul class="footer-links">
             <li><button class="footer-link-btn" data-footer-view="watchlist" data-i18n="navWatchlist">បញ្ជីខ្ញុំ</button></li>
             <li><button class="footer-link-btn" id="footerRequestBtn" data-i18n="requestMovieCta">🎬 ស្នើសុំរឿង</button></li>
+            <li><button class="footer-link-btn" id="footerInstallAppBtn" data-i18n="installAndroidApp">📲 ដំឡើងកម្មវិធី Android</button></li>
             <li class="admin-only"><button class="footer-link-btn" data-footer-view="local" data-i18n="navLocal">បណ្ណាល័យក្នុងម៉ាស៊ីន</button></li>
             <li class="admin-only"><button class="footer-link-btn" id="footerUploadBtn" data-i18n="addMovie">បន្ថែមរឿង</button></li>
             <li class="admin-only"><button class="footer-link-btn" id="footerVipAdminBtn" data-i18n="vipManage">🔑 គ្រប់គ្រង VIP</button></li>
@@ -1493,6 +1512,94 @@
     </div>
   </div>
 
+  <!-- Mobile / Android App Bottom Navigation Bar -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="mob-nav-btn active" data-mob-view="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+      <span data-i18n="mobHome">ដើម</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-view="series">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+      <span data-i18n="mobSeries">រឿងភាគ</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mobileBottomSearchBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span data-i18n="mobSearch">ស្វែងរក</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-view="watchlist">
+      <span class="mob-nav-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        <span class="mob-nav-badge" id="mobileWatchlistBadge" hidden>0</span>
+      </span>
+      <span data-i18n="mobSaved">បញ្ជីខ្ញុំ</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mobileBottomAppBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v6m0 0l-2.5-2.5M12 13l2.5-2.5"/><circle cx="12" cy="18" r="0.8" fill="currentColor"/></svg>
+      <span id="mobileBottomAppLabel" data-i18n="mobApp">App</span>
+    </button>
+  </nav>
+
+  <!-- Floating Android Install Banner (Mobile Browser Only) -->
+  <div id="androidInstallBanner" class="android-install-banner" hidden>
+    <img src="/assets/icons/icon-192.png" alt="KinoKH App" class="android-banner-icon" />
+    <div class="android-banner-text">
+      <strong data-i18n="androidBannerTitle">ដំឡើងកម្មវិធី KinoKH Android</strong>
+      <span data-i18n="androidBannerDesc">បើកមើលរឿងពេញអេក្រង់ រហ័សដូច App ពិតៗ!</span>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="androidBannerInstallBtn" data-i18n="installNow">ដំឡើង</button>
+    <button type="button" class="android-banner-close" id="androidBannerCloseBtn" aria-label="Dismiss">✕</button>
+  </div>
+
+  <!-- ANDROID APP INSTALL & GUIDE MODAL -->
+  <div id="androidAppModal" class="modal-backdrop" hidden>
+    <div class="modal-card android-app-modal-card" role="dialog" aria-modal="true" aria-labelledby="androidAppHeading">
+      <div class="modal-header vip-modal-header">
+        <div class="android-modal-title-row">
+          <img src="/assets/icons/icon-192.png" alt="KinoKH Android App" class="android-modal-app-icon" />
+          <div>
+            <span class="vip-hero-badge">📱 ANDROID &amp; MOBILE APP</span>
+            <h2 id="androidAppHeading" data-i18n="androidModalTitle">កម្មវិធី KinoKH លើទូរស័ព្ទ Android</h2>
+            <p class="modal-subtitle" data-i18n="androidModalSubtitle">ដំឡើងចូលទូរស័ព្ទក្នុង ២ វិនាទី — មើលរឿងពេញអេក្រង់គ្មានរបារ Browser!</p>
+          </div>
+        </div>
+        <button class="modal-close-inline" id="closeAndroidAppModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="vip-modal-body">
+        <div class="vip-perks">
+          <span class="vip-perk-chip">✓ អាយខុន KinoKH លើអេក្រង់ទូរស័ព្ទ</span>
+          <span class="vip-perk-chip">✓ មើលពេញអេក្រង់ Auto-Landscape</span>
+          <span class="vip-perk-chip">✓ ឥតគិតថ្លៃ &amp; សុវត្ថិភាព ១០០%</span>
+          <span class="vip-perk-chip">✓ អាប់ដេតរឿងថ្មីអូតូជារៀងរាល់ថ្ងៃ</span>
+        </div>
+
+        <div id="androidAlreadyInstalledBox" class="vip-active-banner" hidden>
+          <div>
+            <strong>✅ អ្នកកំពុងប្រើកម្មវិធី KinoKH Android រួចហើយ!</strong>
+            <div class="vip-active-meta">រីករាយទស្សនារឿងនិយាយខ្មែរ AI និង Sub ខ្មែរពេញអេក្រង់។</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-lg android-install-cta" id="installAndroidNowBtn">
+          <span>📲</span>
+          <span id="installAndroidNowLabel" data-i18n="installAndroidPrimary">ដំឡើងកម្មវិធី KinoKH ចូល Android ឥឡូវនេះ</span>
+        </button>
+
+        <div class="android-steps-card" id="androidManualStepsCard">
+          <h4 data-i18n="androidStepsHeading">📋 របៀបដំឡើងលើ Chrome Android (ប្រសិនបើមិនលោតផ្ទាំងអូតូ)៖</h4>
+          <ol class="android-steps-list">
+            <li data-i18n="androidStep1">បើប្រើតាម Facebook / Telegram សូមចុច <strong>⋮</strong> ឬ <strong>⋯</strong> រួចជ្រើស <strong>«បើកក្នុង Chrome (Open in Chrome)»</strong> ជាមុនសិន។</li>
+            <li data-i18n="androidStep2">នៅក្នុង Chrome សូមចុចប៊ូតុង <strong>⋮ (ម៉ឺនុយ ៣ ចំណុច)</strong> នៅជ្រុងខាងលើស្ដាំ។</li>
+            <li data-i18n="androidStep3">ចុច <strong>«Install app»</strong> ឬ <strong>«Add to Home screen (បន្ថែមទៅអេក្រង់ដើម)»</strong> → <strong>Install</strong> ជាការស្រេច!</li>
+          </ol>
+          <div class="android-copy-row">
+            <button type="button" class="btn btn-glass btn-sm" id="copyAppLinkBtn">📋 ចម្លងតំណ KinoKH ទៅបើកក្នុង Chrome</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Back to Top Floating Button -->
   <button id="backToTopBtn" class="back-to-top-btn" aria-label="Back to top" title="Back to top" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
@@ -1501,6 +1608,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/js/app.js?v=21" defer></script>
+  <script src="/js/app.js?v=22" defer></script>
 </body>
 </html>
