@@ -4109,14 +4109,17 @@ select.select-input {
   }
 }
 
-/* ==================== REAL-TIME 2K CRISP CINEMA ENHANCER ==================== */
-#videoPlayer.enhance-2k {
-  filter: url(#kinokh-2k-sharp) contrast(1.05) saturate(1.06);
+/* ==================== OPTIONAL BRIGHT CINEMA MODE (PURE GPU, ZERO DARK CRUSH) ==================== */
+#videoPlayer {
+  filter: none;
+}
+#videoPlayer.bright-cinema {
+  filter: brightness(1.12) saturate(1.04);
 }
 .ctrl-2k-btn {
   min-width: 34px;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 .ctrl-2k-btn.active {
   color: #fde68a;
