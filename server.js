@@ -61,7 +61,13 @@ function parseCookies(req) {
     if (idx === -1) return;
     const k = part.slice(0, idx).trim();
     const v = part.slice(idx + 1).trim();
-    if (k) out[k] = decodeURIComponent(v);
+    if (k) {
+      try {
+        out[k] = decodeURIComponent(v);
+      } catch {
+        out[k] = v;
+      }
+    }
   });
   return out;
 }
@@ -967,14 +973,21 @@ const server = http.createServer(async (req, res) => {
   try {
     res._acceptsGzip = String(req.headers['accept-encoding'] || '').includes('gzip');
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-    const pathname = decodeURIComponent(parsedUrl.pathname);
+    let pathname = '/';
+    try {
+      pathname = decodeURIComponent(parsedUrl.pathname);
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Bad Request');
+      return;
+    }
 
     // Security & CORS headers
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-File-Name');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-File-Name, Range');
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
@@ -1171,7 +1184,8 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const vipData = getVipData();
       if (body.freeEpisodes !== undefined) {
-        vipData.freeEpisodes = Math.max(0, Math.min(20, Number(body.freeEpisodes) || 2));
+        const parsedFree = Number(body.freeEpisodes);
+        vipData.freeEpisodes = Number.isFinite(parsedFree) ? Math.max(0, Math.min(20, Math.floor(parsedFree))) : 2;
       }
       vipData.settings = {
         ...vipData.settings,
@@ -1191,7 +1205,20 @@ const server = http.createServer(async (req, res) => {
 
     // --- API ROUTES ---
     if (pathname === '/api/health' && req.method === 'GET') {
-      sendJson(res, 200, { ok: true, videoOriginActive: Boolean(runtimeVideoOrigin), time: new Date().toISOString() });
+      let videoOriginHost = '';
+      if (runtimeVideoOrigin) {
+        try {
+          videoOriginHost = new URL(runtimeVideoOrigin).host;
+        } catch {
+          videoOriginHost = '';
+        }
+      }
+      sendJson(res, 200, {
+        ok: true,
+        videoOriginActive: Boolean(runtimeVideoOrigin),
+        videoOriginHost,
+        time: new Date().toISOString(),
+      });
       return;
     }
 
@@ -1682,7 +1709,7 @@ const server = http.createServer(async (req, res) => {
 
       if (action === 'view' && req.method === 'POST') {
         movies[idx].views = (movies[idx].views || 0) + 1;
-        saveMovies(movies);
+        writeJsonSafe(MOVIES_FILE, movies);
         sendJson(res, 200, { views: movies[idx].views });
         return;
       }
