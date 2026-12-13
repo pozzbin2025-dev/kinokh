@@ -10,17 +10,5 @@
     "qrImageUrl": "",
     "paymentNoteKh": "ទាក់ទងទិញកូដ VIP តាម Facebook Page ឬស្កេន QR ខាងក្រោម រួចបញ្ចូលកូដ VIP ដើម្បីមើលគ្រប់ភាគរហូតដល់ចប់ភ្លាមៗ!"
   },
-  "codes": [
-    {
-      "code": "TEST-VIP-001",
-      "label": "Test",
-      "durationDays": 7,
-      "createdAt": "2026-12-13T06:51:03.272Z",
-      "activatedAt": "2026-12-13T06:51:13.259Z",
-      "expiresAt": "2026-12-20T06:51:13.259Z",
-      "usedCount": 1,
-      "revoked": false,
-      "lastUsedAt": "2026-12-13T06:51:13.259Z"
-    }
-  ]
+  "codes": []
 }
