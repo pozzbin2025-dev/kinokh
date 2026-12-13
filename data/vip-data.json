@@ -10,5 +10,16 @@
     "qrImageUrl": "",
     "paymentNoteKh": "ទាក់ទងទិញកូដ VIP តាម Facebook Page ឬស្កេន QR ខាងក្រោម រួចបញ្ចូលកូដ VIP ដើម្បីមើលគ្រប់ភាគរហូតដល់ចប់ភ្លាមៗ!"
   },
-  "codes": []
+  "codes": [
+    {
+      "code": "KINO-ADCC-WZJH",
+      "label": "VIP Member",
+      "durationDays": 7,
+      "createdAt": "2026-12-13T11:22:39.782Z",
+      "activatedAt": null,
+      "expiresAt": null,
+      "usedCount": 0,
+      "revoked": false
+    }
+  ]
 }
