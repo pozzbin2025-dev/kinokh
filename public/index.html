@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=16" />
+  <link rel="stylesheet" href="/css/styles.css?v=18" />
 </head>
 <body>
   <!-- Lights-out ambient overlay -->
@@ -73,6 +73,16 @@
       </div>
 
       <button class="btn-lang" id="langToggle" title="Switch Language / ប្ដូរភាសា">EN</button>
+
+      <button class="btn-vip-nav" id="openVipBtn" type="button">
+        <span aria-hidden="true">👑</span>
+        <span id="navVipLabel" data-i18n="vipBtn">ទិញ VIP</span>
+      </button>
+
+      <button class="btn-vip-admin admin-only" id="openVipAdminBtn" type="button">
+        <span aria-hidden="true">🔑</span>
+        <span data-i18n="vipManage">គ្រប់គ្រង VIP</span>
+      </button>
 
       <button class="btn-add-movie admin-only" id="openUploadBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -402,6 +412,7 @@
             <li><button class="footer-link-btn" id="footerRequestBtn" data-i18n="requestMovieCta">🎬 ស្នើសុំរឿង</button></li>
             <li class="admin-only"><button class="footer-link-btn" data-footer-view="local" data-i18n="navLocal">បណ្ណាល័យក្នុងម៉ាស៊ីន</button></li>
             <li class="admin-only"><button class="footer-link-btn" id="footerUploadBtn" data-i18n="addMovie">បន្ថែមរឿង</button></li>
+            <li class="admin-only"><button class="footer-link-btn" id="footerVipAdminBtn" data-i18n="vipManage">🔑 គ្រប់គ្រង VIP</button></li>
             <li class="owner-login-trigger"><button class="footer-link-btn" id="openAdminLoginBtn" data-i18n="ownerLoginLink">🔒 ចូលជាម្ចាស់វេបសាយ</button></li>
           </ul>
         </div>
@@ -500,6 +511,19 @@
         <button id="centerPlayBtn" class="center-play-btn" aria-label="Play or Pause">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
         </button>
+
+        <!-- VIP Locked Episode Overlay Inside Player -->
+        <div id="vipPlayerLock" class="vip-player-lock" hidden>
+          <div class="vip-lock-card">
+            <div class="vip-crown-glow" aria-hidden="true">👑</div>
+            <h3 id="vipLockHeading" data-i18n="vipLockTitle">ភាគនេះសម្រាប់សមាជិក VIP ប៉ុណ្ណោះ!</h3>
+            <p id="vipLockDesc" data-i18n="vipLockDesc">អ្នកអាចទស្សនា Free ២ ភាគដំបូង (ភាគទី ១ និងភាគទី ២)។ សូមទិញ VIP ឬបញ្ចូលកូដ VIP ដើម្បីទស្សនាគ្រប់រឿងដល់ភាគបញ្ចប់!</p>
+            <div class="vip-lock-actions">
+              <button class="btn btn-vip-gold" id="vipLockOpenModalBtn" type="button" data-i18n="vipUnlockNow">👑 ទិញ VIP / បញ្ចូលកូដ</button>
+              <button class="btn btn-glass btn-sm" id="vipLockBackFreeBtn" type="button" data-i18n="vipWatchFreeEp">មើលភាគទី ១ (Free)</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Next Episode Countdown Overlay -->
         <div id="nextEpOverlay" class="next-ep-overlay" hidden>
@@ -1285,6 +1309,188 @@
     </div>
   </div>
 
+  <!-- VIP UPGRADE & CODE ACTIVATION MODAL -->
+  <div id="vipModal" class="modal-backdrop" hidden>
+    <div class="modal-card vip-modal-card" role="dialog" aria-modal="true" aria-labelledby="vipModalHeading">
+      <div class="modal-header vip-modal-header">
+        <div>
+          <span class="vip-hero-badge">👑 KINOKH VIP MEMBERSHIP</span>
+          <h2 id="vipModalHeading" data-i18n="vipModalTitle">បើកសិទ្ធិ VIP — ទស្សនាគ្រប់រឿងដល់ភាគបញ្ចប់!</h2>
+          <p class="modal-subtitle" data-i18n="vipModalSubtitle">ភាគទី ១ និង ភាគទី ២ មើល Free • ទិញ VIP ដើម្បីបើកភាគទី ៣ រហូតដល់ចប់គ្រប់រឿងទាំងអស់!</p>
+        </div>
+        <button class="modal-close-inline" id="closeVipModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="vip-modal-body">
+        <!-- Active VIP Banner (shown when already unlocked) -->
+        <div id="vipActiveBanner" class="vip-active-banner" hidden>
+          <div>
+            <strong id="vipActiveTitle">👑 អ្នកជាសមាជិក VIP សកម្ម!</strong>
+            <div id="vipActiveInfo" class="vip-active-meta"></div>
+          </div>
+          <button type="button" class="btn btn-glass btn-sm" id="vipLogoutBtn" data-i18n="vipLogout">ចាកចេញ VIP</button>
+        </div>
+
+        <!-- VIP Benefits -->
+        <div class="vip-perks">
+          <span class="vip-perk-chip">✓ មើលបានគ្រប់ភាគរហូតដល់ចប់</span>
+          <span class="vip-perk-chip">✓ កម្រិតច្បាស់ FHD 1080p</span>
+          <span class="vip-perk-chip">✓ និយាយខ្មែរ AI + Sub ខ្មែរ</span>
+          <span class="vip-perk-chip">✓ គ្មានពាណិជ្ជកម្មរំខាន</span>
+        </div>
+
+        <!-- VIP Pricing Plans -->
+        <div class="vip-plans-grid">
+          <div class="vip-plan-card">
+            <span class="vip-plan-tag" data-i18n="vipPlan1">កញ្ចប់ ១ ខែ</span>
+            <div class="vip-plan-price" id="vipPriceMonthly">$2 / 8,000៛</div>
+          </div>
+          <div class="vip-plan-card is-popular">
+            <span class="vip-plan-tag" data-i18n="vipPlan2">ពេញនិយម • ៣ ខែ</span>
+            <div class="vip-plan-price" id="vipPriceQuarterly">$5 / 20,000៛</div>
+          </div>
+          <div class="vip-plan-card">
+            <span class="vip-plan-tag" data-i18n="vipPlan3">សន្សំច្រើន • ១ ឆ្នាំ</span>
+            <div class="vip-plan-price" id="vipPriceYearly">$15 / 60,000៛</div>
+          </div>
+        </div>
+
+        <!-- Payment QR & Direct Contact -->
+        <div class="vip-pay-box">
+          <div id="vipQrWrap" class="vip-qr-wrap" hidden>
+            <img id="vipQrImg" alt="ABA KHQR Payment" />
+          </div>
+          <div class="vip-pay-info">
+            <p id="vipPaymentNote" class="vip-pay-note"></p>
+            <div class="vip-contact-btns">
+              <a id="vipContactFb" href="https://www.facebook.com/profile.php?id=61597156335354" target="_blank" rel="noopener noreferrer" class="btn btn-share-fb btn-sm">
+                <span>💬 ទិញ VIP តាម Facebook Page</span>
+              </a>
+              <a id="vipContactTg" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-share-tg btn-sm" hidden>
+                <span>✈️ ទិញ VIP តាម Telegram</span>
+              </a>
+              <span id="vipContactPhone" class="vip-phone-pill" hidden></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enter VIP Code Form -->
+        <form id="vipActivateForm" class="vip-activate-form">
+          <label for="vipCodeInput" class="vip-code-label" data-i18n="vipEnterCodeLabel">🔑 មានកូដ VIP រួចហើយ? បញ្ចូលកូដខាងក្រោមដើម្បីបើកភ្លាម៖</label>
+          <div class="vip-code-row">
+            <input type="text" id="vipCodeInput" class="input-field vip-code-input" placeholder="ឧ. KINO-7F3A-92B" autocomplete="off" required />
+            <button type="submit" class="btn btn-vip-gold" id="submitVipCodeBtn" data-i18n="vipActivateBtn">បើកសិទ្ធិ VIP</button>
+          </div>
+          <p id="vipActivateError" class="admin-login-error" hidden></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER VIP CODE & PRICING MANAGER MODAL (Owner Only) -->
+  <div id="vipAdminModal" class="modal-backdrop" hidden>
+    <div class="modal-card upload-modal-card" role="dialog" aria-modal="true" aria-labelledby="vipAdminHeading">
+      <div class="modal-header">
+        <div>
+          <h2 id="vipAdminHeading">👑 គ្រប់គ្រងសមាជិក VIP និងកូដ VIP (Owner)</h2>
+          <p class="modal-subtitle">បង្កើតកូដ VIP ផ្ញើឲ្យអតិថិជន, ដកហូតកូដ, និងកែតម្លៃ ឬរូប ABA KHQR របស់អ្នក។</p>
+        </div>
+        <button class="modal-close-inline" id="closeVipAdminModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="vip-admin-body">
+        <!-- 1. Generate New VIP Code -->
+        <form id="vipGenForm" class="vip-admin-section">
+          <h4>➕ បង្កើតកូដ VIP ថ្មី (១ ចុច)</h4>
+          <div class="form-grid-3">
+            <label class="form-field">
+              <span>ឈ្មោះអតិថិជន / កំណត់សម្គាល់</span>
+              <input type="text" id="vipGenLabel" class="input-field" placeholder="ឧ. Sokha - ABA $2" />
+            </label>
+            <label class="form-field">
+              <span>រយៈពេល VIP</span>
+              <select id="vipGenDays" class="input-field">
+                <option value="7">៧ ថ្ងៃ (1 Week)</option>
+                <option value="30" selected>៣០ ថ្ងៃ (1 Month)</option>
+                <option value="90">៩០ ថ្ងៃ (3 Months)</option>
+                <option value="365">៣៦៥ ថ្ងៃ (1 Year)</option>
+                <option value="0">អចិន្ត្រៃយ៍ (Lifetime)</option>
+              </select>
+            </label>
+            <label class="form-field">
+              <span>កូដផ្ទាល់ខ្លួន (ទុកទទេ=អូតូ)</span>
+              <input type="text" id="vipGenCustomCode" class="input-field" placeholder="ឧ. KINO-VIP01" />
+            </label>
+          </div>
+          <div class="vip-gen-actions">
+            <button type="submit" class="btn btn-vip-gold btn-sm" id="vipGenBtn">+ បង្កើតកូដ VIP</button>
+            <div id="vipGeneratedResult" class="vip-gen-result" hidden></div>
+          </div>
+        </form>
+
+        <!-- 2. Active VIP Codes List -->
+        <div class="vip-admin-section">
+          <div class="ep-manage-header">
+            <h4>📋 បញ្ជីកូដ VIP ទាំងអស់</h4>
+            <span class="ep-count" id="vipCodesCount">0</span>
+          </div>
+          <div id="vipCodesList" class="requests-list"></div>
+        </div>
+
+        <!-- 3. VIP Pricing, Free Episode Limit & ABA KHQR Settings -->
+        <form id="vipSettingsForm" class="vip-admin-section">
+          <h4>⚙️ កំណត់ចំនួនភាគ Free, តម្លៃ និងរូប ABA KHQR</h4>
+          <div class="form-grid-3">
+            <label class="form-field">
+              <span>ចំនួនភាគមើល Free</span>
+              <input type="number" id="vipSetFreeEps" class="input-field" min="0" max="20" value="2" />
+            </label>
+            <label class="form-field">
+              <span>តម្លៃ ១ ខែ</span>
+              <input type="text" id="vipSetMonthly" class="input-field" />
+            </label>
+            <label class="form-field">
+              <span>តម្លៃ ៣ ខែ</span>
+              <input type="text" id="vipSetQuarterly" class="input-field" />
+            </label>
+          </div>
+          <div class="form-grid-3">
+            <label class="form-field">
+              <span>តម្លៃ ១ ឆ្នាំ</span>
+              <input type="text" id="vipSetYearly" class="input-field" />
+            </label>
+            <label class="form-field">
+              <span>តំណ Telegram (ឧ. https://t.me/...)</span>
+              <input type="text" id="vipSetTg" class="input-field" placeholder="https://t.me/yourname" />
+            </label>
+            <label class="form-field">
+              <span>លេខទូរស័ព្ទទំនាក់ទំនង</span>
+              <input type="text" id="vipSetPhone" class="input-field" placeholder="012 345 678" />
+            </label>
+          </div>
+          <div class="form-grid-2">
+            <label class="form-field">
+              <span>ផ្ទុករូប ABA KHQR (JPG/PNG)</span>
+              <input type="file" id="vipSetQrFile" accept="image/*" class="input-field" />
+            </label>
+            <label class="form-field">
+              <span>ឬ តំណរូប QR URL</span>
+              <input type="text" id="vipSetQrUrl" class="input-field" placeholder="/assets/posters/..." />
+            </label>
+          </div>
+          <label class="form-field">
+            <span>សារណែនាំការបង់ប្រាក់</span>
+            <input type="text" id="vipSetNote" class="input-field" />
+          </label>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-glass" id="cancelVipAdminBtn">បិទ</button>
+            <button type="submit" class="btn btn-primary" id="vipSaveSettingsBtn">រក្សាទុកការកំណត់ VIP</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Back to Top Floating Button -->
   <button id="backToTopBtn" class="back-to-top-btn" aria-label="Back to top" title="Back to top" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>
@@ -1293,6 +1499,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/js/app.js?v=17" defer></script>
+  <script src="/js/app.js?v=18" defer></script>
 </body>
 </html>
