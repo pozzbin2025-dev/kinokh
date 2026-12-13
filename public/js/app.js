@@ -425,7 +425,7 @@ const GENRE_EN = {
 const state = {
   lang: localStorage.getItem('kinokh_lang') || 'km',
   subSize: localStorage.getItem('kinokh_sub_size') || 'md',
-  enhance2k: localStorage.getItem('kinokh_enhance_2k') !== '0',
+  brightCinema: localStorage.getItem('kinokh_bright_cinema') === '1',
   isAdmin: false,
   vip: {
     active: false,
@@ -2427,17 +2427,17 @@ function setupPlayerControls() {
   const v = els.videoPlayer;
   applySubtitleSize(state.subSize);
 
-  const applyEnhance2k = () => {
-    v.classList.toggle('enhance-2k', Boolean(state.enhance2k));
-    els.enhance2kBtn?.classList.toggle('active', Boolean(state.enhance2k));
+  const applyBrightCinema = () => {
+    v.classList.toggle('bright-cinema', Boolean(state.brightCinema));
+    els.enhance2kBtn?.classList.toggle('active', Boolean(state.brightCinema));
   };
-  applyEnhance2k();
+  applyBrightCinema();
   els.enhance2kBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
-    state.enhance2k = !state.enhance2k;
-    localStorage.setItem('kinokh_enhance_2k', state.enhance2k ? '1' : '0');
-    applyEnhance2k();
-    showPlayerOsd(state.enhance2k ? '✨ 2K Crisp: ON' : '2K Crisp: OFF');
+    state.brightCinema = !state.brightCinema;
+    localStorage.setItem('kinokh_bright_cinema', state.brightCinema ? '1' : '0');
+    applyBrightCinema();
+    showPlayerOsd(state.brightCinema ? '☀️ Bright Cinema: ON' : '🎬 Native Video: ON');
   });
 
   const togglePlay = () => {
