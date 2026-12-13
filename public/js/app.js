@@ -2528,8 +2528,8 @@ function setupPlayerControls() {
       if (isMissingLocalOnCloud) {
         els.playerFallbackMsg.textContent =
           state.lang === 'en'
-            ? 'This video points to a local PC file (/videos/) that is not hosted on Render. Click "Edit Video Links" to paste YouTube / Google Drive / Cloudflare R2 URLs!'
-            : 'វីដេអូនេះប្រើឯកសារ /videos/ ក្នុងកុំព្យូទ័រ (មិនមានលើ Server អនឡាញទេ)។ សូមចុច «✏️ ប្តូរតំណវីដេអូ» ដើម្បីបិទភ្ជាប់តំណ YouTube / Google Drive ឬ Cloudflare R2!';
+            ? 'Connecting to KinoKH Drive E: cinema server — please wait a moment and retry, or switch server.'
+            : 'កំពុងភ្ជាប់ទៅម៉ាស៊ីនមេវីដេអូ KinoKH (Drive E:) — សូមរង់ចាំបន្តិច រួចសាកល្បងម្ដងទៀត ឬចុចប្ដូរ Server!';
       } else {
         els.playerFallbackMsg.textContent =
           state.lang === 'en'
