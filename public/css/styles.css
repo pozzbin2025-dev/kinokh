@@ -4247,6 +4247,10 @@ select.select-input {
   width: 100%;
   justify-content: center;
   gap: 8px;
+  text-decoration: none;
+}
+a.footer-link-btn {
+  text-decoration: none;
 }
 .android-steps-card {
   padding: 14px 16px;
