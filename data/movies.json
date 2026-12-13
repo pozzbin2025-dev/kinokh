@@ -1,5 +1,130 @@
 [
   {
+    "id": "custom-cc77686b",
+    "titleKh": "一口氣看全集丨現代社畜穿成惡女王妃，憑現代頭腦逆風翻盤，順手收服冷面王爺！💕#古装 #仙侠 #权谋 #Chinese Drama #love #穿越 #爱情 #movie #drama (កាត់ជាភាគ)",
+    "titleEn": "一口氣看全集丨現代社畜穿成惡女王妃，憑現代頭腦逆風翻盤，順手收服冷面王爺！💕#古装 #仙侠 #权谋 #Chinese Drama #love #穿越 #爱情 #movie #drama (កាត់ជាភាគ)",
+    "type": "series",
+    "year": 2026,
+    "rating": 8.5,
+    "duration": "8 ភាគ (ចប់)",
+    "quality": "2K QHD",
+    "language": "និយាយខ្មែរ / Sub ខ្មែរ",
+    "genres": [
+      "សកម្មភាព",
+      "ផ្សងព្រេង"
+    ],
+    "director": "KinoKH Studio",
+    "cast": [
+      "តារាសម្ដែងល្បីៗ"
+    ],
+    "synopsisKh": "ភាពយន្តដ៏ជក់ចិត្ត និងគុណភាពច្បាស់កម្រិតខ្ពស់សម្រាប់ទស្សនាពេញអេក្រង់។",
+    "synopsisEn": "A captivating cinema experience in high definition.",
+    "poster": "/assets/posters/Chinese-Drama-love-movie-drama---Poster-mxllvvye.jpg",
+    "backdrop": "/assets/posters/Chinese-Drama-love-movie-drama---Poster-mxllvvye.jpg",
+    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-love-movie-drama-mxllv7gj.mp4",
+    "embedUrl": "",
+    "backupUrl": "",
+    "subtitles": [],
+    "episodes": [
+      {
+        "number": 1,
+        "titleKh": "ភាគទី 1",
+        "title": "Episode 1",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-love-movie-drama-mxllv7gj.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T08:52:31.086Z"
+      },
+      {
+        "number": 2,
+        "titleKh": "ភាគទី 2",
+        "title": "Episode 2",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-02---Chinese-Drama-love-movie-drama-mxllvcaf.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T08:52:36.393Z"
+      },
+      {
+        "number": 3,
+        "titleKh": "ភាគទី 3",
+        "title": "Episode 3",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03---Chinese-Drama-love-movie-drama-mxllvgdn.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T08:52:39.596Z"
+      },
+      {
+        "number": 4,
+        "titleKh": "ភាគទី 4",
+        "title": "Episode 4",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-04---Chinese-Drama-love-movie-drama-mxllvium.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T08:52:43.826Z"
+      },
+      {
+        "number": 5,
+        "titleKh": "ភាគទី 5",
+        "title": "Episode 5",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-05---Chinese-Drama-love-movie-drama-mxllvm43.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T08:52:47.043Z"
+      },
+      {
+        "number": 6,
+        "titleKh": "ភាគទី 6",
+        "title": "Episode 6",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-06---Chinese-Drama-love-movie-drama-mxllvolj.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T08:52:50.326Z"
+      },
+      {
+        "number": 7,
+        "titleKh": "ភាគទី 7",
+        "title": "Episode 7",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-07---Chinese-Drama-love-movie-drama-mxllvr4q.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T08:52:56.574Z"
+      },
+      {
+        "number": 8,
+        "titleKh": "ភាគទី 8 (ភាគបញ្ចប់)",
+        "title": "Episode 8 (Finale)",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-08---Chinese-Drama-love-movie-drama-mxllvvy8.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": true,
+        "createdAt": "2026-12-13T08:52:56.581Z"
+      }
+    ],
+    "completed": true,
+    "featured": true,
+    "trendingRank": null,
+    "views": 2,
+    "likes": 1,
+    "custom": true,
+    "createdAt": "2026-12-13T08:52:59.375Z",
+    "comments": []
+  },
+  {
     "id": "custom-a97c8466",
     "titleKh": "全集丨十八線演員一覺穿成砲灰公主，意外闖進冷面王爺的復仇大局，成了他唯一軟肋！💕#古装 #权谋 #短剧 #穿越 #全集 #一口气看完 #Chinese Drama #爽剧 (កាត់ជាភាគ)",
     "titleEn": "全集丨十八線演員一覺穿成砲灰公主，意外闖進冷面王爺的復仇大局，成了他唯一軟肋！💕#古装 #权谋 #短剧 #穿越 #全集 #一口气看完 #Chinese Drama #爽剧 (កាត់ជាភាគ)",
