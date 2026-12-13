@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=22" />
+  <link rel="stylesheet" href="/css/styles.css?v=23" />
 </head>
 <body>
   <!-- Lights-out ambient overlay -->
@@ -429,6 +429,7 @@
             <li><button class="footer-link-btn" data-footer-view="watchlist" data-i18n="navWatchlist">បញ្ជីខ្ញុំ</button></li>
             <li><button class="footer-link-btn" id="footerRequestBtn" data-i18n="requestMovieCta">🎬 ស្នើសុំរឿង</button></li>
             <li><button class="footer-link-btn" id="footerInstallAppBtn" data-i18n="installAndroidApp">📲 ដំឡើងកម្មវិធី Android</button></li>
+            <li><a class="footer-link-btn" href="/download/KinoKH.apk" download="KinoKH.apk" data-i18n="downloadApkLink">📥 ទាញយក KinoKH.apk</a></li>
             <li class="admin-only"><button class="footer-link-btn" data-footer-view="local" data-i18n="navLocal">បណ្ណាល័យក្នុងម៉ាស៊ីន</button></li>
             <li class="admin-only"><button class="footer-link-btn" id="footerUploadBtn" data-i18n="addMovie">បន្ថែមរឿង</button></li>
             <li class="admin-only"><button class="footer-link-btn" id="footerVipAdminBtn" data-i18n="vipManage">🔑 គ្រប់គ្រង VIP</button></li>
@@ -1580,17 +1581,22 @@
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary btn-lg android-install-cta" id="installAndroidNowBtn">
+        <a href="/download/KinoKH.apk" download="KinoKH.apk" class="btn btn-primary btn-lg android-install-cta" id="downloadApkBtn">
+          <span>📥</span>
+          <span data-i18n="downloadApkCta">ទាញយកឯកសារ KinoKH.apk (Android APK • 569 KB)</span>
+        </a>
+
+        <button type="button" class="btn btn-glass btn-lg android-install-cta" id="installAndroidNowBtn">
           <span>📲</span>
-          <span id="installAndroidNowLabel" data-i18n="installAndroidPrimary">ដំឡើងកម្មវិធី KinoKH ចូល Android ឥឡូវនេះ</span>
+          <span id="installAndroidNowLabel" data-i18n="installAndroidPrimary">ឬ ដំឡើងភ្លាមតាម Chrome (មិនបាច់ទាញ APK)</span>
         </button>
 
         <div class="android-steps-card" id="androidManualStepsCard">
-          <h4 data-i18n="androidStepsHeading">📋 របៀបដំឡើងលើ Chrome Android (ប្រសិនបើមិនលោតផ្ទាំងអូតូ)៖</h4>
+          <h4 data-i18n="androidStepsHeading">📋 របៀបដំឡើងលើទូរស័ព្ទ Android៖</h4>
           <ol class="android-steps-list">
-            <li data-i18n="androidStep1">បើប្រើតាម Facebook / Telegram សូមចុច <strong>⋮</strong> ឬ <strong>⋯</strong> រួចជ្រើស <strong>«បើកក្នុង Chrome (Open in Chrome)»</strong> ជាមុនសិន។</li>
-            <li data-i18n="androidStep2">នៅក្នុង Chrome សូមចុចប៊ូតុង <strong>⋮ (ម៉ឺនុយ ៣ ចំណុច)</strong> នៅជ្រុងខាងលើស្ដាំ។</li>
-            <li data-i18n="androidStep3">ចុច <strong>«Install app»</strong> ឬ <strong>«Add to Home screen (បន្ថែមទៅអេក្រង់ដើម)»</strong> → <strong>Install</strong> ជាការស្រេច!</li>
+            <li data-i18n="androidStep1"><strong>វិធីទី ១ (ងាយបំផុត • APK)៖</strong> ចុច <strong>«ទាញយកឯកសារ KinoKH.apk»</strong> ខាងលើ → បើកឯកសារ → ចុច <strong>Install (ឬ Install anyway)</strong>។</li>
+            <li data-i18n="androidStep2"><strong>វិធីទី ២ (តាម Chrome)៖</strong> បើប្រើ Chrome ចុច <strong>⋮</strong> នៅជ្រុងខាងលើស្ដាំ។</li>
+            <li data-i18n="androidStep3">ជ្រើស <strong>«Install app»</strong> ឬ <strong>«Add to Home screen»</strong> → <strong>Install</strong> ជាការស្រេច!</li>
           </ol>
           <div class="android-copy-row">
             <button type="button" class="btn btn-glass btn-sm" id="copyAppLinkBtn">📋 ចម្លងតំណ KinoKH ទៅបើកក្នុង Chrome</button>
@@ -1608,6 +1614,6 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/js/app.js?v=22" defer></script>
+  <script src="/js/app.js?v=23" defer></script>
 </body>
 </html>
