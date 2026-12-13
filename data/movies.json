@@ -6,7 +6,7 @@
     "type": "series",
     "year": 2026,
     "rating": 8.5,
-    "duration": "2 ភាគ",
+    "duration": "3 ភាគ",
     "quality": "2K QHD",
     "language": "និយាយខ្មែរ / Sub ខ្មែរ",
     "genres": [
@@ -46,6 +46,17 @@
         "embedUrl": "",
         "isFinale": false,
         "createdAt": "2026-12-13T16:49:53.514Z"
+      },
+      {
+        "number": 3,
+        "titleKh": "ភាគទី 3",
+        "title": "Episode 3",
+        "duration": "45m",
+        "videoUrl": "/videos/Multi-Sub-03-mxm3iqgq.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T17:07:03.378Z"
       }
     ],
     "completed": false,
