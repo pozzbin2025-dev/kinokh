@@ -1701,11 +1701,12 @@ body.watching .navbar {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   font-weight: 700;
   font-size: 0.98rem;
   min-width: 0;
   flex: 1;
+  overflow: hidden;
 }
 .watch-now-playing span:nth-child(2) {
   white-space: nowrap;
@@ -1731,6 +1732,9 @@ body.watching .navbar {
   font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Player Stage: 100% fits above the fold on 1440x900 and 1280x720! */
@@ -2265,6 +2269,8 @@ body.watching .navbar {
   border: 1px solid var(--border-subtle);
   padding: 3px 11px;
   border-radius: 99px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .ep-range-tabs {
@@ -3699,6 +3705,95 @@ select.select-input {
   }
   .trending-rank {
     font-size: 4.5rem;
+  }
+
+  /* Mobile Watch View Polish (Topbar, Subtitles & Controls) */
+  .watch-topbar {
+    height: 50px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .watch-topbar-left,
+  .watch-topbar-actions {
+    gap: 6px;
+  }
+  #backToCatalogBtn span,
+  #lightsOutBtn span {
+    display: none;
+  }
+  #backToCatalogBtn,
+  #lightsOutBtn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  #watchHeaderTitle {
+    display: none;
+  }
+  .watch-now-playing {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .ep-pill {
+    font-size: 0.72rem;
+    padding: 2px 9px;
+  }
+  .player-container:not(:fullscreen) .custom-subtitle-box {
+    bottom: 50px;
+    max-width: 92%;
+    padding: 3px 9px;
+    border-radius: 6px;
+    line-height: 1.35;
+  }
+  .player-container:not(:fullscreen) .custom-subtitle-box.sub-size-sm {
+    font-size: 0.7rem;
+  }
+  .player-container:not(:fullscreen) .custom-subtitle-box.sub-size-md {
+    font-size: 0.78rem;
+  }
+  .player-container:not(:fullscreen) .custom-subtitle-box.sub-size-lg {
+    font-size: 0.9rem;
+  }
+  .player-container:not(:fullscreen).controls-hidden .custom-subtitle-box {
+    bottom: 10px;
+  }
+  .center-play-btn {
+    width: 52px;
+    height: 52px;
+  }
+  .center-play-btn svg {
+    width: 24px;
+    height: 24px;
+  }
+  .player-controls {
+    padding: 24px 10px 8px;
+  }
+  .ctrl-btn {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 5px;
+  }
+  .ctrl-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+  .time-display {
+    font-size: 0.72rem;
+    margin-left: 3px;
+  }
+  .watch-body {
+    padding: 14px 12px 48px;
+    gap: 14px;
+  }
+  .episodes-panel,
+  .watch-info-card,
+  .comments-section,
+  .server-bar {
+    padding: 14px;
+  }
+  .panel-header h3 {
+    font-size: 0.96rem;
   }
 }
 
