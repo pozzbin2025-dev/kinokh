@@ -1,5 +1,130 @@
 [
   {
+    "id": "custom-ce0895ab",
+    "titleKh": "穿越荒年，全村吃糠咽菜！我靠米其林厨艺，带全家顿顿吃到扶墙走！🔥 #穿越 #古装 #逆袭 #权谋 #爽剧 #赵露思 #肖战 #love #movie #chinesedrama (កាត់ជាភាគ)",
+    "titleEn": "穿越荒年，全村吃糠咽菜！我靠米其林厨艺，带全家顿顿吃到扶墙走！🔥 #穿越 #古装 #逆袭 #权谋 #爽剧 #赵露思 #肖战 #love #movie #chinesedrama (កាត់ជាភាគ)",
+    "type": "series",
+    "year": 2026,
+    "rating": 8.5,
+    "duration": "8 ភាគ (ចប់)",
+    "quality": "FHD 1080p",
+    "language": "និយាយខ្មែរ / Sub ខ្មែរ",
+    "genres": [
+      "សកម្មភាព",
+      "ផ្សងព្រេង"
+    ],
+    "director": "KinoKH Studio",
+    "cast": [
+      "តារាសម្ដែងល្បីៗ"
+    ],
+    "synopsisKh": "ភាពយន្តដ៏ជក់ចិត្ត និងគុណភាពច្បាស់កម្រិតខ្ពស់សម្រាប់ទស្សនាពេញអេក្រង់។",
+    "synopsisEn": "A captivating cinema experience in high definition.",
+    "poster": "/assets/posters/love-movie-chinesedrama---Poster-mxlc32e0.jpg",
+    "backdrop": "/assets/posters/love-movie-chinesedrama---Poster-mxlc32e0.jpg",
+    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-movie-chinesedrama-mxlc30s3.mp4",
+    "embedUrl": "",
+    "backupUrl": "",
+    "subtitles": [],
+    "episodes": [
+      {
+        "number": 1,
+        "titleKh": "ភាគទី 1",
+        "title": "Episode 1",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-movie-chinesedrama-mxlc30s3.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T04:18:33.587Z"
+      },
+      {
+        "number": 2,
+        "titleKh": "ភាគទី 2",
+        "title": "Episode 2",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-02---love-movie-chinesedrama-mxlc3112.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T04:18:33.837Z"
+      },
+      {
+        "number": 3,
+        "titleKh": "ភាគទី 3",
+        "title": "Episode 3",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03---love-movie-chinesedrama-mxlc317z.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T04:18:34.062Z"
+      },
+      {
+        "number": 4,
+        "titleKh": "ភាគទី 4",
+        "title": "Episode 4",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-04---love-movie-chinesedrama-mxlc31e8.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T04:18:34.265Z"
+      },
+      {
+        "number": 5,
+        "titleKh": "ភាគទី 5",
+        "title": "Episode 5",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-05---love-movie-chinesedrama-mxlc31jv.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T04:18:34.459Z"
+      },
+      {
+        "number": 6,
+        "titleKh": "ភាគទី 6",
+        "title": "Episode 6",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-06---love-movie-chinesedrama-mxlc31p9.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T04:18:34.692Z"
+      },
+      {
+        "number": 7,
+        "titleKh": "ភាគទី 7",
+        "title": "Episode 7",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-07---love-movie-chinesedrama-mxlc31vs.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T04:18:34.888Z"
+      },
+      {
+        "number": 8,
+        "titleKh": "ភាគទី 8 (ភាគបញ្ចប់)",
+        "title": "Episode 8 (Finale)",
+        "duration": "45m",
+        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-08---love-movie-chinesedrama-mxlc3217.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": true,
+        "createdAt": "2026-12-13T04:18:35.349Z"
+      }
+    ],
+    "completed": true,
+    "featured": true,
+    "trendingRank": null,
+    "views": 2,
+    "likes": 1,
+    "custom": true,
+    "createdAt": "2026-12-13T04:18:35.445Z",
+    "comments": []
+  },
+  {
     "id": "custom-49c36fab",
     "titleKh": "អច្ឆរិយបុរសឆ្លងភព និងព្រះនាងម្ចាស់",
     "titleEn": "Legend of the Time-Traveling Genius & Princess",
@@ -183,7 +308,7 @@
     "completed": true,
     "featured": true,
     "trendingRank": 1,
-    "views": 6,
+    "views": 3,
     "likes": 1,
     "custom": true,
     "createdAt": "2026-12-12T19:08:38.808Z",
