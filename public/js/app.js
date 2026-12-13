@@ -203,6 +203,23 @@ const I18N = {
     vipActivateBtn: 'បើកសិទ្ធិ VIP',
     toastVipActivated: '🎉 អបអរសាទរ! អ្នកបានបើកសិទ្ធិ VIP ជោគជ័យហើយ!',
     toastVipLoggedOut: 'បានចាកចេញពីគណនី VIP ហើយ។',
+    appBtnShort: 'App',
+    installAndroidApp: '📲 ដំឡើងកម្មវិធី Android',
+    mobHome: 'ដើម',
+    mobSeries: 'រឿងភាគ',
+    mobSearch: 'ស្វែងរក',
+    mobSaved: 'បញ្ជីខ្ញុំ',
+    mobApp: 'App',
+    androidBannerTitle: 'ដំឡើងកម្មវិធី KinoKH Android',
+    androidBannerDesc: 'បើកមើលរឿងពេញអេក្រង់ រហ័សដូច App ពិតៗ!',
+    installNow: 'ដំឡើង',
+    androidModalTitle: 'កម្មវិធី KinoKH លើទូរស័ព្ទ Android',
+    androidModalSubtitle: 'ដំឡើងចូលទូរស័ព្ទក្នុង ២ វិនាទី — មើលរឿងពេញអេក្រង់គ្មានរបារ Browser!',
+    installAndroidPrimary: 'ដំឡើងកម្មវិធី KinoKH ចូល Android ឥឡូវនេះ',
+    androidStepsHeading: '📋 របៀបដំឡើងលើ Chrome Android (ប្រសិនបើមិនលោតផ្ទាំងអូតូ)៖',
+    androidStep1: 'បើប្រើតាម Facebook / Telegram សូមចុច ⋮ ឬ ⋯ រួចជ្រើស «បើកក្នុង Chrome (Open in Chrome)» ជាមុនសិន។',
+    androidStep2: 'នៅក្នុង Chrome សូមចុចប៊ូតុង ⋮ (ម៉ឺនុយ ៣ ចំណុច) នៅជ្រុងខាងលើស្ដាំ។',
+    androidStep3: 'ចុច «Install app» ឬ «Add to Home screen» → Install ជាការស្រេច!',
   },
   en: {
     navHome: 'Home',
@@ -404,6 +421,23 @@ const I18N = {
     vipActivateBtn: 'Activate VIP',
     toastVipActivated: '🎉 Welcome to KinoKH VIP! All episodes are now unlocked!',
     toastVipLoggedOut: 'Signed out of VIP membership.',
+    appBtnShort: 'App',
+    installAndroidApp: '📲 Install Android App',
+    mobHome: 'Home',
+    mobSeries: 'Series',
+    mobSearch: 'Search',
+    mobSaved: 'My List',
+    mobApp: 'App',
+    androidBannerTitle: 'Install KinoKH Android App',
+    androidBannerDesc: 'Watch movies fullscreen like a native Android app!',
+    installNow: 'Install',
+    androidModalTitle: 'KinoKH Android & Mobile App',
+    androidModalSubtitle: 'Install on your phone in 2 seconds — watch movies fullscreen without browser bars!',
+    installAndroidPrimary: 'Install KinoKH Android App Now',
+    androidStepsHeading: '📋 How to install on Android Chrome (if popup does not appear):',
+    androidStep1: 'If opened inside Facebook / Telegram, tap ⋮ and choose "Open in Chrome" first.',
+    androidStep2: 'In Chrome, tap the ⋮ (top-right menu) button.',
+    androidStep3: 'Tap "Install app" or "Add to Home screen" → Install!',
   },
 };
 
@@ -811,6 +845,26 @@ const els = {
 
   backToTopBtn: $('backToTopBtn'),
   toast: $('toast'),
+
+  // Android App / PWA Controls
+  openInstallAppBtn: $('openInstallAppBtn'),
+  footerInstallAppBtn: $('footerInstallAppBtn'),
+  mobileSearchToggleBtn: $('mobileSearchToggleBtn'),
+  mobileBottomNav: $('mobileBottomNav'),
+  mobileBottomSearchBtn: $('mobileBottomSearchBtn'),
+  mobileBottomAppBtn: $('mobileBottomAppBtn'),
+  mobileBottomAppLabel: $('mobileBottomAppLabel'),
+  mobileWatchlistBadge: $('mobileWatchlistBadge'),
+  androidInstallBanner: $('androidInstallBanner'),
+  androidBannerInstallBtn: $('androidBannerInstallBtn'),
+  androidBannerCloseBtn: $('androidBannerCloseBtn'),
+  androidAppModal: $('androidAppModal'),
+  closeAndroidAppModal: $('closeAndroidAppModal'),
+  androidAlreadyInstalledBox: $('androidAlreadyInstalledBox'),
+  installAndroidNowBtn: $('installAndroidNowBtn'),
+  installAndroidNowLabel: $('installAndroidNowLabel'),
+  androidManualStepsCard: $('androidManualStepsCard'),
+  copyAppLinkBtn: $('copyAppLinkBtn'),
 };
 
 // ==================== HELPERS & LOCALIZATION ====================
@@ -1699,7 +1753,12 @@ function renderLocalVideos() {
 }
 
 function updateWatchlistBadge() {
-  els.watchlistBadge.textContent = String(state.userState.watchlist.length);
+  const count = state.userState.watchlist.length;
+  els.watchlistBadge.textContent = String(count);
+  if (els.mobileWatchlistBadge) {
+    els.mobileWatchlistBadge.textContent = String(count);
+    els.mobileWatchlistBadge.hidden = count === 0;
+  }
 }
 
 function isEpisodeLocked(movie, epIndex) {
@@ -2756,9 +2815,12 @@ function setupPlayerControls() {
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      els.playerContainer.requestFullscreen?.().catch(() => {});
+      els.playerContainer.requestFullscreen?.().then(() => {
+        screen.orientation?.lock?.('landscape').catch(() => {});
+      }).catch(() => {});
     } else {
       document.exitFullscreen?.().catch(() => {});
+      screen.orientation?.unlock?.();
     }
   };
   els.fullscreenBtn.addEventListener('click', toggleFullscreen);
@@ -2766,6 +2828,7 @@ function setupPlayerControls() {
     const isFs = Boolean(document.fullscreenElement);
     if (els.iconFsEnter) els.iconFsEnter.hidden = isFs;
     if (els.iconFsExit) els.iconFsExit.hidden = !isFs;
+    if (!isFs) screen.orientation?.unlock?.();
   });
 
   // Lights Out
@@ -4424,7 +4487,10 @@ function setupNavigationAndEvents() {
   });
 
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('#searchBox')) els.searchDropdown.hidden = true;
+    if (!e.target.closest('#searchBox') && !e.target.closest('#mobileSearchToggleBtn') && !e.target.closest('#mobileBottomSearchBtn')) {
+      els.searchDropdown.hidden = true;
+      els.searchBox.classList.remove('mobile-open');
+    }
     if (!e.target.closest('.ctrl-menu-wrap')) {
       els.subtitleMenu.hidden = true;
       els.speedMenu.hidden = true;
@@ -4622,8 +4688,148 @@ function setActiveView(view) {
   els.navLinks.querySelectorAll('.nav-link').forEach((b) => {
     b.classList.toggle('active', b.dataset.view === view);
   });
+  els.mobileBottomNav?.querySelectorAll('[data-mob-view]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.mobView === view);
+  });
   renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==================== ANDROID APP / PWA INSTALL & MOBILE UX ====================
+let deferredInstallPrompt = null;
+
+function isStandaloneApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function openAndroidAppModal() {
+  if (!els.androidAppModal) return;
+  const installed = isStandaloneApp();
+  if (els.androidAlreadyInstalledBox) els.androidAlreadyInstalledBox.hidden = !installed;
+  if (els.installAndroidNowBtn) els.installAndroidNowBtn.hidden = installed;
+  if (els.androidManualStepsCard) els.androidManualStepsCard.hidden = installed;
+  els.androidAppModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeAndroidAppModal() {
+  if (!els.androidAppModal) return;
+  els.androidAppModal.hidden = true;
+  document.body.style.overflow = '';
+}
+
+async function triggerAndroidInstall() {
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice?.outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        if (els.androidInstallBanner) els.androidInstallBanner.hidden = true;
+        closeAndroidAppModal();
+        showToast(state.lang === 'en' ? 'KinoKH App installed on your phone!' : '🎉 កំពុងដំឡើងកម្មវិធី KinoKH ចូលទូរស័ព្ទ Android!');
+      }
+    } catch {
+      openAndroidAppModal();
+    }
+    return;
+  }
+  openAndroidAppModal();
+}
+
+function setupAndroidAppAndPwa() {
+  // Register Service Worker so Android Chrome treats KinoKH as an installable standalone app
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  const standalone = isStandaloneApp();
+  document.body.classList.toggle('is-standalone-app', standalone);
+
+  const toggleMobileSearch = () => {
+    if (!els.watchView.hidden) exitWatchView();
+    const open = els.searchBox.classList.toggle('mobile-open');
+    if (open) {
+      els.searchInput.focus();
+    } else {
+      els.searchDropdown.hidden = true;
+    }
+  };
+  els.mobileSearchToggleBtn?.addEventListener('click', toggleMobileSearch);
+  els.mobileBottomSearchBtn?.addEventListener('click', toggleMobileSearch);
+
+  els.mobileBottomNav?.querySelectorAll('[data-mob-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!els.watchView.hidden) exitWatchView();
+      els.searchBox.classList.remove('mobile-open');
+      setActiveView(btn.dataset.mobView);
+    });
+  });
+
+  if (standalone && els.mobileBottomAppLabel) {
+    els.mobileBottomAppLabel.textContent = state.lang === 'en' ? 'Request' : 'ស្នើរឿង';
+  }
+  els.mobileBottomAppBtn?.addEventListener('click', () => {
+    if (isStandaloneApp()) {
+      openRequestModal();
+    } else {
+      openAndroidAppModal();
+    }
+  });
+
+  els.openInstallAppBtn?.addEventListener('click', openAndroidAppModal);
+  els.footerInstallAppBtn?.addEventListener('click', openAndroidAppModal);
+  els.closeAndroidAppModal?.addEventListener('click', closeAndroidAppModal);
+  els.androidAppModal?.addEventListener('click', (e) => {
+    if (e.target === els.androidAppModal) closeAndroidAppModal();
+  });
+
+  els.installAndroidNowBtn?.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      await triggerAndroidInstall();
+    } else {
+      showToast(
+        state.lang === 'en'
+          ? 'Tap Chrome menu (⋮) → Install app / Add to Home screen!'
+          : 'សូមចុច ⋮ នៅខាងលើស្ដាំ Chrome រួចជ្រើស «Install app»!'
+      );
+    }
+  });
+
+  els.androidBannerInstallBtn?.addEventListener('click', triggerAndroidInstall);
+  els.androidBannerCloseBtn?.addEventListener('click', () => {
+    sessionStorage.setItem('kinokh_hide_android_banner', '1');
+    if (els.androidInstallBanner) els.androidInstallBanner.hidden = true;
+  });
+
+  els.copyAppLinkBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.origin);
+      showToast(state.lang === 'en' ? 'Link copied! Paste into Chrome on Android.' : 'បានចម្លងតំណ! សូមយកទៅបើកក្នុង Chrome លើទូរស័ព្ទ Android។');
+    } catch {
+      showToast(window.location.origin);
+    }
+  });
+
+  // Show subtle bottom install banner on mobile web browsers until dismissed or installed
+  const isMobileBrowser = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  if (isMobileBrowser && !standalone && sessionStorage.getItem('kinokh_hide_android_banner') !== '1') {
+    if (els.androidInstallBanner) els.androidInstallBanner.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (els.androidInstallBanner && !isStandaloneApp() && sessionStorage.getItem('kinokh_hide_android_banner') !== '1') {
+      els.androidInstallBanner.hidden = false;
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (els.androidInstallBanner) els.androidInstallBanner.hidden = true;
+    closeAndroidAppModal();
+  });
 }
 
 async function init() {
@@ -4636,6 +4842,7 @@ async function init() {
   setupVipModal();
   setupVipAdminModal();
   setupAdminAuth();
+  setupAndroidAppAndPwa();
 
   await loadData();
   applyLanguage();
