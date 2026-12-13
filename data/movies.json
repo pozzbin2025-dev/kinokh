@@ -1591,14 +1591,21 @@
       },
       {
         "number": 9,
-        "titleKh": "ភាគទី 9",
-        "title": "Episode 9",
+        "titleKh": "ភាគទី 9 (និយាយខ្មែរ AI)",
+        "title": "Episode 9 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-09-mxld42ky.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a24ad13e-ep09.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-09-mxld42ky.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T04:47:22.721Z"
+        "createdAt": "2026-12-13T04:47:22.721Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a24ad13e-ep9-km.vtt"
+          }
+        ]
       },
       {
         "number": 10,
