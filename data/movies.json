@@ -6,7 +6,7 @@
     "type": "series",
     "year": 2026,
     "rating": 8.5,
-    "duration": "3 ភាគ",
+    "duration": "4 ភាគ",
     "quality": "2K QHD",
     "language": "និយាយខ្មែរ / Sub ខ្មែរ",
     "genres": [
@@ -57,6 +57,17 @@
         "embedUrl": "",
         "isFinale": false,
         "createdAt": "2026-12-13T17:07:03.378Z"
+      },
+      {
+        "number": 4,
+        "titleKh": "ភាគទី 4",
+        "title": "Episode 4",
+        "duration": "45m",
+        "videoUrl": "/videos/Multi-Sub-04-mxm43n66.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-13T17:23:08.649Z"
       }
     ],
     "completed": false,
