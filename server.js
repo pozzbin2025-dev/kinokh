@@ -41,9 +41,14 @@ const githubSyncState = {
   queue: Promise.resolve(),
 };
 const ADMIN_COOKIE_NAME = 'kinokh_admin';
+const VIP_COOKIE_NAME = 'kinokh_vip';
 const ADMIN_SECRET = crypto
   .createHash('sha256')
   .update(`kinokh-owner-session:${ADMIN_PASSWORD}`)
+  .digest('hex');
+const VIP_SECRET = crypto
+  .createHash('sha256')
+  .update(`kinokh-vip-session:${ADMIN_PASSWORD}`)
   .digest('hex');
 
 const loginAttempts = new Map(); // ip -> { count, resetAt }
@@ -108,6 +113,7 @@ const POSTERS_DIR = path.join(PUBLIC_DIR, 'assets', 'posters');
 const MOVIES_FILE = path.join(DATA_DIR, 'movies.json');
 const STATE_FILE = path.join(DATA_DIR, 'user-state.json');
 const REQUESTS_FILE = path.join(DATA_DIR, 'requests.json');
+const VIP_FILE = path.join(DATA_DIR, 'vip-data.json');
 
 // Ensure directories exist
 for (const dir of [PUBLIC_DIR, DATA_DIR, VIDEOS_DIR, POSTERS_DIR]) {
@@ -698,6 +704,17 @@ async function syncMoviesFromGithubOnStart() {
         }
       }
     }
+    const vipUrl = `https://api.github.com/repos/${GITHUB_REPO}/contents/data/vip-data.json?ref=${encodeURIComponent(GITHUB_BRANCH)}`;
+    const vRes = await fetch(vipUrl, { headers: githubHeaders() });
+    if (vRes.ok) {
+      const vData = await vRes.json();
+      if (vData.content) {
+        const parsedVip = JSON.parse(Buffer.from(vData.content, 'base64').toString('utf8'));
+        if (parsedVip && typeof parsedVip === 'object') {
+          writeJsonSafe(VIP_FILE, parsedVip);
+        }
+      }
+    }
   } catch (err) {
     githubSyncState.lastError = err.message;
     console.error('[GitHub Boot Sync Warning]', err.message);
@@ -810,6 +827,142 @@ function saveMovieRequests(list) {
   }
 }
 
+const DEFAULT_VIP_SETTINGS = {
+  priceMonthly: '$2 / 8,000៛ (១ ខែ)',
+  priceQuarterly: '$5 / 20,000៛ (៣ ខែ)',
+  priceYearly: '$15 / 60,000៛ (១ ឆ្នាំ)',
+  facebookUrl: 'https://www.facebook.com/profile.php?id=61597156335354',
+  telegramUrl: '',
+  phone: '',
+  qrImageUrl: '',
+  paymentNoteKh: 'ទាក់ទងទិញកូដ VIP តាម Facebook Page ឬស្កេន QR ខាងក្រោម រួចបញ្ចូលកូដ VIP ដើម្បីមើលគ្រប់ភាគរហូតដល់ចប់ភ្លាមៗ!',
+};
+
+function getVipData() {
+  const raw = readJsonSafe(VIP_FILE, null);
+  return {
+    freeEpisodes: Number.isFinite(Number(raw?.freeEpisodes)) ? Math.max(0, Number(raw.freeEpisodes)) : 2,
+    settings: { ...DEFAULT_VIP_SETTINGS, ...(raw?.settings || {}) },
+    codes: Array.isArray(raw?.codes) ? raw.codes : [],
+  };
+}
+
+function saveVipData(data, commitMsg = 'Update VIP codes & settings') {
+  writeJsonSafe(VIP_FILE, data);
+  if (githubSyncState.enabled) {
+    githubSyncState.queue = githubSyncState.queue.then(async () => {
+      try {
+        await githubUpsertFile(
+          'data/vip-data.json',
+          Buffer.from(JSON.stringify(data, null, 2), 'utf8'),
+          commitMsg
+        );
+      } catch (err) {
+        console.error('[GitHub VIP Sync Error]', err.message);
+      }
+    });
+  }
+}
+
+function generateVipCodeString() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const part = (n) =>
+    Array.from(crypto.randomBytes(n))
+      .map((b) => chars[b % chars.length])
+      .join('');
+  return `KINO-${part(4)}-${part(4)}`;
+}
+
+function createVipToken(code, expMs) {
+  const payload = `vip.${code}.${expMs}`;
+  const sig = crypto.createHmac('sha256', VIP_SECRET).update(payload).digest('hex');
+  return `${payload}.${sig}`;
+}
+
+function getVipSession(req) {
+  const vipData = getVipData();
+  const admin = isAdminRequest(req);
+  if (admin) {
+    return {
+      active: true,
+      isOwner: true,
+      code: 'OWNER',
+      label: 'Owner Unlimited',
+      expiresAt: 0,
+      freeEpisodes: vipData.freeEpisodes,
+      settings: vipData.settings,
+    };
+  }
+  try {
+    const cookies = parseCookies(req);
+    const token = cookies[VIP_COOKIE_NAME];
+    if (token) {
+      const parts = token.split('.');
+      if (parts.length === 4 && parts[0] === 'vip') {
+        const code = parts[1];
+        const expMs = Number(parts[2]);
+        const payload = `${parts[0]}.${parts[1]}.${parts[2]}`;
+        const expected = crypto.createHmac('sha256', VIP_SECRET).update(payload).digest('hex');
+        const a = Buffer.from(parts[3], 'utf8');
+        const b = Buffer.from(expected, 'utf8');
+        if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+          const rec = vipData.codes.find((c) => c.code === code && !c.revoked);
+          if (rec) {
+            const effectiveExp = rec.expiresAt ? new Date(rec.expiresAt).getTime() : expMs;
+            if (!effectiveExp || Date.now() < effectiveExp) {
+              return {
+                active: true,
+                isOwner: false,
+                code: rec.code,
+                label: rec.label || 'VIP Member',
+                expiresAt: effectiveExp || 0,
+                freeEpisodes: vipData.freeEpisodes,
+                settings: vipData.settings,
+              };
+            }
+          }
+        }
+      }
+    }
+  } catch {
+    // ignore invalid vip cookie
+  }
+  return {
+    active: false,
+    isOwner: false,
+    code: '',
+    label: '',
+    expiresAt: 0,
+    freeEpisodes: vipData.freeEpisodes,
+    settings: vipData.settings,
+  };
+}
+
+function maskMoviesForAccess(movies, hasFullAccess, freeEpisodes = 2) {
+  if (hasFullAccess) return movies;
+  return movies.map((m) => {
+    if (!Array.isArray(m.episodes) || m.episodes.length <= freeEpisodes) return m;
+    return {
+      ...m,
+      episodes: m.episodes.map((ep, idx) => {
+        if (idx < freeEpisodes) return { ...ep, locked: false };
+        return {
+          number: ep.number || idx + 1,
+          titleKh: ep.titleKh || `ភាគទី ${ep.number || idx + 1}`,
+          title: ep.title || `Episode ${ep.number || idx + 1}`,
+          duration: ep.duration || '30m',
+          isFinale: Boolean(ep.isFinale),
+          locked: true,
+          videoUrl: '',
+          backupUrl: '',
+          embedUrl: '',
+          subtitles: [],
+        };
+      }),
+    };
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     res._acceptsGzip = String(req.headers['accept-encoding'] || '').includes('gzip');
@@ -878,6 +1031,161 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/auth/logout' && req.method === 'POST') {
       res.setHeader('Set-Cookie', `${ADMIN_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
       sendJson(res, 200, { ok: true, isAdmin: false });
+      return;
+    }
+
+    // --- VIP ROUTES (Free EP 1-2, VIP EP 3+ Unlock!) ---
+    if (pathname === '/api/vip/activate' && req.method === 'POST') {
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+      const now = Date.now();
+      const recLimit = loginAttempts.get(`vip:${ip}`) || { count: 0, resetAt: now + 5 * 60 * 1000 };
+      if (now > recLimit.resetAt) {
+        recLimit.count = 0;
+        recLimit.resetAt = now + 5 * 60 * 1000;
+      }
+      if (recLimit.count >= 15) {
+        sendJson(res, 429, { error: 'សាកល្បងច្រើនដងពេក សូមរង់ចាំ ៥ នាទី។' });
+        return;
+      }
+
+      const body = await readJsonBody(req);
+      const rawCode = String(body.code || '').trim().toUpperCase();
+      if (!rawCode) {
+        sendJson(res, 400, { error: 'សូមបញ្ចូលកូដ VIP របស់អ្នក!' });
+        return;
+      }
+
+      const vipData = getVipData();
+      const match = vipData.codes.find((c) => c.code === rawCode && !c.revoked);
+      if (!match) {
+        recLimit.count += 1;
+        loginAttempts.set(`vip:${ip}`, recLimit);
+        sendJson(res, 404, { error: 'កូដ VIP មិនត្រឹមត្រូវ ឬត្រូវបានដកហូត! សូមពិនិត្យម្តងទៀត ឬទាក់ទងទិញ VIP។' });
+        return;
+      }
+
+      if (match.expiresAt && Date.now() > new Date(match.expiresAt).getTime()) {
+        sendJson(res, 403, { error: 'កូដ VIP នេះបានផុតកំណត់ហើយ! សូមបន្តកញ្ចប់ VIP ថ្មី។' });
+        return;
+      }
+
+      // First activation sets expiry clock based on durationDays (0 = lifetime)
+      if (!match.activatedAt) {
+        match.activatedAt = new Date().toISOString();
+        const days = Number(match.durationDays) || 0;
+        if (days > 0) {
+          match.expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+        }
+      }
+      match.usedCount = (match.usedCount || 0) + 1;
+      match.lastUsedAt = new Date().toISOString();
+      saveVipData(vipData, `Activate VIP code ${match.code}`);
+
+      const expMs = match.expiresAt ? new Date(match.expiresAt).getTime() : 0;
+      const maxAgeSec = expMs ? Math.max(60, Math.floor((expMs - Date.now()) / 1000)) : 31536000;
+      const token = createVipToken(match.code, expMs);
+      const isHttps = String(req.headers['x-forwarded-proto'] || '').includes('https');
+      const cookieFlags = [
+        `${VIP_COOKIE_NAME}=${encodeURIComponent(token)}`,
+        'Path=/',
+        'HttpOnly',
+        'SameSite=Lax',
+        `Max-Age=${maxAgeSec}`,
+        isHttps ? 'Secure' : '',
+      ]
+        .filter(Boolean)
+        .join('; ');
+
+      res.setHeader('Set-Cookie', cookieFlags);
+      sendJson(res, 200, {
+        ok: true,
+        vip: {
+          active: true,
+          isOwner: false,
+          code: match.code,
+          label: match.label || 'VIP Member',
+          expiresAt: expMs,
+          freeEpisodes: vipData.freeEpisodes,
+          settings: vipData.settings,
+        },
+      });
+      return;
+    }
+
+    if (pathname === '/api/vip/logout' && req.method === 'POST') {
+      res.setHeader('Set-Cookie', `${VIP_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+
+    if (pathname === '/api/vip/admin' && req.method === 'GET') {
+      if (!requireAdmin(req, res)) return;
+      sendJson(res, 200, getVipData());
+      return;
+    }
+
+    if (pathname === '/api/vip/codes' && req.method === 'POST') {
+      if (!requireAdmin(req, res)) return;
+      const body = await readJsonBody(req);
+      const vipData = getVipData();
+      let code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24);
+      if (!code) {
+        code = generateVipCodeString();
+        while (vipData.codes.some((c) => c.code === code)) {
+          code = generateVipCodeString();
+        }
+      } else if (vipData.codes.some((c) => c.code === code)) {
+        sendJson(res, 409, { error: 'កូដ VIP នេះមានរួចហើយ!' });
+        return;
+      }
+      const durationDays = Math.max(0, Number(body.durationDays ?? 30) || 0);
+      const item = {
+        code,
+        label: String(body.label || 'VIP Member').trim().slice(0, 60) || 'VIP Member',
+        durationDays,
+        createdAt: new Date().toISOString(),
+        activatedAt: null,
+        expiresAt: null,
+        usedCount: 0,
+        revoked: false,
+      };
+      vipData.codes.unshift(item);
+      saveVipData(vipData, `Create VIP code ${code}`);
+      sendJson(res, 201, { item, vipData });
+      return;
+    }
+
+    const vipDelMatch = /^\/api\/vip\/codes\/([^/]+)$/.exec(pathname);
+    if (vipDelMatch && req.method === 'DELETE') {
+      if (!requireAdmin(req, res)) return;
+      const targetCode = decodeURIComponent(vipDelMatch[1]).toUpperCase();
+      const vipData = getVipData();
+      vipData.codes = vipData.codes.filter((c) => c.code !== targetCode);
+      saveVipData(vipData, `Delete VIP code ${targetCode}`);
+      sendJson(res, 200, { ok: true, vipData });
+      return;
+    }
+
+    if (pathname === '/api/vip/settings' && req.method === 'PUT') {
+      if (!requireAdmin(req, res)) return;
+      const body = await readJsonBody(req);
+      const vipData = getVipData();
+      if (body.freeEpisodes !== undefined) {
+        vipData.freeEpisodes = Math.max(0, Math.min(20, Number(body.freeEpisodes) || 2));
+      }
+      vipData.settings = {
+        ...vipData.settings,
+        ...(body.priceMonthly !== undefined ? { priceMonthly: String(body.priceMonthly).trim() } : {}),
+        ...(body.priceQuarterly !== undefined ? { priceQuarterly: String(body.priceQuarterly).trim() } : {}),
+        ...(body.priceYearly !== undefined ? { priceYearly: String(body.priceYearly).trim() } : {}),
+        ...(body.facebookUrl !== undefined ? { facebookUrl: String(body.facebookUrl).trim() } : {}),
+        ...(body.telegramUrl !== undefined ? { telegramUrl: String(body.telegramUrl).trim() } : {}),
+        ...(body.phone !== undefined ? { phone: String(body.phone).trim() } : {}),
+        ...(body.qrImageUrl !== undefined ? { qrImageUrl: String(body.qrImageUrl).trim() } : {}),
+        ...(body.paymentNoteKh !== undefined ? { paymentNoteKh: String(body.paymentNoteKh).trim() } : {}),
+      };
+      saveVipData(vipData, 'Update VIP pricing & payment settings');
+      sendJson(res, 200, { ok: true, vipData });
       return;
     }
 
@@ -974,11 +1282,13 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/movies' && req.method === 'GET') {
-      const movies = getMovies();
       const admin = isAdminRequest(req);
+      const vip = getVipSession(req);
+      const movies = maskMoviesForAccess(getMovies(), admin || vip.active, vip.freeEpisodes);
       sendJson(res, 200, {
         movies,
         isAdmin: admin,
+        vip,
         localVideos: admin ? getLocalVideos() : [],
         localFolders: admin ? getLocalFolders() : [],
         runtime: {
@@ -1279,7 +1589,9 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (!action && req.method === 'GET') {
-        sendJson(res, 200, { movie: movies[idx] });
+        const vip = getVipSession(req);
+        const [masked] = maskMoviesForAccess([movies[idx]], isAdminRequest(req) || vip.active, vip.freeEpisodes);
+        sendJson(res, 200, { movie: masked, vip });
         return;
       }
 
