@@ -1,0 +1,25 @@
+{
+  "freeEpisodes": 2,
+  "settings": {
+    "priceMonthly": "$2 / 8,000៛ (១ ខែ)",
+    "priceQuarterly": "$5 / 20,000៛ (៣ ខែ)",
+    "priceYearly": "$15 / 60,000៛ (១ ឆ្នាំ)",
+    "facebookUrl": "https://www.facebook.com/profile.php?id=61597156335354",
+    "telegramUrl": "",
+    "phone": "",
+    "qrImageUrl": "",
+    "paymentNoteKh": "ទាក់ទងទិញកូដ VIP តាម Facebook Page ឬស្កេន QR ខាងក្រោម រួចបញ្ចូលកូដ VIP ដើម្បីមើលគ្រប់ភាគរហូតដល់ចប់ភ្លាមៗ!"
+  },
+  "codes": [
+    {
+      "code": "TEST-VIP-001",
+      "label": "Test",
+      "durationDays": 7,
+      "createdAt": "2026-12-13T06:51:03.272Z",
+      "activatedAt": null,
+      "expiresAt": null,
+      "usedCount": 0,
+      "revoked": false
+    }
+  ]
+}
