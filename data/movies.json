@@ -6,7 +6,7 @@
     "type": "series",
     "year": 2026,
     "rating": 8.5,
-    "duration": "11 ភាគ",
+    "duration": "12 ភាគ",
     "quality": "2K QHD",
     "language": "និយាយខ្មែរ / Sub ខ្មែរ",
     "genres": [
@@ -145,6 +145,17 @@
         "embedUrl": "",
         "isFinale": false,
         "createdAt": "2026-12-14T09:12:17.317Z"
+      },
+      {
+        "number": 12,
+        "titleKh": "ភាគទី 12",
+        "title": "Episode 12",
+        "duration": "45m",
+        "videoUrl": "/videos/Multi-Sub-12-mxn4012l.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-14T10:09:28.896Z"
       }
     ],
     "completed": false,
