@@ -104,6 +104,18 @@ function requireAdmin(req, res) {
   return false;
 }
 
+function isAuthorizedAdmin(req) {
+  if (isAdminRequest(req)) return true;
+  const hdrPass = req.headers['x-admin-password'];
+  return Boolean(hdrPass && safeComparePassword(hdrPass, ADMIN_PASSWORD));
+}
+
+function requireAdminOrHeader(req, res) {
+  if (isAuthorizedAdmin(req)) return true;
+  sendJson(res, 401, { error: 'Owner authentication required' });
+  return false;
+}
+
 function safeComparePassword(input, expected) {
   const a = crypto.createHash('sha256').update(String(input || '')).digest();
   const b = crypto.createHash('sha256').update(String(expected || '')).digest();
@@ -1223,6 +1235,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (pathname === '/api/admin/video-origin' && req.method === 'GET') {
+      if (!requireAdminOrHeader(req, res)) return;
+      sendJson(res, 200, { ok: true, videoOrigin: runtimeVideoOrigin });
+      return;
+    }
+
     if (pathname === '/api/admin/video-origin' && req.method === 'POST') {
       const body = await readJsonBody(req);
       const authed = isAdminRequest(req) || (body.password && safeComparePassword(body.password, ADMIN_PASSWORD));
@@ -1801,9 +1819,9 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Raw binary video upload -> Cloudflare R2 (if configured) OR e:\server\videos\
+    // Raw binary video upload -> Cloudflare R2 OR forward to Server PC OR local videos\
     if (pathname === '/api/upload/video' && req.method === 'POST') {
-      if (!requireAdmin(req, res)) return;
+      if (!requireAdminOrHeader(req, res)) return;
       const rawName = decodeURIComponent(req.headers['x-file-name'] || 'movie.mp4');
       const ext = path.extname(rawName).toLowerCase();
       if (!VIDEO_EXTS.has(ext)) {
@@ -1824,6 +1842,54 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
+      // Forward video uploads from Render directly to the connected Server PC!
+      if (IS_CLOUD_EPHEMERAL && runtimeVideoOrigin) {
+        try {
+          const targetUrl = new URL('/api/upload/video', runtimeVideoOrigin);
+          const client = targetUrl.protocol === 'https:' ? https : http;
+          const headers = {
+            'x-admin-password': ADMIN_PASSWORD,
+            'x-file-name': encodeURIComponent(rawName),
+            'content-type': req.headers['content-type'] || 'application/octet-stream',
+          };
+          if (req.headers['content-length']) {
+            headers['content-length'] = req.headers['content-length'];
+          }
+          const proxyReq = client.request(
+            {
+              protocol: targetUrl.protocol,
+              hostname: targetUrl.hostname,
+              port: targetUrl.port || (targetUrl.protocol === 'https:' ? 443 : 80),
+              method: 'POST',
+              path: targetUrl.pathname,
+              headers,
+            },
+            (proxyRes) => {
+              const chunks = [];
+              proxyRes.on('data', (c) => chunks.push(c));
+              proxyRes.on('end', () => {
+                const bodyText = Buffer.concat(chunks).toString('utf8');
+                res.writeHead(proxyRes.statusCode || 502, {
+                  'Content-Type': proxyRes.headers['content-type'] || 'application/json; charset=utf-8',
+                  'Cache-Control': 'no-cache',
+                });
+                res.end(bodyText);
+              });
+            }
+          );
+          proxyReq.on('error', (err) => {
+            if (!res.headersSent) {
+              sendJson(res, 502, { error: `Server PC upload bridge error: ${err.message}` });
+            }
+          });
+          req.on('error', () => proxyReq.destroy());
+          req.pipe(proxyReq);
+        } catch (err) {
+          sendJson(res, 502, { error: `Forward failed: ${err.message}` });
+        }
+        return;
+      }
+
       const targetPath = path.join(VIDEOS_DIR, safeName);
       const ws = fs.createWriteStream(targetPath);
 
@@ -1837,6 +1903,49 @@ const server = http.createServer(async (req, res) => {
       });
       ws.on('error', (err) => {
         sendJson(res, 500, { error: `Upload failed: ${err.message}` });
+      });
+      return;
+    }
+
+    // Receive exact asset file pushed from Admin/Coding PC -> Server PC (videos/, posters/, subtitles/)
+    if (pathname === '/api/admin/receive-asset' && req.method === 'POST') {
+      if (!requireAdminOrHeader(req, res)) return;
+      const relRaw = decodeURIComponent(String(req.headers['x-target-path'] || '')).replace(/\\/g, '/').replace(/^\/+/, '');
+      const allowedRoots = [
+        { prefix: 'videos/', dir: VIDEOS_DIR },
+        { prefix: 'public/assets/posters/', dir: POSTERS_DIR },
+        { prefix: 'public/assets/subtitles/', dir: path.join(PUBLIC_DIR, 'assets', 'subtitles') },
+      ];
+      const matched = allowedRoots.find((r) => relRaw.startsWith(r.prefix));
+      if (!matched) {
+        sendJson(res, 400, { error: 'Invalid x-target-path. Must start with videos/, public/assets/posters/, or public/assets/subtitles/' });
+        return;
+      }
+      const subRel = relRaw.slice(matched.prefix.length);
+      if (!subRel || subRel.includes('..')) {
+        sendJson(res, 400, { error: 'Invalid relative asset path' });
+        return;
+      }
+      const targetPath = path.normalize(path.join(matched.dir, subRel));
+      if (!isWithinDir(targetPath, matched.dir)) {
+        sendJson(res, 403, { error: 'Forbidden path' });
+        return;
+      }
+      fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+      const tmpPath = `${targetPath}.incoming.tmp`;
+      const ws = fs.createWriteStream(tmpPath);
+      req.pipe(ws);
+      ws.on('finish', () => {
+        try {
+          fs.renameSync(tmpPath, targetPath);
+          sendJson(res, 201, { ok: true, path: relRaw });
+        } catch (err) {
+          sendJson(res, 500, { error: err.message });
+        }
+      });
+      ws.on('error', (err) => {
+        fs.rmSync(tmpPath, { force: true });
+        sendJson(res, 500, { error: `Asset write failed: ${err.message}` });
       });
       return;
     }
