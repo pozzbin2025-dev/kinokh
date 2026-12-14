@@ -21,20 +21,33 @@
     "synopsisEn": "A captivating cinema experience in high definition.",
     "poster": "/assets/posters/Multi-Sub-01---Poster-mxm1vbie.jpg",
     "backdrop": "/assets/posters/Multi-Sub-01---Poster-mxm1vbie.jpg",
-    "videoUrl": "/videos/Multi-Sub-01-mxm1ske3.mp4",
+    "videoUrl": "/videos/khmer-dub-custom-143d3326-ep01.mp4",
     "embedUrl": "",
-    "backupUrl": "",
-    "subtitles": [],
+    "backupUrl": "/videos/Multi-Sub-01-mxm1ske3.mp4",
+    "subtitles": [
+      {
+        "lang": "km",
+        "label": "ភាសាខ្មែរ (Khmer Sub)",
+        "src": "/videos/custom-143d3326-ep1-km.vtt"
+      }
+    ],
     "episodes": [
       {
         "number": 1,
-        "titleKh": "ភាគទី ១",
-        "title": "Episode 1",
+        "titleKh": "ភាគទី 1 (និយាយខ្មែរ AI)",
+        "title": "Episode 1 (Khmer AI Dub)",
         "duration": "1h 55m",
-        "videoUrl": "/videos/Multi-Sub-01-mxm1ske3.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-143d3326-ep01.mp4",
+        "backupUrl": "/videos/Multi-Sub-01-mxm1ske3.mp4",
         "embedUrl": "",
-        "isFinale": false
+        "isFinale": false,
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-143d3326-ep1-km.vtt"
+          }
+        ]
       },
       {
         "number": 2,
