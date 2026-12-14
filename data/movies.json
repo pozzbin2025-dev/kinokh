@@ -6,7 +6,7 @@
     "type": "series",
     "year": 2026,
     "rating": 8.5,
-    "duration": "9 ភាគ",
+    "duration": "10 ភាគ",
     "quality": "2K QHD",
     "language": "និយាយខ្មែរ / Sub ខ្មែរ",
     "genres": [
@@ -123,6 +123,17 @@
         "embedUrl": "",
         "isFinale": false,
         "createdAt": "2026-12-14T06:57:15.565Z"
+      },
+      {
+        "number": 10,
+        "titleKh": "ភាគទី 10",
+        "title": "Episode 10",
+        "duration": "45m",
+        "videoUrl": "/videos/Multi-Sub-10-mxmyqs5p.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-14T07:42:41.922Z"
       }
     ],
     "completed": false,
@@ -2207,7 +2218,7 @@
     "completed": true,
     "featured": true,
     "trendingRank": 2,
-    "views": 3,
+    "views": 5,
     "likes": 1,
     "custom": true,
     "createdAt": "2026-12-13T04:47:31.867Z",
