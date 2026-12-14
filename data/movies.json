@@ -2602,14 +2602,21 @@
       },
       {
         "number": 11,
-        "titleKh": "ភាគទី 11",
-        "title": "Episode 11",
+        "titleKh": "ភាគទី 11 (និយាយខ្មែរ AI)",
+        "title": "Episode 11 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-11---love-kiss-movie-drama-Chinese-Drama-mxksfjis.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-49c36fab-ep11.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-11---love-kiss-movie-drama-Chinese-Drama-mxksfjis.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T19:08:34.210Z"
+        "createdAt": "2026-12-12T19:08:34.210Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-49c36fab-ep11-km.vtt"
+          }
+        ]
       },
       {
         "number": 12,
