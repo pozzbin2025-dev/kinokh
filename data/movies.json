@@ -6,7 +6,7 @@
     "type": "series",
     "year": 2026,
     "rating": 8.5,
-    "duration": "11 ភាគ",
+    "duration": "12 ភាគ (ចប់)",
     "quality": "2K QHD",
     "language": "និយាយខ្មែរ / Sub ខ្មែរ",
     "genres": [
@@ -145,9 +145,20 @@
         "embedUrl": "",
         "isFinale": false,
         "createdAt": "2026-12-14T09:12:17.317Z"
+      },
+      {
+        "number": 12,
+        "titleKh": "ភាគទី 12 (ភាគបញ្ចប់)",
+        "title": "Ep 12: Finale",
+        "duration": "45m",
+        "videoUrl": "/videos/Multi-Sub-12-mxn3x7ki.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": true,
+        "createdAt": "2026-12-14T10:07:20.605Z"
       }
     ],
-    "completed": false,
+    "completed": true,
     "featured": true,
     "trendingRank": null,
     "views": 3,
