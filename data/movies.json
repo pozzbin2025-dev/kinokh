@@ -2447,14 +2447,21 @@
       },
       {
         "number": 3,
-        "titleKh": "ភាគទី 3",
-        "title": "Episode 3",
+        "titleKh": "ភាគទី 3 (និយាយខ្មែរ AI)",
+        "title": "Episode 3 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03---love-kiss-movie-drama-Chinese-Drama-mxksef00.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-49c36fab-ep03.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03---love-kiss-movie-drama-Chinese-Drama-mxksef00.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T19:07:40.234Z"
+        "createdAt": "2026-12-12T19:07:40.234Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-49c36fab-ep3-km.vtt"
+          }
+        ]
       },
       {
         "number": 4,
