@@ -6,7 +6,7 @@
     "type": "series",
     "year": 2026,
     "rating": 8.5,
-    "duration": "6 ភាគ",
+    "duration": "7 ភាគ",
     "quality": "2K QHD",
     "language": "និយាយខ្មែរ / Sub ខ្មែរ",
     "genres": [
@@ -90,6 +90,17 @@
         "embedUrl": "",
         "isFinale": false,
         "createdAt": "2026-12-13T17:57:05.237Z"
+      },
+      {
+        "number": 7,
+        "titleKh": "ភាគទី 7",
+        "title": "Episode 7",
+        "duration": "45m",
+        "videoUrl": "/videos/Multi-Sub-07-mxmu8sbi.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-14T05:36:21.244Z"
       }
     ],
     "completed": false,
