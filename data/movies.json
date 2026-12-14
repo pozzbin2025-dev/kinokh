@@ -6,7 +6,7 @@
     "type": "series",
     "year": 2026,
     "rating": 8.5,
-    "duration": "7 ភាគ",
+    "duration": "8 ភាគ",
     "quality": "2K QHD",
     "language": "និយាយខ្មែរ / Sub ខ្មែរ",
     "genres": [
@@ -101,6 +101,17 @@
         "embedUrl": "",
         "isFinale": false,
         "createdAt": "2026-12-14T05:36:21.244Z"
+      },
+      {
+        "number": 8,
+        "titleKh": "ភាគទី 8",
+        "title": "Episode 8",
+        "duration": "45m",
+        "videoUrl": "/videos/Multi-Sub-08-mxmvk13j.mp4",
+        "backupUrl": "",
+        "embedUrl": "",
+        "isFinale": false,
+        "createdAt": "2026-12-14T06:13:04.489Z"
       }
     ],
     "completed": false,
