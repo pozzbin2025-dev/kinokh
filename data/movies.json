@@ -2212,14 +2212,21 @@
       },
       {
         "number": 16,
-        "titleKh": "ភាគទី 16 (ភាគបញ្ចប់)",
-        "title": "Episode 16 (Finale)",
+        "titleKh": "ភាគទី 16 (និយាយខ្មែរ AI • ភាគបញ្ចប់)",
+        "title": "Episode 16 (Khmer AI Dub • Finale)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-16-mxld48rb.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a24ad13e-ep16.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-16-mxld48rb.mp4",
         "embedUrl": "",
         "isFinale": true,
-        "createdAt": "2026-12-13T04:47:31.320Z"
+        "createdAt": "2026-12-13T04:47:31.320Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a24ad13e-ep16-km.vtt"
+          }
+        ]
       }
     ],
     "completed": true,
