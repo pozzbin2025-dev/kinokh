@@ -51,14 +51,21 @@
       },
       {
         "number": 2,
-        "titleKh": "ភាគទី 2",
-        "title": "Episode 2",
+        "titleKh": "ភាគទី 2 (និយាយខ្មែរ AI)",
+        "title": "Episode 2 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/Multi-Sub-02-mxm2uy0c.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-143d3326-ep02.mp4",
+        "backupUrl": "/videos/Multi-Sub-02-mxm2uy0c.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T16:49:53.514Z"
+        "createdAt": "2026-12-13T16:49:53.514Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-143d3326-ep2-km.vtt"
+          }
+        ]
       },
       {
         "number": 3,
