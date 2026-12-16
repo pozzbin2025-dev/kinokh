@@ -87,14 +87,21 @@
       },
       {
         "number": 4,
-        "titleKh": "ភាគទី 4",
-        "title": "Episode 4",
+        "titleKh": "ភាគទី 4 (និយាយខ្មែរ AI)",
+        "title": "Episode 4 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/Multi-Sub-04-mxm43n66.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-143d3326-ep04.mp4",
+        "backupUrl": "/videos/Multi-Sub-04-mxm43n66.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T17:23:08.649Z"
+        "createdAt": "2026-12-13T17:23:08.649Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-143d3326-ep4-km.vtt"
+          }
+        ]
       },
       {
         "number": 5,
