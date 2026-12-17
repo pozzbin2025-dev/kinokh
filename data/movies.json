@@ -195,14 +195,21 @@
       },
       {
         "number": 10,
-        "titleKh": "ភាគទី 10",
-        "title": "Episode 10",
+        "titleKh": "ភាគទី 10 (និយាយខ្មែរ AI)",
+        "title": "Episode 10 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/Multi-Sub-10-mxmyqs5p.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-143d3326-ep10.mp4",
+        "backupUrl": "/videos/Multi-Sub-10-mxmyqs5p.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-14T07:42:41.922Z"
+        "createdAt": "2026-12-14T07:42:41.922Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-143d3326-ep10-km.vtt"
+          }
+        ]
       },
       {
         "number": 11,
