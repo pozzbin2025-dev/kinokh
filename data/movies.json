@@ -677,14 +677,21 @@
       },
       {
         "number": 13,
-        "titleKh": "ភាគទី 13",
-        "title": "Episode 13",
+        "titleKh": "ភាគទី 13 (និយាយខ្មែរ AI)",
+        "title": "Episode 13 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-13-mxlzvcrn.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-5c4c87af-ep13.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-13-mxlzvcrn.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T15:24:28.198Z"
+        "createdAt": "2026-12-13T15:24:28.198Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-5c4c87af-ep13-km.vtt"
+          }
+        ]
       },
       {
         "number": 14,
