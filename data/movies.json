@@ -713,14 +713,21 @@
       },
       {
         "number": 15,
-        "titleKh": "ភាគទី 15",
-        "title": "Episode 15",
+        "titleKh": "ភាគទី 15 (និយាយខ្មែរ AI)",
+        "title": "Episode 15 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-15-mxlzvfhx.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-5c4c87af-ep15.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-15-mxlzvfhx.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T15:24:31.890Z"
+        "createdAt": "2026-12-13T15:24:31.890Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-5c4c87af-ep15-km.vtt"
+          }
+        ]
       },
       {
         "number": 16,
