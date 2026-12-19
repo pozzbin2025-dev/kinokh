@@ -749,14 +749,21 @@
       },
       {
         "number": 17,
-        "titleKh": "ភាគទី 17",
-        "title": "Episode 17",
+        "titleKh": "ភាគទី 17 (និយាយខ្មែរ AI)",
+        "title": "Episode 17 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-17-mxlzvibx.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-5c4c87af-ep17.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-17-mxlzvibx.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T15:24:34.931Z"
+        "createdAt": "2026-12-13T15:24:34.931Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-5c4c87af-ep17-km.vtt"
+          }
+        ]
       },
       {
         "number": 18,
