@@ -1074,21 +1074,34 @@
     "synopsisEn": "A captivating cinema experience in high definition.",
     "poster": "/assets/posters/love-kiss-movie-drama---Poster-mxlqiho6.jpg",
     "backdrop": "/assets/posters/love-kiss-movie-drama---Poster-mxlqiho6.jpg",
-    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-kiss-movie-drama-mxlqg04d.mp4",
+    "videoUrl": "/videos/khmer-dub-custom-a20b0a84-ep01.mp4",
     "embedUrl": "",
-    "backupUrl": "",
-    "subtitles": [],
+    "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-kiss-movie-drama-mxlqg04d.mp4",
+    "subtitles": [
+      {
+        "lang": "km",
+        "label": "ភាសាខ្មែរ (Khmer Sub)",
+        "src": "/videos/custom-a20b0a84-ep1-km.vtt"
+      }
+    ],
     "episodes": [
       {
         "number": 1,
-        "titleKh": "ភាគទី 1",
-        "title": "Episode 1",
+        "titleKh": "ភាគទី 1 (និយាយខ្មែរ AI)",
+        "title": "Episode 1 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-kiss-movie-drama-mxlqg04d.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a20b0a84-ep01.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-kiss-movie-drama-mxlqg04d.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T11:01:01.579Z"
+        "createdAt": "2026-12-13T11:01:01.579Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a20b0a84-ep1-km.vtt"
+          }
+        ]
       },
       {
         "number": 2,
