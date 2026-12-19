@@ -900,14 +900,21 @@
       },
       {
         "number": 5,
-        "titleKh": "ភាគទី 5",
-        "title": "Episode 5",
+        "titleKh": "ភាគទី 5 (និយាយខ្មែរ AI)",
+        "title": "Episode 5 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-05---Chinese-Drama-mxltwg7p.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-ba439a50-ep05.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-05---Chinese-Drama-mxltwg7p.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T12:37:23.811Z"
+        "createdAt": "2026-12-13T12:37:23.811Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-ba439a50-ep5-km.vtt"
+          }
+        ]
       },
       {
         "number": 6,
