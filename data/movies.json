@@ -815,21 +815,34 @@
     "synopsisEn": "A captivating cinema experience in high definition.",
     "poster": "/assets/posters/Chinese-Drama---Poster-mxltwyao.jpg",
     "backdrop": "/assets/posters/Chinese-Drama---Poster-mxltwyao.jpg",
-    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-mxltw7xe.mp4",
+    "videoUrl": "/videos/khmer-dub-custom-ba439a50-ep01.mp4",
     "embedUrl": "",
-    "backupUrl": "",
-    "subtitles": [],
+    "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-mxltw7xe.mp4",
+    "subtitles": [
+      {
+        "lang": "km",
+        "label": "ភាសាខ្មែរ (Khmer Sub)",
+        "src": "/videos/custom-ba439a50-ep1-km.vtt"
+      }
+    ],
     "episodes": [
       {
         "number": 1,
-        "titleKh": "ភាគទី 1",
-        "title": "Episode 1",
+        "titleKh": "ភាគទី 1 (និយាយខ្មែរ AI)",
+        "title": "Episode 1 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-mxltw7xe.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-ba439a50-ep01.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-mxltw7xe.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T12:37:12.080Z"
+        "createdAt": "2026-12-13T12:37:12.080Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-ba439a50-ep1-km.vtt"
+          }
+        ]
       },
       {
         "number": 2,
