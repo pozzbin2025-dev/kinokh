@@ -767,14 +767,21 @@
       },
       {
         "number": 18,
-        "titleKh": "ភាគទី 18 (ភាគបញ្ចប់)",
-        "title": "Episode 18 (Finale)",
+        "titleKh": "ភាគទី 18 (និយាយខ្មែរ AI • ភាគបញ្ចប់)",
+        "title": "Episode 18 (Khmer AI Dub • Finale)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-18-mxlzvjee.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-5c4c87af-ep18.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-18-mxlzvjee.mp4",
         "embedUrl": "",
         "isFinale": true,
-        "createdAt": "2026-12-13T15:24:35.480Z"
+        "createdAt": "2026-12-13T15:24:35.480Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-5c4c87af-ep18-km.vtt"
+          }
+        ]
       }
     ],
     "completed": true,
