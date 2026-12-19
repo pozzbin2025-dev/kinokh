@@ -1159,14 +1159,21 @@
       },
       {
         "number": 5,
-        "titleKh": "ភាគទី 5",
-        "title": "Episode 5",
+        "titleKh": "ភាគទី 5 (និយាយខ្មែរ AI)",
+        "title": "Episode 5 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-05---love-kiss-movie-drama-mxlqhm31.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a20b0a84-ep05.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-05---love-kiss-movie-drama-mxlqhm31.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T11:02:04.617Z"
+        "createdAt": "2026-12-13T11:02:04.617Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a20b0a84-ep5-km.vtt"
+          }
+        ]
       },
       {
         "number": 6,
