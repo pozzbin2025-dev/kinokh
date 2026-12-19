@@ -954,14 +954,21 @@
       },
       {
         "number": 8,
-        "titleKh": "ភាគទី 8",
-        "title": "Episode 8",
+        "titleKh": "ភាគទី 8 (និយាយខ្មែរ AI)",
+        "title": "Episode 8 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-08---Chinese-Drama-mxltwotb.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-ba439a50-ep08.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-08---Chinese-Drama-mxltwotb.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T12:37:33.371Z"
+        "createdAt": "2026-12-13T12:37:33.371Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-ba439a50-ep8-km.vtt"
+          }
+        ]
       },
       {
         "number": 9,
