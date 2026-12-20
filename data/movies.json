@@ -1480,14 +1480,21 @@
       },
       {
         "number": 2,
-        "titleKh": "ភាគទី 2",
-        "title": "Episode 2",
+        "titleKh": "ភាគទី 2 (និយាយខ្មែរ AI)",
+        "title": "Episode 2 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-02---Chinese-Drama-love-movie-drama-mxllvcaf.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-cc77686b-ep02.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-02---Chinese-Drama-love-movie-drama-mxllvcaf.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:52:36.393Z"
+        "createdAt": "2026-12-13T08:52:36.393Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-cc77686b-ep2-km.vtt"
+          }
+        ]
       },
       {
         "number": 3,
