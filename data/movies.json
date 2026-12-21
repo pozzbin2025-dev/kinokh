@@ -1570,14 +1570,21 @@
       },
       {
         "number": 7,
-        "titleKh": "ភាគទី 7",
-        "title": "Episode 7",
+        "titleKh": "ភាគទី 7 (និយាយខ្មែរ AI)",
+        "title": "Episode 7 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-07---Chinese-Drama-love-movie-drama-mxllvr4q.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-cc77686b-ep07.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-07---Chinese-Drama-love-movie-drama-mxllvr4q.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:52:56.574Z"
+        "createdAt": "2026-12-13T08:52:56.574Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-cc77686b-ep7-km.vtt"
+          }
+        ]
       },
       {
         "number": 8,
