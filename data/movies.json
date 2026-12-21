@@ -1534,14 +1534,21 @@
       },
       {
         "number": 5,
-        "titleKh": "ភាគទី 5",
-        "title": "Episode 5",
+        "titleKh": "ភាគទី 5 (និយាយខ្មែរ AI)",
+        "title": "Episode 5 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-05---Chinese-Drama-love-movie-drama-mxllvm43.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-cc77686b-ep05.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-05---Chinese-Drama-love-movie-drama-mxllvm43.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:52:47.043Z"
+        "createdAt": "2026-12-13T08:52:47.043Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-cc77686b-ep5-km.vtt"
+          }
+        ]
       },
       {
         "number": 6,
