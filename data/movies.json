@@ -1637,21 +1637,34 @@
     "synopsisEn": "An ordinary actress wakes up as a cannon-fodder princess caught in a cold prince's deadly revenge scheme—unexpectedly becoming the one softness in his heart.",
     "poster": "/assets/posters/Chinese-Drama---Poster-mxlkxrnx.jpg",
     "backdrop": "/assets/posters/Chinese-Drama---Poster-mxlkxrnx.jpg",
-    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-mxlkx4b8.mp4",
+    "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep01.mp4",
     "embedUrl": "",
-    "backupUrl": "",
-    "subtitles": [],
+    "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-mxlkx4b8.mp4",
+    "subtitles": [
+      {
+        "lang": "km",
+        "label": "ភាសាខ្មែរ (Khmer Sub)",
+        "src": "/videos/custom-a97c8466-ep1-km.vtt"
+      }
+    ],
     "episodes": [
       {
         "number": 1,
-        "titleKh": "ភាគទី 1",
-        "title": "Episode 1",
+        "titleKh": "ភាគទី 1 (និយាយខ្មែរ AI)",
+        "title": "Episode 1 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-mxlkx4b8.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep01.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Chinese-Drama-mxlkx4b8.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:25:55.116Z"
+        "createdAt": "2026-12-13T08:25:55.116Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a97c8466-ep1-km.vtt"
+          }
+        ]
       },
       {
         "number": 2,
