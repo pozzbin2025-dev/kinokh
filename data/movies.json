@@ -1866,14 +1866,21 @@
       },
       {
         "number": 13,
-        "titleKh": "ភាគទី 13",
-        "title": "Episode 13",
+        "titleKh": "ភាគទី 13 (និយាយខ្មែរ AI)",
+        "title": "Episode 13 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-13---Chinese-Drama-mxlkxcsj.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep13.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-13---Chinese-Drama-mxlkxcsj.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:26:06.793Z"
+        "createdAt": "2026-12-13T08:26:06.793Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a97c8466-ep13-km.vtt"
+          }
+        ]
       },
       {
         "number": 14,
