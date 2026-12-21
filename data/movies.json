@@ -1848,14 +1848,21 @@
       },
       {
         "number": 12,
-        "titleKh": "ភាគទី 12",
-        "title": "Episode 12",
+        "titleKh": "ភាគទី 12 (និយាយខ្មែរ AI)",
+        "title": "Episode 12 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-12---Chinese-Drama-mxlkxbyc.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep12.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-12---Chinese-Drama-mxlkxbyc.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:26:05.440Z"
+        "createdAt": "2026-12-13T08:26:05.440Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a97c8466-ep12-km.vtt"
+          }
+        ]
       },
       {
         "number": 13,
