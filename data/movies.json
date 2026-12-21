@@ -1516,14 +1516,21 @@
       },
       {
         "number": 4,
-        "titleKh": "ភាគទី 4",
-        "title": "Episode 4",
+        "titleKh": "ភាគទី 4 (និយាយខ្មែរ AI)",
+        "title": "Episode 4 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-04---Chinese-Drama-love-movie-drama-mxllvium.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-cc77686b-ep04.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-04---Chinese-Drama-love-movie-drama-mxllvium.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:52:43.826Z"
+        "createdAt": "2026-12-13T08:52:43.826Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-cc77686b-ep4-km.vtt"
+          }
+        ]
       },
       {
         "number": 5,
