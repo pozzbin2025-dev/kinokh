@@ -1884,14 +1884,21 @@
       },
       {
         "number": 14,
-        "titleKh": "ភាគទី 14",
-        "title": "Episode 14",
+        "titleKh": "ភាគទី 14 (និយាយខ្មែរ AI)",
+        "title": "Episode 14 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-14---Chinese-Drama-mxlkxdu8.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep14.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-14---Chinese-Drama-mxlkxdu8.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:26:07.993Z"
+        "createdAt": "2026-12-13T08:26:07.993Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a97c8466-ep14-km.vtt"
+          }
+        ]
       },
       {
         "number": 15,
