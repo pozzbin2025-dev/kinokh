@@ -2046,14 +2046,21 @@
       },
       {
         "number": 23,
-        "titleKh": "ភាគទី 23",
-        "title": "Episode 23",
+        "titleKh": "ភាគទី 23 (និយាយខ្មែរ AI)",
+        "title": "Episode 23 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-23---Chinese-Drama-mxlkxl3o.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep23.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-23---Chinese-Drama-mxlkxl3o.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:26:16.887Z"
+        "createdAt": "2026-12-13T08:26:16.887Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a97c8466-ep23-km.vtt"
+          }
+        ]
       },
       {
         "number": 24,
