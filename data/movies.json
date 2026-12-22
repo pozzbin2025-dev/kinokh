@@ -1992,14 +1992,21 @@
       },
       {
         "number": 20,
-        "titleKh": "ភាគទី 20",
-        "title": "Episode 20",
+        "titleKh": "ភាគទី 20 (និយាយខ្មែរ AI)",
+        "title": "Episode 20 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-20---Chinese-Drama-mxlkxiea.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep20.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-20---Chinese-Drama-mxlkxiea.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:26:13.361Z"
+        "createdAt": "2026-12-13T08:26:13.361Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a97c8466-ep20-km.vtt"
+          }
+        ]
       },
       {
         "number": 21,
