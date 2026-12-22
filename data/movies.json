@@ -2118,14 +2118,21 @@
       },
       {
         "number": 27,
-        "titleKh": "ភាគទី 27",
-        "title": "Episode 27",
+        "titleKh": "ភាគទី 27 (និយាយខ្មែរ AI)",
+        "title": "Episode 27 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-27---Chinese-Drama-mxlkxo5k.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep27.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-27---Chinese-Drama-mxlkxo5k.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:26:20.843Z"
+        "createdAt": "2026-12-13T08:26:20.843Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a97c8466-ep27-km.vtt"
+          }
+        ]
       },
       {
         "number": 28,
