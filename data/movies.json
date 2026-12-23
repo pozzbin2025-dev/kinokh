@@ -2414,14 +2414,21 @@
       },
       {
         "number": 10,
-        "titleKh": "ភាគទី 10 (ភាគបញ្ចប់)",
-        "title": "Episode 10 (Finale)",
+        "titleKh": "ភាគទី 10 (និយាយខ្មែរ AI • ភាគបញ្ចប់)",
+        "title": "Episode 10 (Khmer AI Dub • Finale)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-10---movie-drama-mxli8vfz.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-59138a39-ep10.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-10---movie-drama-mxli8vfz.mp4",
         "embedUrl": "",
         "isFinale": true,
-        "createdAt": "2026-12-13T07:11:04.387Z"
+        "createdAt": "2026-12-13T07:11:04.387Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-59138a39-ep10-km.vtt"
+          }
+        ]
       }
     ],
     "completed": true,
