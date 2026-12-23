@@ -10,16 +10,5 @@
     "qrImageUrl": "/assets/posters/photo_2026-12-13_23-42-41-mxm3mqqn.jpg",
     "paymentNoteKh": "ទាក់ទងទិញកូដ VIP តាម Facebook Page ឬស្កេន QR ខាងក្រោម រួចបញ្ចូលកូដ VIP ដើម្បីមើលគ្រប់ភាគរហូតដល់ចប់ភ្លាមៗ!"
   },
-  "codes": [
-    {
-      "code": "KINO-HX5M-E6SF",
-      "label": "2",
-      "durationDays": 30,
-      "createdAt": "2026-12-23T17:32:20.160Z",
-      "activatedAt": null,
-      "expiresAt": null,
-      "usedCount": 0,
-      "revoked": false
-    }
-  ]
+  "codes": []
 }
