@@ -2239,21 +2239,34 @@
     "synopsisEn": "Forced into a royal marriage as a scorned consort, a brilliant miracle doctor uses her extraordinary medical skills to overturn her fate and win the heart of the cold-faced prince.",
     "poster": "/assets/posters/movie-drama---Poster-mxli8vrj.jpg",
     "backdrop": "/assets/posters/movie-drama---Poster-mxli8vrj.jpg",
-    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---movie-drama-mxli8j4y.mp4",
+    "videoUrl": "/videos/khmer-dub-custom-59138a39-ep01.mp4",
     "embedUrl": "",
-    "backupUrl": "",
-    "subtitles": [],
+    "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---movie-drama-mxli8j4y.mp4",
+    "subtitles": [
+      {
+        "lang": "km",
+        "label": "ភាសាខ្មែរ (Khmer Sub)",
+        "src": "/videos/custom-59138a39-ep1-km.vtt"
+      }
+    ],
     "episodes": [
       {
         "number": 1,
-        "titleKh": "ភាគទី 1",
-        "title": "Episode 1",
+        "titleKh": "ភាគទី 1 (និយាយខ្មែរ AI)",
+        "title": "Episode 1 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---movie-drama-mxli8j4y.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-59138a39-ep01.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---movie-drama-mxli8j4y.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T07:10:52.533Z"
+        "createdAt": "2026-12-13T07:10:52.533Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-59138a39-ep1-km.vtt"
+          }
+        ]
       },
       {
         "number": 2,
