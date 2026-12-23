@@ -2154,14 +2154,21 @@
       },
       {
         "number": 29,
-        "titleKh": "ភាគទី 29",
-        "title": "Episode 29",
+        "titleKh": "ភាគទី 29 (និយាយខ្មែរ AI)",
+        "title": "Episode 29 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-29---Chinese-Drama-mxlkxp5f.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep29.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-29---Chinese-Drama-mxlkxp5f.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T08:26:23.228Z"
+        "createdAt": "2026-12-13T08:26:23.228Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a97c8466-ep29-km.vtt"
+          }
+        ]
       },
       {
         "number": 30,
