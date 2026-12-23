@@ -2190,14 +2190,21 @@
       },
       {
         "number": 31,
-        "titleKh": "ភាគទី 31 (ភាគបញ្ចប់)",
-        "title": "Episode 31 (Finale)",
+        "titleKh": "ភាគទី 31 (និយាយខ្មែរ AI • ភាគបញ្ចប់)",
+        "title": "Episode 31 (Khmer AI Dub • Finale)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-31---Chinese-Drama-mxlkxrd7.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a97c8466-ep31.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-31---Chinese-Drama-mxlkxrd7.mp4",
         "embedUrl": "",
         "isFinale": true,
-        "createdAt": "2026-12-13T08:26:24.715Z"
+        "createdAt": "2026-12-13T08:26:24.715Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a97c8466-ep31-km.vtt"
+          }
+        ]
       }
     ],
     "completed": true,
