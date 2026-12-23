@@ -12,6 +12,16 @@
   },
   "codes": [
     {
+      "code": "KINO-HX5M-E6SF",
+      "label": "2",
+      "durationDays": 30,
+      "createdAt": "2026-12-23T17:32:20.160Z",
+      "activatedAt": null,
+      "expiresAt": null,
+      "usedCount": 0,
+      "revoked": false
+    },
+    {
       "code": "KINO-ADCC-WZJH",
       "label": "VIP Member",
       "durationDays": 7,
