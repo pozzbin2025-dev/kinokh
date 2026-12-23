@@ -20,17 +20,6 @@
       "expiresAt": null,
       "usedCount": 0,
       "revoked": false
-    },
-    {
-      "code": "KINO-ADCC-WZJH",
-      "label": "VIP Member",
-      "durationDays": 7,
-      "createdAt": "2026-12-13T11:22:39.782Z",
-      "activatedAt": "2026-12-13T11:36:55.872Z",
-      "expiresAt": "2026-12-20T11:36:55.872Z",
-      "usedCount": 1,
-      "revoked": false,
-      "lastUsedAt": "2026-12-13T11:36:55.872Z"
     }
   ]
 }
