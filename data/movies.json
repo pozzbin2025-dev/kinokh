@@ -2463,21 +2463,34 @@
     "synopsisEn": "Forced to marry into a distant empire in place of a princess, a young female physician expects a terrifying monster emperor—only to discover he is an extraordinarily handsome and devoted ruler.",
     "poster": "/assets/posters/movie-drama---Poster-mxlgz2m0.jpg",
     "backdrop": "/assets/posters/movie-drama---Poster-mxlgz2m0.jpg",
-    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---movie-drama-mxlgyqfe.mp4",
+    "videoUrl": "/videos/khmer-dub-custom-b2750182-ep01.mp4",
     "embedUrl": "",
-    "backupUrl": "",
-    "subtitles": [],
+    "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---movie-drama-mxlgyqfe.mp4",
+    "subtitles": [
+      {
+        "lang": "km",
+        "label": "ភាសាខ្មែរ (Khmer Sub)",
+        "src": "/videos/custom-b2750182-ep1-km.vtt"
+      }
+    ],
     "episodes": [
       {
         "number": 1,
-        "titleKh": "ភាគទី 1",
-        "title": "Episode 1",
+        "titleKh": "ភាគទី 1 (និយាយខ្មែរ AI)",
+        "title": "Episode 1 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---movie-drama-mxlgyqfe.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-b2750182-ep01.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---movie-drama-mxlgyqfe.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T06:35:12.347Z"
+        "createdAt": "2026-12-13T06:35:12.347Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-b2750182-ep1-km.vtt"
+          }
+        ]
       },
       {
         "number": 2,
