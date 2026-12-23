@@ -2288,14 +2288,21 @@
       },
       {
         "number": 3,
-        "titleKh": "ភាគទី 3",
-        "title": "Episode 3",
+        "titleKh": "ភាគទី 3 (និយាយខ្មែរ AI)",
+        "title": "Episode 3 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03---movie-drama-mxli8oaq.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-59138a39-ep03.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03---movie-drama-mxli8oaq.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T07:10:56.396Z"
+        "createdAt": "2026-12-13T07:10:56.396Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-59138a39-ep3-km.vtt"
+          }
+        ]
       },
       {
         "number": 4,
