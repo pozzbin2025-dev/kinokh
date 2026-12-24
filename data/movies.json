@@ -2656,14 +2656,21 @@
       },
       {
         "number": 11,
-        "titleKh": "ភាគទី 11 (ភាគបញ្ចប់)",
-        "title": "Episode 11 (Finale)",
+        "titleKh": "ភាគទី 11 (និយាយខ្មែរ AI • ភាគបញ្ចប់)",
+        "title": "Episode 11 (Khmer AI Dub • Finale)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-11---movie-drama-mxlgz1jo.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-b2750182-ep11.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-11---movie-drama-mxlgz1jo.mp4",
         "embedUrl": "",
         "isFinale": true,
-        "createdAt": "2026-12-13T06:35:27.093Z"
+        "createdAt": "2026-12-13T06:35:27.093Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-b2750182-ep11-km.vtt"
+          }
+        ]
       }
     ],
     "completed": true,
