@@ -3364,14 +3364,21 @@
       },
       {
         "number": 3,
-        "titleKh": "ភាគទី 3",
-        "title": "Episode 3",
+        "titleKh": "ភាគទី 3 (និយាយខ្មែរ AI)",
+        "title": "Episode 3 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03---love-movie-chinesedrama-mxlc317z.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-ce0895ab-ep03.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-03---love-movie-chinesedrama-mxlc317z.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T04:18:34.062Z"
+        "createdAt": "2026-12-13T04:18:34.062Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-ce0895ab-ep3-km.vtt"
+          }
+        ]
       },
       {
         "number": 4,
