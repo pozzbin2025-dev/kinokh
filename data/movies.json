@@ -3315,21 +3315,34 @@
     "synopsisEn": "A Michelin-starred chef wakes up in an ancient famine-stricken village where everyone starves. Using culinary genius and resourcefulness, she turns humble ingredients into feasts and leads her family to prosperity.",
     "poster": "/assets/posters/love-movie-chinesedrama---Poster-mxlc32e0.jpg",
     "backdrop": "/assets/posters/love-movie-chinesedrama---Poster-mxlc32e0.jpg",
-    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-movie-chinesedrama-mxlc30s3.mp4",
+    "videoUrl": "/videos/khmer-dub-custom-ce0895ab-ep01.mp4",
     "embedUrl": "",
-    "backupUrl": "",
-    "subtitles": [],
+    "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-movie-chinesedrama-mxlc30s3.mp4",
+    "subtitles": [
+      {
+        "lang": "km",
+        "label": "ភាសាខ្មែរ (Khmer Sub)",
+        "src": "/videos/custom-ce0895ab-ep1-km.vtt"
+      }
+    ],
     "episodes": [
       {
         "number": 1,
-        "titleKh": "ភាគទី 1",
-        "title": "Episode 1",
+        "titleKh": "ភាគទី 1 (និយាយខ្មែរ AI)",
+        "title": "Episode 1 (Khmer AI Dub)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-movie-chinesedrama-mxlc30s3.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-ce0895ab-ep01.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---love-movie-chinesedrama-mxlc30s3.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-13T04:18:33.587Z"
+        "createdAt": "2026-12-13T04:18:33.587Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-ce0895ab-ep1-km.vtt"
+          }
+        ]
       },
       {
         "number": 2,
