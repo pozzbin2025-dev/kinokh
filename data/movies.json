@@ -2934,14 +2934,21 @@
       },
       {
         "number": 13,
-        "titleKh": "ភាគទី 13 (ភាគបញ្ចប់)",
-        "title": "Episode 13 (Finale)",
+        "titleKh": "ភាគទី 13 (និយាយខ្មែរ AI • ភាគបញ្ចប់)",
+        "title": "Episode 13 (Khmer AI Dub • Finale)",
         "duration": "45m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-13---Chinese-Drama-love-movie-drama-mxlfeib5.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-421cff69-ep13.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-13---Chinese-Drama-love-movie-drama-mxlfeib5.mp4",
         "embedUrl": "",
         "isFinale": true,
-        "createdAt": "2026-12-13T05:51:28.956Z"
+        "createdAt": "2026-12-13T05:51:28.956Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-421cff69-ep13-km.vtt"
+          }
+        ]
       }
     ],
     "completed": true,
