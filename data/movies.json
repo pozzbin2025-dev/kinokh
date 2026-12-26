@@ -4054,14 +4054,21 @@
       },
       {
         "number": 4,
-        "titleKh": "ភាគទី 4",
-        "title": "Episode 4",
+        "titleKh": "ភាគទី 4 (និយាយខ្មែរ AI)",
+        "title": "Episode 4 (Khmer AI Dub)",
         "duration": "30m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-04---2026-chinesedrama-mxkqbp8f.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-96c1a364-ep04.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-04---2026-chinesedrama-mxkqbp8f.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T18:09:27.067Z"
+        "createdAt": "2026-12-12T18:09:27.067Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-96c1a364-ep4-km.vtt"
+          }
+        ]
       },
       {
         "number": 5,
