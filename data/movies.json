@@ -3920,14 +3920,21 @@
       },
       {
         "number": 9,
-        "titleKh": "ភាគទី 9",
-        "title": "Episode 9",
+        "titleKh": "ភាគទី 9 (និយាយខ្មែរ AI)",
+        "title": "Episode 9 (Khmer AI Dub)",
         "duration": "30m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-09---love-movie-chinesedrama-mxkr5qa1.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-c0a09199-ep09.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-09---love-movie-chinesedrama-mxkr5qa1.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T18:33:00.001Z"
+        "createdAt": "2026-12-12T18:33:00.001Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-c0a09199-ep9-km.vtt"
+          }
+        ]
       },
       {
         "number": 10,
