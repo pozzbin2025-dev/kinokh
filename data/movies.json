@@ -4674,14 +4674,21 @@
       },
       {
         "number": 11,
-        "titleKh": "ភាគទី 11",
-        "title": "Episode 11",
+        "titleKh": "ភាគទី 11 (និយាយខ្មែរ AI)",
+        "title": "Episode 11 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-11---2026-cdrama-mxkak9r6.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a312330f-ep11.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-11---2026-cdrama-mxkak9r6.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T10:48:12.775Z"
+        "createdAt": "2026-12-12T10:48:12.775Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a312330f-ep11-km.vtt"
+          }
+        ]
       },
       {
         "number": 12,
