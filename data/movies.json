@@ -4481,21 +4481,34 @@
     "synopsisEn": "An ordinary time-traveling girl turns out to be a blessed lucky star, using creative business ideas to transform from an underdog into a wealthy heiress while finding true love.",
     "poster": "/assets/posters/2026-cdrama---Poster-mxkakbuv.jpg",
     "backdrop": "/assets/posters/2026-cdrama---Poster-mxkakbuv.jpg",
-    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---2026-cdrama-mxkak8qp.mp4",
+    "videoUrl": "/videos/khmer-dub-custom-a312330f-ep01.mp4",
     "embedUrl": "",
-    "backupUrl": "",
-    "subtitles": [],
+    "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---2026-cdrama-mxkak8qp.mp4",
+    "subtitles": [
+      {
+        "lang": "km",
+        "label": "ភាសាខ្មែរ (Khmer Sub)",
+        "src": "/videos/custom-a312330f-ep1-km.vtt"
+      }
+    ],
     "episodes": [
       {
         "number": 1,
-        "titleKh": "ភាគទី 1",
-        "title": "Episode 1",
+        "titleKh": "ភាគទី 1 (និយាយខ្មែរ AI)",
+        "title": "Episode 1 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---2026-cdrama-mxkak8qp.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a312330f-ep01.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---2026-cdrama-mxkak8qp.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T10:48:11.508Z"
+        "createdAt": "2026-12-12T10:48:11.508Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a312330f-ep1-km.vtt"
+          }
+        ]
       },
       {
         "number": 2,
