@@ -4306,14 +4306,21 @@
       },
       {
         "number": 18,
-        "titleKh": "ភាគទី 18",
-        "title": "Episode 18",
+        "titleKh": "ភាគទី 18 (និយាយខ្មែរ AI)",
+        "title": "Episode 18 (Khmer AI Dub)",
         "duration": "30m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-18---2026-chinesedrama-mxkqc0pn.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-96c1a364-ep18.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-18---2026-chinesedrama-mxkqc0pn.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T18:09:42.532Z"
+        "createdAt": "2026-12-12T18:09:42.532Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-96c1a364-ep18-km.vtt"
+          }
+        ]
       },
       {
         "number": 19,
