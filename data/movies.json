@@ -4602,14 +4602,21 @@
       },
       {
         "number": 7,
-        "titleKh": "ភាគទី 7",
-        "title": "Episode 7",
+        "titleKh": "ភាគទី 7 (និយាយខ្មែរ AI)",
+        "title": "Episode 7 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-07---2026-cdrama-mxkak9e6.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a312330f-ep07.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-07---2026-cdrama-mxkak9e6.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T10:48:12.288Z"
+        "createdAt": "2026-12-12T10:48:12.288Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a312330f-ep7-km.vtt"
+          }
+        ]
       },
       {
         "number": 8,
