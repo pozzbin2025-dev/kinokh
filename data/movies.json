@@ -4764,14 +4764,21 @@
       },
       {
         "number": 16,
-        "titleKh": "ភាគទី 16",
-        "title": "Episode 16",
+        "titleKh": "ភាគទី 16 (និយាយខ្មែរ AI)",
+        "title": "Episode 16 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-16---2026-cdrama-mxkaka8m.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a312330f-ep16.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-16---2026-cdrama-mxkaka8m.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T10:48:13.389Z"
+        "createdAt": "2026-12-12T10:48:13.389Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a312330f-ep16-km.vtt"
+          }
+        ]
       },
       {
         "number": 17,
