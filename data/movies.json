@@ -5222,14 +5222,21 @@
       },
       {
         "number": 8,
-        "titleKh": "ភាគទី 8",
-        "title": "Episode 8",
+        "titleKh": "ភាគទី 8 (និយាយខ្មែរ AI)",
+        "title": "Episode 8 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-08-mxk8rahi.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-198a053c-ep08.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-08-mxk8rahi.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T09:57:41.112Z"
+        "createdAt": "2026-12-12T09:57:41.112Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-198a053c-ep8-km.vtt"
+          }
+        ]
       },
       {
         "number": 9,
