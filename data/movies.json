@@ -5016,14 +5016,21 @@
       },
       {
         "number": 30,
-        "titleKh": "ភាគទី 30",
-        "title": "Episode 30",
+        "titleKh": "ភាគទី 30 (និយាយខ្មែរ AI)",
+        "title": "Episode 30 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-30---2026-cdrama-mxkakbjl.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a312330f-ep30.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-30---2026-cdrama-mxkakbjl.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T10:48:15.215Z"
+        "createdAt": "2026-12-12T10:48:15.215Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a312330f-ep30-km.vtt"
+          }
+        ]
       },
       {
         "number": 31,
