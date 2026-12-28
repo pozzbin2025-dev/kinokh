@@ -4944,14 +4944,21 @@
       },
       {
         "number": 26,
-        "titleKh": "ភាគទី 26",
-        "title": "Episode 26",
+        "titleKh": "ភាគទី 26 (និយាយខ្មែរ AI)",
+        "title": "Episode 26 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-26---2026-cdrama-mxkakb4c.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-a312330f-ep26.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-26---2026-cdrama-mxkakb4c.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T10:48:14.600Z"
+        "createdAt": "2026-12-12T10:48:14.600Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-a312330f-ep26-km.vtt"
+          }
+        ]
       },
       {
         "number": 27,
