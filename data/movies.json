@@ -5186,14 +5186,21 @@
       },
       {
         "number": 6,
-        "titleKh": "ភាគទី 6",
-        "title": "Episode 6",
+        "titleKh": "ភាគទី 6 (និយាយខ្មែរ AI)",
+        "title": "Episode 6 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-06-mxk8ra7t.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-198a053c-ep06.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-06-mxk8ra7t.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T09:57:40.798Z"
+        "createdAt": "2026-12-12T09:57:40.798Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-198a053c-ep6-km.vtt"
+          }
+        ]
       },
       {
         "number": 7,
