@@ -5379,21 +5379,34 @@
     "synopsisEn": "A modern man's peaceful life is turned upside down when his spirited wife from the Tang Dynasty arrives from the past, bringing chaos, laughter, and heartfelt romance.",
     "poster": "/assets/posters/Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-duniaku--mxk84n6u.jpg",
     "backdrop": "/assets/posters/Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-duniaku--mxk84n6u.jpg",
-    "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-mxk84dch.mp4",
+    "videoUrl": "/videos/khmer-dub-custom-e51bcd3d-ep01.mp4",
     "embedUrl": "",
-    "backupUrl": "",
-    "subtitles": [],
+    "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-mxk84dch.mp4",
+    "subtitles": [
+      {
+        "lang": "km",
+        "label": "ភាសាខ្មែរ (Khmer Sub)",
+        "src": "/videos/custom-e51bcd3d-ep1-km.vtt"
+      }
+    ],
     "episodes": [
       {
         "number": 1,
-        "titleKh": "ភាគទី 1",
-        "title": "Episode 1",
+        "titleKh": "ភាគទី 1 (និយាយខ្មែរ AI)",
+        "title": "Episode 1 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-mxk84dch.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-e51bcd3d-ep01.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-01---Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-mxk84dch.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T09:39:51.979Z"
+        "createdAt": "2026-12-12T09:39:51.979Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-e51bcd3d-ep1-km.vtt"
+          }
+        ]
       },
       {
         "number": 2,
