@@ -5554,14 +5554,21 @@
       },
       {
         "number": 10,
-        "titleKh": "ភាគទី 10",
-        "title": "Episode 10",
+        "titleKh": "ភាគទី 10 (និយាយខ្មែរ AI)",
+        "title": "Episode 10 (Khmer AI Dub)",
         "duration": "10m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-10---Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-mxk84fms.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-e51bcd3d-ep10.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-10---Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-mxk84fms.mp4",
         "embedUrl": "",
         "isFinale": false,
-        "createdAt": "2026-12-12T09:39:55.029Z"
+        "createdAt": "2026-12-12T09:39:55.029Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-e51bcd3d-ep10-km.vtt"
+          }
+        ]
       },
       {
         "number": 11,
