@@ -5626,14 +5626,21 @@
       },
       {
         "number": 14,
-        "titleKh": "ភាគទី 14 (ភាគបញ្ចប់)",
-        "title": "Episode 14 (Finale)",
+        "titleKh": "ភាគទី 14 (និយាយខ្មែរ AI • ភាគបញ្ចប់)",
+        "title": "Episode 14 (Khmer AI Dub • Finale)",
         "duration": "7m",
-        "videoUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-14---Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-mxk84mzs.mp4",
-        "backupUrl": "",
+        "videoUrl": "/videos/khmer-dub-custom-e51bcd3d-ep14.mp4",
+        "backupUrl": "/videos/%E1%9E%97%E1%9E%B6%E1%9E%82-14---Istri-Tang-ku-datang-dari-masa-lalu-dan-mengacaukan-mxk84mzs.mp4",
         "embedUrl": "",
         "isFinale": true,
-        "createdAt": "2026-12-12T09:40:04.325Z"
+        "createdAt": "2026-12-12T09:40:04.325Z",
+        "subtitles": [
+          {
+            "lang": "km",
+            "label": "ភាសាខ្មែរ (Khmer Sub)",
+            "src": "/videos/custom-e51bcd3d-ep14-km.vtt"
+          }
+        ]
       }
     ],
     "completed": true,
